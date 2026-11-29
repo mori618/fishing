@@ -725,8 +725,10 @@ const FishingGame = {
         this.gaugeSpeed = config.baseSpeed * speedMultiplier * (1 - slowBonus) * (1 + thrill.speedUp);
 
         // 赤ゾーンの幅：パワー差が小さいほど広い
+        // 魚より強いときも（最大2倍まで）広がり続けるので、竿を鍛える意味が最後まで残る
+        const redRatio = Math.min(2, rawRatio);
         let redZoneWidth = config.redZoneWidthMin +
-            (powerRatio * (config.redZoneWidthMax - config.redZoneWidthMin));
+            (redRatio * (config.redZoneWidthMax - config.redZoneWidthMin));
 
         // テクニシャンスキルの反映
         const redZoneBonus = GameState.getRedZoneBonus();
@@ -769,6 +771,16 @@ const FishingGame = {
 
         // 次のフレーム
         this.gaugeAnimationId = requestAnimationFrame((t) => this.animateGauge(t));
+    },
+
+    // ========================================
+    // パワー比による捕獲率の補正（0.05〜1）
+    // 魚より弱い竿で大物を狙うと、どのゾーンで止めても逃げられやすい
+    // ========================================
+    getCatchPowerFactor() {
+        const playerPower = GameState.getTotalPower();
+        const fishPower = this.currentFish ? this.currentFish.power : 1;
+        return Math.max(0.05, Math.min(1, playerPower / Math.max(1, fishPower)));
     },
 
     // ========================================
@@ -816,16 +828,9 @@ const FishingGame = {
             else if (rankDiff === 2) baseRate = 0.6; // 2つ上
             else if (rankDiff >= 3) baseRate = 0.4;  // 3つ上 (それ以上も一旦40%ベース)
 
-            // パワー差による補正
-            const playerPower = GameState.getTotalPower();
-            const fishPower = this.currentFish.power;
-            const powerDiff = Math.max(0, fishPower - playerPower);
-
-            // パワー差が大きいほど減衰 
-            // 例: パワー差がプレイヤーパワーと同じだけある(倍の敵)場合、-50%
-            const powerPenalty = (powerDiff / Math.max(1, playerPower)) * 0.5;
-
-            catchRate = baseRate - powerPenalty;
+            // パワー差による補正（掛け算。魚の半分のパワーなら約7割）
+            const powerFactor = this.getCatchPowerFactor();
+            catchRate = baseRate * Math.sqrt(powerFactor);
 
             // ユーザー要望: パワー差がありすぎても0%にはしない (最低1%保証)
             if (catchRate < 0.01) {
@@ -833,15 +838,15 @@ const FishingGame = {
             }
 
             // ログ出力
-            console.log(`📊 キャッチ判定: ランク差${rankDiff}(${baseRate * 100}%) - パワー罰則${(powerPenalty * 100).toFixed(1)}% = ${(catchRate * 100).toFixed(1)}% (Min 5%)`);
+            console.log(`📊 キャッチ判定: ランク差${rankDiff}(${baseRate * 100}%) × パワー補正${(Math.sqrt(powerFactor) * 100).toFixed(1)}% = ${(catchRate * 100).toFixed(1)}%`);
 
             // 赤ゲージ停止のミッション判定
             MissionManager.checkMission('red_gauge_stop');
 
         } else {
-            // 赤以外は従来通りの設定値
-            catchRate = config.catchRate.min +
-                Math.random() * (config.catchRate.max - config.catchRate.min);
+            // 赤以外: 設定値 × パワー比（魚より弱いほど逃げられやすい）
+            catchRate = (config.catchRate.min +
+                Math.random() * (config.catchRate.max - config.catchRate.min)) * this.getCatchPowerFactor();
         }
 
         // 達人の針スキル: 赤ゾーンなら確定 (100%)
@@ -1331,9 +1336,15 @@ const FishingGame = {
         // 永遠の熱狂 (Eternal Fever) 報酬倍率
         const feverMult = GameState.getFeverRewardMultiplier();
 
+        // 竿ランクによる中身の倍率（終盤でも価値があるように）
+        const scaleCfg = GAME_DATA.TREASURE_CONFIG.progressScale || {};
+        const rodIdx = GameState.rodRankIndex || 0;
+        const moneyScale = scaleCfg.money ? scaleCfg.money[Math.min(rodIdx, scaleCfg.money.length - 1)] : 1;
+        const baitScale = scaleCfg.baits ? scaleCfg.baits[Math.min(rodIdx, scaleCfg.baits.length - 1)] : 1;
+
         // 1. お金 (量と質の両方が乗る)
         const baseMoney = lootTable.money.min + Math.floor(Math.random() * (lootTable.money.max - lootTable.money.min + 1));
-        const finalMoney = Math.floor(baseMoney * quantityMult * qualityMult * feverMult);
+        const finalMoney = Math.floor(baseMoney * moneyScale * quantityMult * qualityMult * feverMult);
 
         GameState.addMoney(finalMoney);
         results.push({ type: 'money', value: finalMoney, name: `${finalMoney.toLocaleString()} G` });
@@ -1341,7 +1352,7 @@ const FishingGame = {
         // 2. 餌（1種類。個数に量ボーナス・質ボーナスが乗る）
         if (lootTable.baits) {
             const baseCount = lootTable.baits.min + Math.floor(Math.random() * (lootTable.baits.max - lootTable.baits.min + 1));
-            const finalCount = Math.max(1, Math.floor(baseCount * quantityMult * (1 + (qualityMult - 1) * 0.5)));
+            const finalCount = Math.max(1, Math.floor(baseCount * baitScale * quantityMult * (1 + (qualityMult - 1) * 0.5)));
             GameState.addBait(finalCount);
             results.push({ type: 'bait', id: 'bait', count: finalCount, name: GAME_DATA.BAIT_CONFIG.name });
         }

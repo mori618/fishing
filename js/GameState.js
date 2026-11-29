@@ -434,8 +434,20 @@ const GameState = {
     // ========================================
     // スキルスロット数（＝星の数）
     // ========================================
+    // 基本スロット数: 持っている竿のうち一番多いもの
+    // 竿ごとに (★の数 + 1 + 竿ランク÷2)。新しい竿を買ってもスロットは減らない
+    getBaseSkillSlots() {
+        const owned = Array.isArray(this.unlockedRods) && this.unlockedRods.length ? this.unlockedRods : [this.rodRankIndex];
+        let best = 1;
+        owned.concat([this.rodRankIndex]).forEach(idx => {
+            const stars = (this.rodStarLevels && this.rodStarLevels[idx]) || 0;
+            best = Math.max(best, stars + 1 + Math.floor(idx / 2));
+        });
+        return best;
+    },
+
     getSkillSlots() {
-        let slots = this.rodStars + 1;
+        let slots = this.getBaseSkillSlots();
 
         // スキルによる拡張
         const slotEffects = this.getEffectsByType('skill_slot_expansion');
@@ -482,7 +494,7 @@ const GameState = {
         const currentRod = this.getCurrentRod();
         // 基本スロット = (竿の星の数) + 1
         // ※ rodStarsはgetterで現在のrodRankIndexの星の数を返す
-        let maxSlots = this.rodStars + 1;
+        let maxSlots = this.getBaseSkillSlots();
 
         // セット内のスキルによる拡張分を加算
         // 「セットに含まれている」拡張スキルが有効になる前提で計算する
