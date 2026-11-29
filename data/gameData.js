@@ -12,43 +12,43 @@ const RODS = [
         basePower: 10,
         starPowerBonus: 3,  // 星1つあたりのパワー上昇
         price: 0,           // 初期装備
-        upgradeCosts: [100, 300, 600, 1200, 3000], // 星1〜5への強化費用
+        upgradeCosts: [200, 400, 600, 1000, 1500], // 星1〜5への強化費用
         description: '初心者向けの木製釣竿'
     },
     {
         id: 'bamboo_rod',
         name: '竹の釣竿',
-        basePower: 22,
+        basePower: 28,      // 前の竿の★5(25)より強い
         starPowerBonus: 5,
-        price: 2000,
-        upgradeCosts: [1000, 2500, 5000, 10000, 20000],
+        price: 2500,
+        upgradeCosts: [2500, 4000, 5500, 8000, 10000],
         description: 'しなやかで扱いやすい竹製釣竿'
     },
     {
         id: 'carbon_rod',
         name: 'カーボン釣竿',
-        basePower: 42,
+        basePower: 56,      // 前の竿の★5(53)より強い
         starPowerBonus: 8,
-        price: 10000,
-        upgradeCosts: [5000, 12000, 25000, 50000, 100000],
+        price: 15000,
+        upgradeCosts: [15000, 25000, 40000, 55000, 80000],
         description: '軽量で強度に優れたカーボン製'
     },
     {
         id: 'titanium_rod',
         name: 'チタン釣竿',
-        basePower: 74,
-        starPowerBonus: 12,
-        price: 50000,
-        upgradeCosts: [20000, 50000, 100000, 200000, 400000],
+        basePower: 100,     // 前の竿の★5(96)より強い
+        starPowerBonus: 14,
+        price: 150000,
+        upgradeCosts: [150000, 200000, 300000, 450000, 600000],
         description: '最高級のチタン合金製釣竿'
     },
     {
         id: 'legendary_rod',
         name: '伝説の釣竿',
-        basePower: 122,
-        starPowerBonus: 20,
-        price: 250000,
-        upgradeCosts: [100000, 250000, 500000, 1000000, 2000000],
+        basePower: 175,     // 前の竿の★5(170)より強い
+        starPowerBonus: 22,
+        price: 1000000,
+        upgradeCosts: [1000000, 1500000, 1800000, 2200000, 2500000],
         description: '古より伝わる伝説の釣竿'
     }
 ];
@@ -807,6 +807,11 @@ const RECYCLE_RATES = {
 // ========================================
 const TREASURE_CONFIG = {
     baseChance: 0.05, // 5%の確率で出現
+    // 竿ランク（木→伝説）ごとの中身の倍率。終盤でも宝箱がうれしいように
+    progressScale: {
+        money: [1, 1.5, 3, 6, 10],
+        baits: [1, 1.5, 2, 3, 4]
+    },
     rarityWeights: {
         WOOD: 0.7,   // 木: 70% (D相当)
         SILVER: 0.25, // 銀: 25% (B相当)

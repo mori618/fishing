@@ -576,7 +576,7 @@ const ShopManager = {
                 現在のパワー: <strong>${GameState.getTotalPower()}</strong>
             </div>
             <div class="skill-slots">
-                スキルスロット: <strong>${stars}</strong>個
+                スキルスロット: <strong>${GameState.getSkillSlots()}</strong>個
             </div>
             ${stars < 5
                 ? `<button class="btn btn-upgrade ${canUpgrade ? '' : 'disabled'}" 
