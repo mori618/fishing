@@ -71,7 +71,8 @@ const WonderManager = {
             UIManager.showIdle = function (...args) {
                 const r = origIdle(...args);
                 self.renderStatus();
-                setTimeout(() => self.flush(), 250);
+                // すぐ出す（遅らせると、連打で次の投げが先に始まってイベントが出ないままになる）
+                self.flush();
                 return r;
             };
         }

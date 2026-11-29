@@ -368,6 +368,12 @@ const FishingGame = {
     cast() {
         if (this.state !== 'idle') return false;
 
+        // ふしぎな釣果のイベント（孵化など）が残っていれば、先に表示する
+        if (typeof WonderManager !== 'undefined' && (WonderManager.showing || WonderManager.queue.length)) {
+            WonderManager.flush();
+            return false;
+        }
+
         // 餌を消費して使用数を確定（ガチャモードは餌なし扱い）
         // 所持数が選択した使用数に足りない場合は、所持数以下で最大の段階に自動で下げて投げる
         if (this.isGachaMode) {
@@ -828,9 +834,9 @@ const FishingGame = {
             else if (rankDiff === 2) baseRate = 0.6; // 2つ上
             else if (rankDiff >= 3) baseRate = 0.4;  // 3つ上 (それ以上も一旦40%ベース)
 
-            // パワー差による補正（掛け算。魚の半分のパワーなら約7割）
+            // パワー差による補正（掛け算。魚の半分のパワーなら半分）
             const powerFactor = this.getCatchPowerFactor();
-            catchRate = baseRate * Math.sqrt(powerFactor);
+            catchRate = baseRate * powerFactor;
 
             // ユーザー要望: パワー差がありすぎても0%にはしない (最低1%保証)
             if (catchRate < 0.01) {
@@ -838,15 +844,16 @@ const FishingGame = {
             }
 
             // ログ出力
-            console.log(`📊 キャッチ判定: ランク差${rankDiff}(${baseRate * 100}%) × パワー補正${(Math.sqrt(powerFactor) * 100).toFixed(1)}% = ${(catchRate * 100).toFixed(1)}%`);
+            console.log(`📊 キャッチ判定: ランク差${rankDiff}(${baseRate * 100}%) × パワー補正${(powerFactor * 100).toFixed(1)}% = ${(catchRate * 100).toFixed(1)}%`);
 
             // 赤ゲージ停止のミッション判定
             MissionManager.checkMission('red_gauge_stop');
 
         } else {
-            // 赤以外: 設定値 × パワー比（魚より弱いほど逃げられやすい）
+            // 赤以外: 設定値 × パワー比の2乗（弱い竿で大物を狙うと、赤以外ではほぼ逃げられる）
+            const pf = this.getCatchPowerFactor();
             catchRate = (config.catchRate.min +
-                Math.random() * (config.catchRate.max - config.catchRate.min)) * this.getCatchPowerFactor();
+                Math.random() * (config.catchRate.max - config.catchRate.min)) * pf * pf;
         }
 
         // 達人の針スキル: 赤ゾーンなら確定 (100%)
@@ -1242,8 +1249,10 @@ const FishingGame = {
         GameState.settleBait(false);
         UIManager.updateBaitInfo();
 
-        // 失敗時は確定でフィーバーゲージ+1
-        const feverResult = GameState.progressFever(true);
+        // 失敗時は50%でフィーバーゲージ+1（なぐさめ）。フィーバー中は確定で進む
+        // ※確定にすると「わざと大物を狙って失敗する」ほどフィーバーが来てしまうため
+        const failCharge = GameState.fever.isActive || Math.random() < 0.5;
+        const feverResult = failCharge ? GameState.progressFever(true) : { message: 'none' };
         UIManager.updateFeverVisuals();
 
         if (feverResult.message === 'start') {

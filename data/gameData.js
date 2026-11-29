@@ -20,8 +20,8 @@ const RODS = [
         name: '竹の釣竿',
         basePower: 28,      // 前の竿の★5(25)より強い
         starPowerBonus: 5,
-        price: 2500,
-        upgradeCosts: [2500, 4000, 5500, 8000, 10000],
+        price: 4000,
+        upgradeCosts: [4000, 6000, 8000, 12000, 15000],
         description: 'しなやかで扱いやすい竹製釣竿'
     },
     {
@@ -29,8 +29,8 @@ const RODS = [
         name: 'カーボン釣竿',
         basePower: 56,      // 前の竿の★5(53)より強い
         starPowerBonus: 8,
-        price: 15000,
-        upgradeCosts: [15000, 25000, 40000, 55000, 80000],
+        price: 40000,
+        upgradeCosts: [40000, 60000, 100000, 150000, 200000],
         description: '軽量で強度に優れたカーボン製'
     },
     {
@@ -38,8 +38,8 @@ const RODS = [
         name: 'チタン釣竿',
         basePower: 100,     // 前の竿の★5(96)より強い
         starPowerBonus: 14,
-        price: 150000,
-        upgradeCosts: [150000, 200000, 300000, 450000, 600000],
+        price: 500000,
+        upgradeCosts: [500000, 600000, 900000, 1300000, 1800000],
         description: '最高級のチタン合金製釣竿'
     },
     {
@@ -47,8 +47,8 @@ const RODS = [
         name: '伝説の釣竿',
         basePower: 175,     // 前の竿の★5(170)より強い
         starPowerBonus: 22,
-        price: 1000000,
-        upgradeCosts: [1000000, 1500000, 1800000, 2200000, 2500000],
+        price: 3000000,
+        upgradeCosts: [3000000, 4500000, 5500000, 6500000, 7500000],
         description: '古より伝わる伝説の釣竿'
     }
 ];
@@ -809,7 +809,7 @@ const TREASURE_CONFIG = {
     baseChance: 0.05, // 5%の確率で出現
     // 竿ランク（木→伝説）ごとの中身の倍率。終盤でも宝箱がうれしいように
     progressScale: {
-        money: [1, 1.5, 3, 6, 10],
+        money: [1, 1, 1.2, 1.5, 2],   // おたからフィーバー(約×3)と重なるので控えめに
         baits: [1, 1.5, 2, 3, 4]
     },
     rarityWeights: {
