@@ -18,6 +18,7 @@ const WonderManager = {
     active: [],      // [{ uid, id, kind:'countdown'|'buff', unit, remaining, need, buff }]
     discovered: {},  // { wonderId: 釣った回数 }
     pieces: {},      // { collectId: 枚数 }
+    recent: [],      // 最近釣った魚の値段（プレゼント額の基準。補正前の値）
 
     // 表示待ちのイベント
     queue: [],
@@ -40,6 +41,7 @@ const WonderManager = {
         const origEffects = GameState.getEffectsByType.bind(GameState);
         GameState.getEffectsByType = function (type) {
             const list = origEffects(type);
+            if (self._suspend) return list;
             self.getActiveBuffs().forEach(b => {
                 (b.effects || []).forEach(e => { if (e.type === type) list.push(e); });
             });
@@ -81,7 +83,7 @@ const WonderManager = {
     save() {
         try {
             localStorage.setItem(this.SAVE_KEY, JSON.stringify({
-                active: this.active, discovered: this.discovered, pieces: this.pieces, uid: this._uid
+                active: this.active, discovered: this.discovered, pieces: this.pieces, recent: this.recent, uid: this._uid
             }));
         } catch (e) { console.warn('ふしぎな釣果のセーブに失敗', e); }
     },
@@ -94,6 +96,7 @@ const WonderManager = {
             this.active = Array.isArray(d.active) ? d.active.filter(a => this.getItem(a.id) || a.kind === 'buff') : [];
             this.discovered = d.discovered || {};
             this.pieces = d.pieces || {};
+            this.recent = Array.isArray(d.recent) ? d.recent.slice(-30) : [];
             this._uid = d.uid || this.active.length;
         } catch (e) { console.warn('ふしぎな釣果の読み込みに失敗', e); }
     },
@@ -101,6 +104,7 @@ const WonderManager = {
         this.active = [];
         this.discovered = {};
         this.pieces = {};
+        this.recent = [];
         this.queue = [];
         this._uid = 0;
         if (doSave) this.save();
@@ -117,10 +121,17 @@ const WonderManager = {
     },
 
     // buff定義 → 実際に効く形（power_boost の rate を現在パワーから固定値へ）
+    // ふしぎな釣果の効果を除いた素のパワー（効果の重ねがけで膨らまないように）
+    basePower() {
+        if (typeof GameState.getTotalPower !== 'function') return 10;
+        this._suspend = true;
+        try { return GameState.getTotalPower(); } finally { this._suspend = false; }
+    },
+
     materializeBuff(def) {
         const effects = (def.effects || []).map(e => {
             if (e.type === 'power_boost' && e.rate) {
-                const base = (typeof GameState.getTotalPower === 'function') ? GameState.getTotalPower() : 10;
+                const base = this.basePower();
                 return { type: 'power_boost', value: Math.max(1, Math.ceil(base * e.rate)) };
             }
             return { ...e };
@@ -164,7 +175,14 @@ const WonderManager = {
         });
         if (!pool.length) return null;
 
-        const weightOf = w => w.weight || this.config.rarityWeight[w.rarity] || 10;
+        // 餌を多く使うほどレアなふしぎが出やすい
+        const tier = (typeof GameState.getActiveBaitTier === 'function') ? GameState.getActiveBaitTier() : null;
+        const rankIdx = tier ? (tier.effectiveRank || 0) : 0;
+        const growth = this.config.rarityGrowthPerBaitRank || {};
+        const weightOf = w => {
+            const base = w.weight || this.config.rarityWeight[w.rarity] || 10;
+            return Math.max(base * 0.2, base * (1 + (growth[w.rarity] || 0) * rankIdx));
+        };
         let r = Math.random() * pool.reduce((s, w) => s + weightOf(w), 0);
         let pick = pool[0];
         for (const w of pool) { r -= weightOf(w); if (r < 0) { pick = w; break; } }
@@ -174,7 +192,7 @@ const WonderManager = {
     },
 
     makeCatch(w) {
-        const player = (typeof GameState.getTotalPower === 'function') ? GameState.getTotalPower() : 10;
+        const player = this.basePower();
         const rate = this.config.powerRate[w.rarity] || 0.5;
         return {
             id: w.id,
@@ -246,6 +264,10 @@ const WonderManager = {
     // ========================================
     // 売値補正（招き猫・呪いなど）を釣果に反映
     beforeNormalCatch(fish) {
+        if (fish && fish.price > 0 && !fish.isTreasure) {
+            this.recent.push(fish.price);
+            if (this.recent.length > 30) this.recent.shift();
+        }
         const m = this.getPriceMult();
         if (m !== 1 && fish && fish.price > 0) {
             fish.price = Math.max(1, Math.floor(fish.price * m));
@@ -295,11 +317,41 @@ const WonderManager = {
     // ========================================
     // プレゼント
     // ========================================
-    moneyScale() {
-        return 1 + (GameState.rodRankIndex || 0) * this.config.moneyScalePerRod;
+    // 「1投あたりの稼ぎ」の目安: 最近釣った魚の値段の中央値（ヌシなどの外れ値に強い）
+    // 記録が少ないうちは、いまの餌の使用数での期待値を使う
+    incomePerCast() {
+        const cfg = this.config;
+        if (this.recent.length >= 5) {
+            const a = [...this.recent].sort((x, y) => x - y);
+            return Math.max(cfg.minIncomePerCast, a[a.length >> 1]);
+        }
+        return Math.max(cfg.minIncomePerCast, this.expectedPriceForBait(GameState.baitUseCount || 0));
     },
-    expScale() {
-        return 1 + ((GameState.rank || 1) - 1) * this.config.expScalePerRank;
+    expectedPriceForBait(count) {
+        const tier = (typeof GameState.getBaitTier === 'function') ? GameState.getBaitTier(count) : null;
+        if (!tier) return this.config.minIncomePerCast;
+        const tot = Object.values(tier.weights).reduce((s, v) => s + v, 0);
+        let ev = 0;
+        for (const r in tier.weights) {
+            const pool = GAME_DATA.FISH.filter(f => f.rarity === r);
+            const tw = pool.reduce((s, f) => s + (f.weight || 1), 0);
+            if (!tw) continue;
+            ev += tier.weights[r] / tot * pool.reduce((s, f) => s + f.price * (f.weight || 1), 0) / tw;
+        }
+        return ev;
+    },
+    // お金: casts 投ぶんの稼ぎ（最低 min）
+    giftMoney(g) {
+        return Math.floor(Math.max(g.min || 0, (g.casts || 0) * this.incomePerCast()));
+    },
+    // 餌: casts 投ぶん（いまの使用数×投数。最低 min）
+    giftBait(g) {
+        return Math.max(g.min || 0, (g.casts || 0) * Math.max(1, GameState.baitUseCount || 0));
+    },
+    // 経験値: 次のランクまでに必要な量の levels 倍
+    giftExp(g) {
+        const need = (typeof GameState.getNextRankExp === 'function') ? GameState.getNextRankExp() : 100;
+        return Math.max(10, Math.floor(need * (g.levels || 0)));
     },
 
     // gifts を実行して、表示用の文字列配列を返す
@@ -308,13 +360,13 @@ const WonderManager = {
         (gifts || []).forEach(g => {
             switch (g.type) {
                 case 'money': {
-                    const amt = Math.floor(g.base * this.moneyScale());
+                    const amt = this.giftMoney(g);
                     GameState.addMoney(amt);
                     lines.push(`💰 ${amt.toLocaleString()} G`);
                     break;
                 }
                 case 'exp': {
-                    const amt = Math.floor(g.base * this.expScale());
+                    const amt = this.giftExp(g);
                     GameState.addExp(amt);
                     lines.push(`🆙 経験値 ${amt.toLocaleString()}`);
                     break;
@@ -323,12 +375,14 @@ const WonderManager = {
                     GameState.gachaTickets = (GameState.gachaTickets || 0) + g.n;
                     lines.push(`🎫 ガチャチケ ×${g.n}`);
                     break;
-                case 'bait':
+                case 'bait': {
+                    const n = this.giftBait(g);
                     GameState.baitStock = (typeof GameState.clampBaitStock === 'function')
-                        ? GameState.clampBaitStock(GameState.baitStock + g.n)
-                        : GameState.baitStock + g.n;
-                    lines.push(`🪱 餌 ×${g.n}`);
+                        ? GameState.clampBaitStock(GameState.baitStock + n)
+                        : GameState.baitStock + n;
+                    lines.push(`🪱 餌 ×${n}`);
                     break;
+                }
                 case 'fever': {
                     let started = false;
                     for (let i = 0; i < g.n; i++) {
@@ -340,7 +394,10 @@ const WonderManager = {
                     break;
                 }
                 case 'skill': {
-                    const s = this.randomSkill(g.tier);
+                    const tier = Array.isArray(g.tiers)
+                        ? g.tiers[Math.min(GameState.rodRankIndex || 0, g.tiers.length - 1)]
+                        : g.tier;
+                    const s = this.randomSkill(tier);
                     if (s) {
                         GameState.skillInventory[s.id] = (GameState.skillInventory[s.id] || 0) + 1;
                         lines.push(`📜 スキル「${s.name}」`);
