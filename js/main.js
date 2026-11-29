@@ -10,6 +10,8 @@ document.addEventListener('DOMContentLoaded', () => {
     UIManager.initStartScreen();
     // 演出・効果音レイヤー（js/FxManager.js）
     if (typeof FxManager !== 'undefined') FxManager.init();
+    // ふしぎな釣果（卵の孵化・来訪者・お守りなど / js/WonderManager.js）
+    if (typeof WonderManager !== 'undefined') WonderManager.init();
     // 港マネージャ初期化 (GameState初期化後に呼ぶ必要があるため、ここではなく startGame 後が良いが、
     // GameState.init は start-btn/continue-btn で呼ばれる。
     // そのため、initStartScreen時点ではまだ早すぎる可能性がある。

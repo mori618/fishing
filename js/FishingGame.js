@@ -104,6 +104,14 @@ const FishingGame = {
         }
 
         // ========================================
+        // ふしぎな釣果の抽選 (卵・来訪者・お守りなど / js/WonderManager.js)
+        // ========================================
+        if (typeof WonderManager !== 'undefined') {
+            const wonder = WonderManager.rollEncounter();
+            if (wonder) return wonder;
+        }
+
+        // ========================================
         // 宝箱の抽選 (通常)
         // ========================================
         const treasureChance = GAME_DATA.TREASURE_CONFIG.baseChance + GameState.getTreasureChanceBonus();
@@ -934,6 +942,24 @@ const FishingGame = {
             return;
         }
 
+        // ふしぎな釣果 (卵・来訪者・お守りなど)
+        if (this.currentFish.isWonder && typeof WonderManager !== 'undefined') {
+            GameState.settleBait(true);
+            UIManager.updateBaitInfo();
+            GameState.registerCatchResult(true, { battle: !!this.lastBattle, zone: this.lastZone || null });
+            WonderManager.onCaught(this.currentFish, () => {
+                this.state = 'idle';
+                UIManager.showIdle();
+            });
+            return;
+        }
+
+        // 招き猫・呪いなど: 売値の補正
+        if (typeof WonderManager !== 'undefined') {
+            this.currentFish = { ...this.currentFish };
+            WonderManager.beforeNormalCatch(this.currentFish);
+        }
+
         // 経験値を獲得 (魚のパワー分)
         if (this.currentFish) {
             const xp = Math.floor(this.currentFish.power);
@@ -976,6 +1002,9 @@ const FishingGame = {
                 GameState.addFish(this.currentFish);
             }
         }
+
+        // 卵の孵化カウント (釣った匹数ぶん進む)
+        if (typeof WonderManager !== 'undefined') WonderManager.onFishCaught(catchCount);
 
         // 連続成功カウンタ更新 (コンボ / ゾーン突入 / リベンジ)
         GameState.registerCatchResult(true, { battle: !!this.lastBattle, zone: this.lastZone || null });
