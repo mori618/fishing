@@ -1,0 +1,210 @@
+/* ========================================
+   ふしぎな釣果（js/WonderManager.js）
+   ======================================== */
+
+/* 釣り画面の「ふしぎ」ボタン */
+.wonder-pill {
+    font: inherit;
+    cursor: pointer;
+    text-align: left;
+}
+.wonder-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.9rem;
+}
+.wonder-chip {
+    background: rgba(62, 39, 35, 0.45);
+    border-radius: 10px;
+    padding: 1px 6px;
+    white-space: nowrap;
+}
+.wonder-chip.curse { background: rgba(120, 20, 60, 0.6); }
+
+/* 釣り上げたときのカード */
+.wonder-catch-emoji {
+    font-size: 3.4rem;
+    line-height: 1;
+    position: relative;
+    z-index: 1;
+    animation: wonderFloat 2.4s ease-in-out infinite;
+}
+.wonder-catch-text {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    margin: 6px 0 10px;
+    color: #fff8e1;
+}
+.wonder-catch-note {
+    display: inline-block;
+    background: rgba(62, 39, 35, 0.55);
+    border: 2px solid #ffd700;
+    border-radius: 14px;
+    padding: 4px 12px;
+    font-weight: bold;
+    color: #ffe082;
+}
+
+/* 孵化・来訪者が去る・ランプなどのイベント */
+.wonder-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(10, 20, 40, 0.65);
+    animation: wonderFadeIn 0.25s ease;
+    padding: 16px;
+}
+.wonder-overlay.closing { animation: wonderFadeOut 0.2s ease forwards; }
+
+.wonder-card {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: linear-gradient(135deg, #a1887f 0%, #8d6e63 100%);
+    border: 4px solid #4e342e;
+    border-radius: 24px;
+    padding: 22px 18px 18px;
+    text-align: center;
+    color: #efebe9;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6), inset 0 2px 4px rgba(255, 255, 255, 0.2);
+    animation: cardSlideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.wonder-from {
+    font-size: 0.85rem;
+    opacity: 0.85;
+    margin-bottom: 4px;
+}
+.wonder-emoji {
+    font-size: 4.2rem;
+    line-height: 1.2;
+    margin: 4px 0;
+}
+.wonder-pop { animation: wonderPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.wonder-title {
+    font-size: 1.3rem;
+    margin: 4px 0 8px;
+    color: #ffe082;
+    text-shadow: 0 2px 0 #4e342e;
+}
+.wonder-text {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin: 0 0 12px;
+}
+.wonder-prompt { font-weight: bold; }
+
+.wonder-gifts {
+    background: rgba(62, 39, 35, 0.45);
+    border-radius: 14px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+}
+.wonder-gifts-title {
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    color: #ffd700;
+    margin-bottom: 4px;
+}
+.wonder-gift {
+    font-size: 1rem;
+    font-weight: bold;
+    padding: 2px 0;
+}
+
+.wonder-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.wonder-choice-btn,
+.wonder-close-btn {
+    font: inherit;
+    font-size: 1rem;
+    font-weight: bold;
+    color: #3e2723;
+    background: linear-gradient(180deg, #ffe082 0%, #ffca28 100%);
+    border: 3px solid #4e342e;
+    border-radius: 16px;
+    padding: 12px;
+    min-height: 48px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #4e342e;
+}
+.wonder-choice-btn:active,
+.wonder-close-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #4e342e;
+}
+
+/* 一覧パネル */
+.wonder-section-title {
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: #ffd700;
+    text-align: left;
+    margin: 10px 0 6px;
+}
+.wonder-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.wonder-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(62, 39, 35, 0.45);
+    border-radius: 12px;
+    padding: 6px 10px;
+    text-align: left;
+    font-size: 0.9rem;
+}
+.wonder-row.curse { background: rgba(120, 20, 60, 0.55); }
+.wonder-row-emoji { font-size: 1.4rem; }
+.wonder-row-name { flex: 1; }
+.wonder-row-count { font-weight: bold; color: #ffe082; white-space: nowrap; }
+.wonder-empty { opacity: 0.7; font-size: 0.9rem; }
+
+.wonder-book {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 14px;
+}
+.wonder-book-cell {
+    background: rgba(62, 39, 35, 0.45);
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+    padding: 4px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.wonder-book-cell.rarity-A { border-color: rgba(192, 132, 252, 0.7); }
+.wonder-book-cell.rarity-S { border-color: rgba(255, 215, 0, 0.85); }
+.wonder-book-cell.unknown { opacity: 0.5; }
+.wonder-book-emoji { font-size: 1.5rem; line-height: 1.3; }
+.wonder-book-name {
+    font-size: 0.6rem;
+    line-height: 1.2;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+}
+.wonder-close-btn { width: 100%; }
+
+@keyframes wonderFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes wonderFadeOut { to { opacity: 0; } }
+@keyframes wonderPop {
+    0% { transform: scale(0.2) rotate(-20deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+@keyframes wonderFloat {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-6px) rotate(4deg); }
+}
