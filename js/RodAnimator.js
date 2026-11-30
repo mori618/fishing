@@ -65,7 +65,30 @@ const RodAnimator = {
             { pattern: 'gloss', metal: '#f8fafc', reel: '#9ca3af' },
             { pattern: 'legend', metal: '#ffd700', reel: '#facc15' }
         ],
-        feverColor: { sun: '#ffd54f', moon: '#bfdbfe' }
+        feverColor: { sun: '#ffd54f', moon: '#bfdbfe' },
+
+        // 画像の竿・リール・ウキ（images/rod/）。読み込めるまでは上のベクター描画で代用する
+        art: {
+            dir: 'images/rod/',
+            rods: ['rod_wood', 'rod_bamboo', 'rod_carbon', 'rod_titanium', 'rod_legend'],
+            rodWidth: 0.075,        // 竿画像の幅 / 長さ（表示幅 = 竿の長さ × この値 × 画像の縦横比補正）
+            reel: 'reel', handle: 'reel_handle', bobber: 'bobber',
+            reelAt: 0.27,           // リールを付ける位置（竿の根元からの比率。グリップのすぐ上）
+            reelSize: 42,           // リールの表示幅(px)
+            reelCenter: [0.5, 0.57],    // 画像内のスプール中心
+            handleLen: 30,          // ハンドルの表示長(px)
+            handlePivot: [0.13, 0.77],  // 画像内の回転軸（根元の輪）
+            bobberH: 46,            // ウキ画像の表示高さ(px)
+            bobberBody: 0.58,       // 画像の上端から本体の中心までの比率
+            // 竿の着せ替え: rodId 付きのスキンはその竿の絵、ガチャ限定スキンは今の竿の絵に色フィルター
+            skinRod: { skin_bamboo: 1, skin_carbon: 2, skin_titanium: 3, skin_legendary: 4 },
+            skinFilter: {
+                skin_neon: 'hue-rotate(-100deg) saturate(1.8) brightness(1.15)',
+                skin_gold_rush: 'sepia(0.9) saturate(2.2) hue-rotate(-12deg) brightness(1.1)',
+                skin_void: 'grayscale(0.6) brightness(0.45) contrast(1.3)',
+                skin_cherry: 'sepia(0.6) saturate(1.6) hue-rotate(-40deg) brightness(1.18)'
+            }
+        }
     },
 
     svg: null,
@@ -91,6 +114,9 @@ const RodAnimator = {
     reelClick: 0,
     stars: 0,
     material: null,
+    art: null,          // 読み込んだ画像（{ rods: [{img, ratio}], reel, handle, bobber }）
+    artRodIdx: 0,
+    bobberTint: null,
 
     // ========================================
     // 初期化
@@ -114,7 +140,12 @@ const RodAnimator = {
                     <circle id="rs-bob-body" stroke="#3e2723" stroke-width="1.4" fill="#ef4444"/>
                     <path id="rs-bob-white" fill="#f1f5f9" stroke="#3e2723" stroke-width="1.4"/>
                     <ellipse id="rs-bob-shine" fill="rgba(255,255,255,0.8)" rx="3.4" ry="2.2"/>
+                    <image id="rs-bob-img" preserveAspectRatio="none" style="display:none"/>
                 </g>
+            </g>
+            <g id="rs-art" style="display:none">
+                <g id="rs-art-segs"></g>
+                <g id="rs-art-reel"><image id="rs-art-reel-img" preserveAspectRatio="none"/><image id="rs-art-handle" preserveAspectRatio="none"/></g>
             </g>
             <g id="rs-rod">
                 <circle id="rs-glow" r="14" fill="#ffd700" opacity="0"/>
@@ -139,8 +170,12 @@ const RodAnimator = {
             shaft: q('rs-shaft'), grip: q('rs-grip'), wraps: q('rs-wraps'),
             glow: q('rs-glow'), gloss: q('rs-gloss'), nodes: q('rs-nodes'),
             guides: [...q('rs-guides').children],
-            reel: q('rs-reel'), reelArm: q('rs-reel-arm'), reelKnob: q('rs-reel-knob')
+            reel: q('rs-reel'), reelArm: q('rs-reel-arm'), reelKnob: q('rs-reel-knob'),
+            art: q('rs-art'), artSegs: q('rs-art-segs'), artReel: q('rs-art-reel-img'), artHandle: q('rs-art-handle'),
+            bobImg: q('rs-bob-img'), defs: svg.querySelector('defs'), rodVec: q('rs-rod')
         };
+        this._buildArtSegments();
+        this._loadArt();
 
         const R = this.CONFIG.bobR;
         const S = this.CONFIG.stickH;
@@ -273,10 +308,163 @@ const RodAnimator = {
         this.els.reel.setAttribute('fill', this.material.reel);
         this.els.reel.setAttribute('r', this.CONFIG.shape.reel);
 
+        this._applyArtSkin(skin);
+
         const fever = GameState.fever;
         const glow = fever && fever.isActive ? this.CONFIG.feverColor[fever.type] : null;
         this.els.line.setAttribute('stroke', glow || 'rgba(255,255,255,0.85)');
         this.els.line.setAttribute('stroke-width', glow ? 2 : 1.4);
+    },
+
+    // ---------- 画像の竿 ----------
+    // 竿は1枚の縦長画像を節（segments）ごとに切り抜いて、しなった中心線に沿って並べる
+    _buildArtSegments() {
+        const ns = 'http://www.w3.org/2000/svg';
+        const n = this.CONFIG.segments;
+        this.artSegs = [];
+        for (let i = 0; i < n; i++) {
+            const clip = document.createElementNS(ns, 'clipPath');
+            clip.setAttribute('id', `rs-seg-clip-${i}`);
+            clip.setAttribute('clipPathUnits', 'userSpaceOnUse');
+            const rect = document.createElementNS(ns, 'rect');
+            clip.appendChild(rect);
+            this.els.defs.appendChild(clip);
+            const g = document.createElementNS(ns, 'g');
+            const img = document.createElementNS(ns, 'image');
+            img.setAttribute('preserveAspectRatio', 'none');
+            img.setAttribute('clip-path', `url(#rs-seg-clip-${i})`);
+            g.appendChild(img);
+            this.els.artSegs.appendChild(g);
+            this.artSegs.push({ g, img, rect });
+        }
+    },
+
+    _loadArt() {
+        if (typeof Image === 'undefined') return;
+        const a = this.CONFIG.art;
+        const load = (name) => new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => resolve({ src: img.src, ratio: img.naturalWidth / img.naturalHeight, img });
+            img.onerror = () => resolve(null);
+            img.src = `${a.dir}${name}.webp`;
+        });
+        Promise.all([...a.rods.map(load), load(a.reel), load(a.handle), load(a.bobber)]).then(list => {
+            const rods = list.slice(0, a.rods.length);
+            const [reel, handle, bobber] = list.slice(a.rods.length);
+            if (rods.some(r => !r) || !reel || !handle || !bobber) return;   // 欠けていればベクターのまま
+            this.art = { rods, reel, handle, bobber, bobberCache: {} };
+            this.els.artReel.setAttribute('href', reel.src);
+            this.els.artHandle.setAttribute('href', handle.src);
+            this.els.art.style.display = '';
+            this.els.rodVec.style.display = 'none';
+            ['bobStick', 'bobStickTop', 'bobBody', 'bobWhite', 'bobShine'].forEach(k => this.els[k].style.display = 'none');
+            this.els.bobImg.style.display = '';
+            this.bobberTint = null;
+            this.refreshSkin();
+        });
+    },
+
+    // スキンに合わせて竿の絵と色フィルター、ウキの色を切り替える
+    _applyArtSkin(skin) {
+        if (!this.art) return;
+        const a = this.CONFIG.art;
+        const id = skin ? skin.id : '';
+        let idx = GameState.rodRankIndex || 0;
+        if (a.skinRod[id] !== undefined) idx = a.skinRod[id];
+        this.artRodIdx = Math.max(0, Math.min(this.art.rods.length - 1, idx));
+        const rod = this.art.rods[this.artRodIdx];
+        const filter = a.skinFilter[id] || '';
+        this.artSegs.forEach(seg => {
+            seg.img.setAttribute('href', rod.src);
+            seg.img.style.filter = filter;
+        });
+        const color = skin && skin.bobberColor ? skin.bobberColor : '#ff0000';
+        if (this.bobberTint !== color) {
+            this.bobberTint = color;
+            this.els.bobImg.setAttribute('href', this._tintBobber(color));
+        }
+    },
+
+    // ウキの赤い部分だけを指定の色に塗り替える（結果はキャッシュ）
+    _tintBobber(color) {
+        const art = this.art;
+        if (art.bobberCache[color]) return art.bobberCache[color];
+        const src = art.bobber.img;
+        let url = art.bobber.src;
+        try {
+            const c = document.createElement('canvas');
+            c.width = src.naturalWidth;
+            c.height = src.naturalHeight;
+            const ctx = c.getContext('2d');
+            ctx.drawImage(src, 0, 0);
+            const data = ctx.getImageData(0, 0, c.width, c.height);
+            const d = data.data;
+            const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(color);
+            const tr = m ? parseInt(m[1], 16) : 255, tg = m ? parseInt(m[2], 16) : 0, tb = m ? parseInt(m[3], 16) : 0;
+            for (let i = 0; i < d.length; i += 4) {
+                const r = d[i], g = d[i + 1], b = d[i + 2];
+                // 赤っぽい画素（赤が強く、緑・青が弱い）を目標色に。明るさ（陰影）は元の赤の強さで残す
+                if (d[i + 3] > 0 && r > 90 && r > g * 1.6 && r > b * 1.6) {
+                    const shade = Math.min(1.25, r / 220);
+                    d[i] = Math.min(255, tr * shade);
+                    d[i + 1] = Math.min(255, tg * shade);
+                    d[i + 2] = Math.min(255, tb * shade);
+                }
+            }
+            ctx.putImageData(data, 0, 0);
+            url = c.toDataURL('image/png');
+        } catch (e) { /* file:// などで読めないときは元の赤いウキ */ }
+        art.bobberCache[color] = url;
+        return url;
+    },
+
+    _drawArt() {
+        const n = (value) => value.toFixed(2);
+        const a = this.CONFIG.art;
+        const points = this.rod.points;
+        const segs = this.artSegs;
+        const length = this.layout.length * this.CONFIG.shape.length;
+        const step = length / (points.length - 1);
+        const rod = this.art.rods[this.artRodIdx];
+        const w = length * rod.ratio;
+        segs.forEach((seg, i) => {
+            const p = points[i];
+            const d = step * i;
+            seg.g.setAttribute('transform', `translate(${n(p.x)},${n(p.y)}) rotate(${n(-p.dir * 180 / Math.PI)})`);
+            seg.img.setAttribute('x', n(-w / 2));
+            seg.img.setAttribute('y', n(d - length));
+            seg.img.setAttribute('width', n(w));
+            seg.img.setAttribute('height', n(length));
+            // 節どうしを少し重ねて、しなっても継ぎ目にすき間が出ないようにする
+            seg.rect.setAttribute('x', n(-w));
+            seg.rect.setAttribute('y', n(-step - 1.2));
+            seg.rect.setAttribute('width', n(w * 2));
+            seg.rect.setAttribute('height', n(step + (i === 0 ? 1.2 : 2.4)));
+        });
+
+        // リール: 竿の横に付け、巻くとハンドルが回る
+        const at = this._pointAt(a.reelAt);
+        const rw = a.reelSize;
+        const rh = rw / this.art.reel.ratio;
+        const off = rw * 0.42;
+        const rx = at.x - Math.cos(at.dir) * off;
+        const ry = at.y + Math.sin(at.dir) * off;
+        const deg = this.reelAngle * 180 / Math.PI;
+        const tilt = -at.dir * 180 / Math.PI;
+        const reel = this.els.artReel;
+        reel.setAttribute('x', n(rx - rw * a.reelCenter[0]));
+        reel.setAttribute('y', n(ry - rh * a.reelCenter[1]));
+        reel.setAttribute('width', n(rw));
+        reel.setAttribute('height', n(rh));
+        reel.setAttribute('transform', `rotate(${n(tilt)},${n(rx)},${n(ry)})`);
+        const hl = a.handleLen;
+        const hh = hl / this.art.handle.ratio;
+        const handle = this.els.artHandle;
+        handle.setAttribute('x', n(rx - hl * a.handlePivot[0]));
+        handle.setAttribute('y', n(ry - hh * a.handlePivot[1]));
+        handle.setAttribute('width', n(hl));
+        handle.setAttribute('height', n(hh));
+        handle.setAttribute('transform', `rotate(${n(deg)},${n(rx)},${n(ry)})`);
     },
 
     // 現在の竿先（画面座標）。FxManager など外部から参照する
@@ -580,11 +768,29 @@ const RodAnimator = {
         }
     },
 
+    // ウキの傾き: 水面ではゆらゆら、アタリで手前に倒れ、飛行中は進む向きへ傾く
+    _bobTilt() {
+        if (this.reducedMotion) return '';
+        const bob = this.bobber;
+        let deg = 0;
+        if (bob.mode === 'float') {
+            deg = Math.sin(this.time * 1.7) * 6 + Math.max(-20, Math.min(20, this.values.dip.v * 0.06));
+        } else if (bob.mode === 'fly') {
+            deg = Math.sin(this.time * 18) * 18;
+        } else if (bob.mode === 'hang') {
+            deg = Math.sin(this.time * 1.3) * 4 + this.values.bobX.v * 0.4;
+        } else if (bob.mode === 'reel') {
+            deg = -25;
+        }
+        return ` rotate(${deg.toFixed(1)})`;
+    },
+
     // ========================================
     // 1フレーム分の描画
     // ========================================
     _draw() {
         const els = this.els;
+        if (this.art) this._drawArt();
         const v = this.values;
         const water = this.water;
         const n = (value) => value.toFixed(1);
@@ -680,10 +886,19 @@ const RodAnimator = {
         const inWater = bob.mode === 'float';
         // 切り抜きは外側のグループに掛ける（内側は移動するので、掛けると切り抜きごと動いてしまう）
         els.bobberClip.setAttribute('clip-path', inWater ? 'url(#rs-water-clip)' : 'none');
-        els.bobber.setAttribute('transform', `translate(${n(bob.x)},${n(bob.y)})`);
+        els.bobber.setAttribute('transform', `translate(${n(bob.x)},${n(bob.y)})${this._bobTilt()}`);
+        if (this.art) {
+            const a = this.CONFIG.art;
+            const bh = a.bobberH;
+            const bw = bh * this.art.bobber.ratio;
+            els.bobImg.setAttribute('x', n(-bw / 2));
+            els.bobImg.setAttribute('y', n(-bh * a.bobberBody));
+            els.bobImg.setAttribute('width', n(bw));
+            els.bobImg.setAttribute('height', n(bh));
+        }
 
         // --- 糸（常に竿先からウキの先端まで。たるみの分だけ下に垂れる） ---
-        const top = this.CONFIG.bobR + this.CONFIG.stickH;
+        const top = this.art ? this.CONFIG.art.bobberH * this.CONFIG.art.bobberBody : this.CONFIG.bobR + this.CONFIG.stickH;
         const fp = this.fishPoint;
         els.bobber.setAttribute('opacity', fp ? 0 : 1);
         const endX = fp ? fp.x : bob.x;

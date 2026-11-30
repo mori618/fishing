@@ -6,9 +6,34 @@
    ======================================== */
 
 #fishing-screen {
-    --beach-ink: #4a2a12;          /* 板の上の文字色（こげ茶） */
+    --beach-ink: #4a2a12;          /* 羊皮紙の上の文字色（こげ茶） */
     --beach-ink-soft: #7a4a22;
     --beach-cream: #fff8e7;
+    --beach-font: 'BeachRounded', 'M PLUS Rounded 1c', var(--font-main);
+    /* 木の上の文字：クリーム色＋こげ茶のフチ（イラストの太い輪郭線に合わせる） */
+    --beach-outline:
+        2px 0 0 #5a3412, -2px 0 0 #5a3412, 0 2px 0 #5a3412, 0 -2px 0 #5a3412,
+        1.4px 1.4px 0 #5a3412, -1.4px 1.4px 0 #5a3412, 1.4px -1.4px 0 #5a3412, -1.4px -1.4px 0 #5a3412,
+        0 3px 0 #5a3412;
+}
+/* 部品画像の上の文字はすべて丸ゴシックの極太に */
+#fishing-screen :is(.status-pill, .mission-display, .world-pill, .instruction, .missed-text,
+    .gauge-instruction, .bottom-hud-center, .result-card) {
+    font-family: var(--beach-font);
+}
+/* 3枚（左端・真ん中・右端）で組む横長の板。両端は形を保ち、真ん中だけ伸ばす。
+   真ん中を端の下に少しもぐらせて、継ぎ目が見えないようにする。
+   --h = 高さ、--l / --r = 端の幅（高さに対する比） */
+#fishing-screen :is(.status-pill, .instruction, .missed-text, .gauge-instruction, .bottom-hud-center) {
+    box-sizing: border-box;
+    height: var(--h);
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background-color: transparent;
+    background-repeat: no-repeat;
+    background-position: left top, right top, calc(var(--l) * var(--h) - 6px) top;
+    background-size: auto 100%, auto 100%, calc(100% - (var(--l) + var(--r)) * var(--h) + 12px) 100%;
 }
 
 /* ---------- 遠景（島・町・浮島の城・滝の崖）と海底 ---------- */
@@ -72,31 +97,28 @@
 
 /* ---------- 左上：ステータス（流木の細板） ---------- */
 #fishing-screen .status-pill {
-    min-height: 42px;   /* 左上の列は0.75倍に縮むので大きめに */
-    min-width: 150px;
-    padding: 4px 26px 4px 40px;
-    background: none;
-    border: 0 solid transparent;
-    border-radius: 0;
-    box-shadow: none;
-    /* 両端（ハイビスカス・貝殻）は形を保ち、真ん中だけ伸ばす */
-    border-image: url('images/ui/ui_plank.webp') 0 110 0 120 fill / 0 30px 0 34px / 0 stretch;
-    color: var(--beach-ink);
+    --h: 44px; --l: 1.24; --r: 0.969;   /* 左上の列は0.75倍に縮むので大きめに */
+    min-width: 156px;
+    padding: 0 30px 0 66px;
+    background-image: url('images/ui/tri_plank_l.webp'), url('images/ui/tri_plank_r.webp'), url('images/ui/tri_plank_m.webp');
     filter: drop-shadow(0 3px 3px rgba(40, 20, 0, 0.28));
 }
 #fishing-screen .status-pill:hover { transform: none; filter: drop-shadow(0 3px 3px rgba(40, 20, 0, 0.28)) brightness(1.06); }
 #fishing-screen .status-pill .status-value,
 #fishing-screen .status-pill .status-item {
-    color: var(--beach-ink) !important;
-    text-shadow: 0 1px 0 rgba(255, 248, 231, 0.7);
-    font-size: 15px;
+    font-family: var(--beach-font);
+    font-weight: 800;
+    color: var(--beach-cream) !important;
+    text-shadow: var(--beach-outline);
+    font-size: 17px;
+    letter-spacing: 0.5px;
 }
-#fishing-screen .status-pill #rank-display { color: #b45309 !important; }
+#fishing-screen .status-pill #rank-display { color: #ffd54a !important; font-size: 14px; }
 #fishing-screen .status-pill .status-icon {
     position: absolute;
-    left: 12px;
-    width: 24px;
-    height: 24px;
+    left: 34px;             /* ハイビスカスのすぐ右 */
+    width: 28px;
+    height: 28px;
     filter: none;
     background: center / contain no-repeat;
 }
@@ -118,9 +140,12 @@
     filter: drop-shadow(0 3px 4px rgba(40, 20, 0, 0.3));
 }
 #fishing-screen .mission-display .mission-label {
-    color: #b45309;
-    margin-left: 58px;   /* 左上の小瓶をよける */
+    color: #c2410c;
+    font-size: 12px;
+    letter-spacing: 2px;
+    margin-left: 34px;   /* 左上の小瓶をよける */
 }
+#fishing-screen .mission-display .mission-text { font-size: 13px; line-height: 1.45; }
 #fishing-screen .mission-display,
 #fishing-screen .mission-display .mission-text,
 #fishing-screen .mission-display .mission-desc,
@@ -140,7 +165,7 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     align-items: flex-start;
-    width: 134px;
+    width: 140px;
     gap: 8px 10px;
 }
 #fishing-screen .floating-status-right .world-pill { flex: 0 0 100%; }
@@ -185,47 +210,48 @@
 /* ---------- 天気・時間（ロープの看板） ---------- */
 #fishing-screen .world-pill {
     position: relative;
-    min-width: 112px;
-    padding: 32px 22px 26px 42px;
-    border: 0 solid transparent;
+    box-sizing: border-box;
+    width: 140px;
+    height: 76px;                 /* 画像の縦横比（520:274）のまま使う */
+    justify-content: center;
+    gap: 0;
+    padding: 22px 26px 6px 30px;
+    border: none;
     border-radius: 0;
-    background: none;
+    background: url('images/ui/ui_signboard.webp') center / 100% 100% no-repeat;
     box-shadow: none;
-    border-image: url('images/ui/ui_signboard.webp') 100 70 70 110 fill / 38px 26px 26px 40px / 0 stretch;
-    color: var(--beach-ink);
     filter: drop-shadow(0 3px 3px rgba(40, 20, 0, 0.3));
 }
-#fishing-screen .world-pill[data-band="night"] { background: none; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.4)) brightness(0.85); }
-#fishing-screen .world-pill .wp-row { color: var(--beach-ink); text-shadow: 0 1px 0 rgba(255, 248, 231, 0.6); }
-#fishing-screen .world-pill .wp-dots { color: #b45309; }
+#fishing-screen .world-pill[data-band="night"] { background: url('images/ui/ui_signboard.webp') center / 100% 100% no-repeat; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.4)) brightness(0.9); }
+#fishing-screen .world-pill .wp-row { color: var(--beach-cream); text-shadow: var(--beach-outline); font-size: 14px; gap: 4px; line-height: 1.3; }
+#fishing-screen .world-pill .wp-emoji { font-size: 15px; }
+#fishing-screen .world-pill .wp-dots { color: #ffd54a; letter-spacing: -1px; text-shadow: 0 1px 0 #5a3412; }
+#fishing-screen .world-pill .wp-icon { width: 22px; height: 22px; flex: 0 0 22px; background: center / contain no-repeat; }
 
 /* ---------- 画面中央の案内（ロープでつるした流木） ---------- */
 #fishing-screen .instruction,
 #fishing-screen .missed-text,
 #fishing-screen .gauge-instruction {
-    font-size: 15px;
-    background: none;
-    border: 0 solid transparent;
-    border-radius: 0;
-    box-shadow: none;
-    border-image: url('images/ui/ui_sign_hang.webp') 0 70 0 70 fill / 0 34px 0 34px / 0 stretch;
-    padding: 18px 40px 16px;
-    min-height: 58px;
+    --h: 58px; --l: 0.9; --r: 0.95;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 58px 0;
+    font-size: 16px;
+    font-weight: 800;
     white-space: nowrap;
-    box-sizing: border-box;
-    color: var(--beach-ink);
-    text-shadow: 0 1px 0 rgba(255, 248, 231, 0.7);
+    letter-spacing: 1px;
+    background-image: url('images/ui/tri_sign_l.webp'), url('images/ui/tri_sign_r.webp'), url('images/ui/tri_sign_m.webp');
+    color: var(--beach-cream);
+    text-shadow: var(--beach-outline);
     filter: drop-shadow(0 4px 4px rgba(40, 20, 0, 0.3));
 }
 
 /* ---------- 下のHUD（ハイビスカス・網・錨つきの長い流木） ---------- */
 #fishing-screen .bottom-hud-center {
-    background: none;
-    border: 0 solid transparent;
-    border-radius: 0;
-    box-shadow: none;
-    border-image: url('images/ui/ui_hud_bar.webp') 0 150 0 150 fill / 0 66px 0 66px / 0 stretch;
-    padding: 10px 22px;
+    --h: 80px; --l: 0.72; --r: 1.447;
+    background-image: url('images/ui/tri_hud_l.webp'), url('images/ui/tri_hud_r.webp'), url('images/ui/tri_hud_m.webp');
+    padding: 0 40px 0 24px;
     gap: 10px;
     filter: drop-shadow(0 4px 5px rgba(40, 20, 0, 0.35));
 }
@@ -250,8 +276,10 @@
     background: url('images/ui/icon_town.webp') center / contain no-repeat;
 }
 #fishing-screen .btn-town .btn-label {
+    font-family: var(--beach-font);
+    font-size: 11px;
     color: #fff;
-    text-shadow: 0 1px 2px rgba(110, 30, 20, 0.9);
+    text-shadow: 1.5px 0 0 #8a2a12, -1.5px 0 0 #8a2a12, 0 1.5px 0 #8a2a12, 0 -1.5px 0 #8a2a12;
     margin-top: 0;
 }
 
@@ -272,25 +300,35 @@
 #fishing-screen .bait-status-large .selector-btn .material-icons { visibility: hidden; }
 #fishing-screen .bait-status-large .selector-btn:active { transform: scale(0.9); }
 #fishing-screen .bait-status-large .bait-name-text {
-    color: var(--beach-ink);
-    text-shadow: 0 1px 0 rgba(255, 248, 231, 0.75);
+    font-family: var(--beach-font);
+    font-size: 18px;
+    color: #ffe066;
+    text-shadow: var(--beach-outline);
 }
+/* 所持数：羊皮紙の小さな札 */
 #fishing-screen .bait-status-large .bait-count-text {
-    color: var(--beach-cream);
-    background: rgba(122, 74, 34, 0.75);
-    border-color: rgba(74, 42, 18, 0.6);
+    font-family: var(--beach-font);
+    font-weight: 800;
+    color: var(--beach-ink);
+    background: #fbecc8;
+    border: 2px solid #5a3412;
+    border-radius: 8px;
+    box-shadow: 0 2px 0 #5a3412;
 }
+#fishing-screen .bait-status-large .bait-count-text.short { color: #fff; background: #e8613c; }
 
 /* 竿：板の上の焼き印風 */
 #fishing-screen .rod-badge {
-    background: rgba(122, 74, 34, 0.16);
-    border-radius: 10px;
+    background: none;
     min-width: 0;
-    padding: 4px 8px;
+    padding: 0;
+    align-items: center;
 }
 #fishing-screen .rod-badge .rod-name {
-    color: var(--beach-ink);
-    text-shadow: 0 1px 0 rgba(255, 248, 231, 0.6);
+    font-family: var(--beach-font);
+    font-size: 13px;
+    color: var(--beach-cream);
+    text-shadow: var(--beach-outline);
 }
 #fishing-screen .rod-badge .material-icons.star-filled,
 #fishing-screen .rod-badge .material-icons.star-empty {
@@ -302,8 +340,8 @@
 #fishing-screen .rod-badge .material-icons.star-empty { background-image: url('images/ui/icon_star_empty.webp'); opacity: 0.85; }
 
 @media (max-width: 380px) {
-    #fishing-screen .status-pill { min-width: 132px; }
-    #fishing-screen .bottom-hud-center { padding: 8px 16px; gap: 6px; }
+    #fishing-screen .status-pill { min-width: 140px; }
+    #fishing-screen .bottom-hud-center { padding: 0 34px 0 18px; gap: 4px; }
 }
 
 /* ---------- 釣果カード（羊皮紙のボード） ---------- */
