@@ -728,6 +728,7 @@ const WorldManager = {
             flash.classList.remove('on');
             void flash.offsetWidth;
             flash.classList.add('on');
+            if (typeof VfxManager !== 'undefined') VfxManager.onLightning();
         };
         this._lightningTimer = setTimeout(loop, 5000);
     }

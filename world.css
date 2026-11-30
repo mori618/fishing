@@ -394,6 +394,7 @@
 #fishing-screen:has(.boss-catch-card) .floating-status-left { opacity: 0; pointer-events: none; }
 /* 結果カードが出ている間は、右上の天気表示を隠す（カードに重ならないように） */
 #fishing-screen:has(#result-overlay) .world-pill { opacity: 0; pointer-events: none; }
-#fishing-screen:has(.wonder-catch-card) .floating-status-left { opacity: 0; pointer-events: none; }
+/* 結果カードが出ている間は、左上のステータス（ミッション）も隠す */
+#fishing-screen:has(#result-overlay) .floating-status-left { opacity: 0; pointer-events: none; }
 /* 夜の霧は暗めに */
 #fishing-screen[data-band="night"] .wf-fog { opacity: 0.4; }
