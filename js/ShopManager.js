@@ -493,50 +493,49 @@ const ShopManager = {
     renderRodShop() {
         const container = document.getElementById('shop-items');
         container.innerHTML = '';
+        const rankMap = ['D', 'C', 'B', 'A', 'S'];
+        const series = GAME_DATA.ROD_SERIES || [{ id: 'main', name: '' }];
+        const discount = GameState.getShopDiscount();
 
-        GAME_DATA.RODS.forEach((rod, index) => {
-            const isUnlocked = GameState.unlockedRods.includes(index);
-            const isEquipped = GameState.rodRankIndex === index;
-            const canBuy = !isUnlocked && GameState.money >= rod.price;
+        series.forEach(sr => {
+            const list = GAME_DATA.RODS.map((rod, index) => ({ rod, index })).filter(({ rod }) => (rod.series || 'main') === sr.id);
+            if (!list.length) return;
+            const head = document.createElement('div');
+            head.className = 'rod-series-head';
+            head.textContent = sr.name;
+            container.appendChild(head);
 
-            const item = document.createElement('div');
-            item.className = `shop-item ${isEquipped ? 'equipped' : ''} ${!isUnlocked && !canBuy ? 'locked' : ''}`;
+            list.forEach(({ rod, index }) => {
+                const isUnlocked = GameState.unlockedRods.includes(index);
+                const isEquipped = GameState.rodRankIndex === index;
+                const finalPrice = Math.floor(rod.price * (1.0 - discount));
+                const canBuy = !isUnlocked && GameState.money >= finalPrice;
+                const rank = typeof rod.rank === 'number' ? rod.rank : index;
 
-            // ランクカラーのマッピング (index 0:D, 1:C, 2:B, 3:A, 4:S)
-            const rankMap = ['D', 'C', 'B', 'A', 'S'];
-            const rankClass = `rarity-${rankMap[index] || 'D'}`;
-
-            item.innerHTML = `
-                <div class="item-info">
-                    <div class="item-name ${rankClass}">${rod.name}</div>
-                    <div class="item-desc">${rod.description}</div>
-                    <div class="item-stats">
-                        パワー: ${rod.basePower} (+${rod.starPowerBonus}/<span class="material-icons star-icon">star</span>)
+                const item = document.createElement('div');
+                item.className = `shop-item rod-item ${isEquipped ? 'equipped' : ''} ${!isUnlocked && !canBuy ? 'locked' : ''}`;
+                item.innerHTML = `
+                    <div class="rod-thumb">${rod.art ? `<img src="images/rod/${rod.art}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ''}</div>
+                    <div class="item-info">
+                        <div class="item-name rarity-${rankMap[rank] || 'D'}">${rod.name}<span class="rod-rank">${rankMap[rank] || 'D'}</span></div>
+                        <div class="item-desc">${rod.description}</div>
+                        <div class="item-stats">
+                            パワー: ${rod.basePower} (+${rod.starPowerBonus}/<span class="material-icons star-icon">star</span>)
+                        </div>
+                        ${rod.effectText ? `<div class="rod-effect">✨ ${rod.effectText}</div>` : ''}
                     </div>
-                </div>
-                <div class="item-action">
-                    ${isUnlocked
-                    ? (isEquipped
-                        ? '<span class="status equipped">装備中</span>'
-                        : `<button class="btn btn-equip" onclick="ShopManager.equipRod(${index})">装備</button>`)
-                    : (() => {
-                        // 割引計算
-                        const discount = GameState.getShopDiscount();
-                        const finalPrice = Math.floor(rod.price * (1.0 - discount));
-                        const isDiscounted = discount > 0;
-                        const canBuy = !isUnlocked && GameState.money >= finalPrice;
-
-                        return `<button class="btn btn-buy ${canBuy ? '' : 'disabled'}" 
-                            onclick="ShopManager.buyRod(${index})" ${canBuy ? '' : 'disabled'}>
-                            ${isDiscounted ? `<span style="text-decoration:line-through; font-size:0.8em; color:#aaa;">¥${rod.price}</span> ` : ''}
-                            ¥${finalPrice.toLocaleString()}
-                          </button>`;
-                    })()
-                }
-                </div>
-            `;
-
-            container.appendChild(item);
+                    <div class="item-action">
+                        ${isUnlocked
+                        ? (isEquipped
+                            ? '<span class="status equipped">装備中</span>'
+                            : `<button class="btn btn-equip" onclick="ShopManager.equipRod(${index})">装備</button>`)
+                        : `<button class="btn btn-buy ${canBuy ? '' : 'disabled'}" onclick="ShopManager.buyRod(${index})" ${canBuy ? '' : 'disabled'}>
+                                ${discount > 0 ? `<span style="text-decoration:line-through; font-size:0.8em;">¥${rod.price.toLocaleString()}</span> ` : ''}¥${finalPrice.toLocaleString()}
+                           </button>`}
+                    </div>
+                `;
+                container.appendChild(item);
+            });
         });
 
         // 現在の竿の強化セクション

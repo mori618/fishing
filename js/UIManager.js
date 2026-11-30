@@ -886,6 +886,12 @@ const UIManager = {
             } else if (item.type === 'refund') {
                 icon = 'currency_exchange';
                 className = 'refund';
+            } else if (item.type === 'extra' || item.type === 'letter') {
+                icon = item.type === 'letter' ? 'mail' : 'auto_awesome';
+                className = 'extra';
+            } else if (item.type === 'curse') {
+                icon = 'sentiment_very_dissatisfied';
+                className = 'curse';
             }
 
             return `
@@ -904,7 +910,7 @@ const UIManager = {
         fishingArea.innerHTML = `
             <div class="result-overlay treasure-result" id="result-overlay">
                 <div class="result-card rarity-${chest.treasureType}">
-                    <div class="card-header">TREASURE!</div>
+                    <div class="card-header">TREASURE!${chest.isNewChest ? '<span class="chest-new">NEW!</span>' : ''}</div>
                     
                     <div class="result-animation">
                         ${this.chestArtHtml(chest)}
@@ -912,6 +918,7 @@ const UIManager = {
 
                     <div class="result-content">
                         <h2 class="chest-name">${chest.name}</h2>
+                        ${(() => { const d = (typeof TreasureManager !== 'undefined') && TreasureManager.getDef(chest.chestId); return d && d.trend && d.trend !== 'ふつう' ? `<div class="chest-trend">${d.trend}</div>` : ''; })()}
                         <div class="loot-list">
                             ${itemsHtml}
                         </div>
@@ -1413,6 +1420,13 @@ const UIManager = {
         html += ranksHtml;
         html += '</div>';
 
+        // 宝箱図鑑（js/TreasureManager.js）
+        if (typeof TreasureManager !== 'undefined') {
+            const total = TreasureManager.defs.length;
+            const found = TreasureManager.defs.filter(d => TreasureManager.found[d.id]).length;
+            html += `<div class="stats-group"><h3>宝箱図鑑 ${found} / ${total}</h3><div class="chest-book">${TreasureManager.listHtml()}</div></div>`;
+        }
+
         container.innerHTML = html;
     },
 
@@ -1484,7 +1498,7 @@ const UIManager = {
 
     // 宝箱の絵（images/chest/）。閉じた箱がふるえてからパカッと開く（theme.css）
     chestArtHtml(chest) {
-        const key = { WOOD: 'wood', SILVER: 'silver', GOLD: 'gold' }[chest.treasureType] || (chest.id === 'gacha_chest' ? 'mystery' : null);
+        const key = chest.chestId || { WOOD: 'wood', SILVER: 'silver', GOLD: 'gold' }[chest.treasureType] || (chest.id === 'gacha_chest' ? 'mystery' : null);
         if (!key) {
             return `<div class="icon-circle rarity-${chest.treasureType}">
                 <span class="material-icons result-icon">${chest.icon}</span>

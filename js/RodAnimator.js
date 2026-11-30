@@ -302,7 +302,7 @@ const RodAnimator = {
             this.els.bobBody.setAttribute('fill', skin.bobberColor);
         }
         this.stars = GameState.rodStars || 0;
-        this.material = this.CONFIG.materials[GameState.rodRankIndex] || this.CONFIG.materials[0];
+        this.material = this.CONFIG.materials[typeof RodManager !== 'undefined' ? RodManager.rank() : (GameState.rodRankIndex || 0)] || this.CONFIG.materials[0];
         this.els.guides.forEach(el => el.setAttribute('stroke', this.material.metal));
         this.els.wraps.setAttribute('stroke', this.material.metal);
         this.els.reel.setAttribute('fill', this.material.reel);
@@ -339,20 +339,25 @@ const RodAnimator = {
         }
     },
 
-    _loadArt() {
-        if (typeof Image === 'undefined') return;
+    _loadImage(name) {
         const a = this.CONFIG.art;
-        const load = (name) => new Promise((resolve) => {
+        return new Promise((resolve) => {
             const img = new Image();
             img.onload = () => resolve({ src: img.src, ratio: img.naturalWidth / img.naturalHeight, img });
             img.onerror = () => resolve(null);
             img.src = `${a.dir}${name}.webp`;
         });
-        Promise.all([...a.rods.map(load), load(a.reel), load(a.handle), load(a.bobber)]).then(list => {
-            const rods = list.slice(0, a.rods.length);
-            const [reel, handle, bobber] = list.slice(a.rods.length);
-            if (rods.some(r => !r) || !reel || !handle || !bobber) return;   // 欠けていればベクターのまま
-            this.art = { rods, reel, handle, bobber, bobberCache: {} };
+    },
+
+    // リール・ハンドル・ウキと、いまの竿の絵を読む。ほかの竿の絵は装備したときに読む
+    _loadArt() {
+        if (typeof Image === 'undefined') return;
+        const a = this.CONFIG.art;
+        this.rodArtCache = {};
+        Promise.all([this._loadImage(a.reel), this._loadImage(a.handle), this._loadImage(a.bobber), this._loadImage(this._rodArtName())]).then(([reel, handle, bobber, rod]) => {
+            if (!reel || !handle || !bobber || !rod) return;   // 欠けていればベクターのまま
+            this.rodArtCache[this._rodArtName()] = rod;
+            this.art = { rod, reel, handle, bobber, bobberCache: {} };
             this.els.artReel.setAttribute('href', reel.src);
             this.els.artHandle.setAttribute('href', handle.src);
             this.els.art.style.display = '';
@@ -364,18 +369,42 @@ const RodAnimator = {
         });
     },
 
+    // 表示する竿の絵の名前（竿ごとの絵。竿に結びついた着せ替えはその竿の絵）
+    _rodArtName(skin) {
+        const a = this.CONFIG.art;
+        const rods = (GAME_DATA && GAME_DATA.RODS) || [];
+        const id = skin ? skin.id : (GameState.getCurrentSkin ? (GameState.getCurrentSkin() || {}).id : '');
+        if (a.skinRod[id] !== undefined && rods[a.skinRod[id]] && rods[a.skinRod[id]].art) return rods[a.skinRod[id]].art;
+        const rod = rods[GameState.rodRankIndex] || rods[0];
+        return (rod && rod.art) || a.rods[0];
+    },
+
     // スキンに合わせて竿の絵と色フィルター、ウキの色を切り替える
     _applyArtSkin(skin) {
         if (!this.art) return;
         const a = this.CONFIG.art;
         const id = skin ? skin.id : '';
-        let idx = GameState.rodRankIndex || 0;
-        if (a.skinRod[id] !== undefined) idx = a.skinRod[id];
-        this.artRodIdx = Math.max(0, Math.min(this.art.rods.length - 1, idx));
-        const rod = this.art.rods[this.artRodIdx];
+        const name = this._rodArtName(skin);
+        const cached = this.rodArtCache[name];
+        if (!cached) {
+            this._loadImage(name).then(img => {
+                // 絵が無い竿は、同じ段階のメインの竿の絵で代用する
+                if (!img) {
+                    const fallback = a.rods[Math.min(a.rods.length - 1, typeof RodManager !== 'undefined' ? RodManager.rank() : 0)];
+                    this.rodArtCache[name] = this.rodArtCache[fallback] || null;
+                    if (!this.rodArtCache[name]) this._loadImage(fallback).then(f => { this.rodArtCache[name] = f; if (f) this._applyArtSkin(skin); });
+                    else this._applyArtSkin(skin);
+                    return;
+                }
+                this.rodArtCache[name] = img;
+                this._applyArtSkin(skin);
+            });
+            return;
+        }
+        this.art.rod = cached;
         const filter = a.skinFilter[id] || '';
         this.artSegs.forEach(seg => {
-            seg.img.setAttribute('href', rod.src);
+            seg.img.setAttribute('href', cached.src);
             seg.img.style.filter = filter;
         });
         const color = skin && skin.bobberColor ? skin.bobberColor : '#ff0000';
@@ -425,7 +454,7 @@ const RodAnimator = {
         const segs = this.artSegs;
         const length = this.layout.length * this.CONFIG.shape.length;
         const step = length / (points.length - 1);
-        const rod = this.art.rods[this.artRodIdx];
+        const rod = this.art.rod;
         const w = length * rod.ratio;
         segs.forEach((seg, i) => {
             const p = points[i];

@@ -306,7 +306,7 @@ const BossManager = {
         GameState.gachaTickets = (GameState.gachaTickets || 0) + tickets;
         lines.push(`🎫 ガチャチケ ×${tickets}`);
         const tiers = b.reward.skillTiers;
-        const tier = tiers[Math.min(GameState.rodRankIndex || 0, tiers.length - 1)];
+        const tier = tiers[Math.min((typeof RodManager !== 'undefined' ? RodManager.rank() : (GameState.rodRankIndex || 0)), tiers.length - 1)];
         const pool = (GAME_DATA.SKILLS || []).filter(s => s.tier === tier);
         if (pool.length) {
             const s = pool[Math.floor(Math.random() * pool.length)];

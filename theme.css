@@ -781,3 +781,118 @@ body { font-family: var(--bx-font); font-weight: 500; }
     padding-right: 0 !important;
 }
 .shop-footer :is(.btn-action, .btn-nav) .material-icons { font-size: 18px; }
+
+/* ========================================
+   竿ショップ：シリーズ見出し・竿の絵・効果
+   ======================================== */
+.rod-series-head {
+    margin: 14px 0 6px;
+    padding: 4px 12px;
+    font-family: var(--bx-font);
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--bx-cream);
+    text-shadow: var(--bx-outline);
+    background: linear-gradient(#ff9fb2, #f2708a);
+    border: 3px solid var(--bx-navy);
+    border-radius: 999px;
+    display: inline-block;
+}
+.rod-series-head:first-child { margin-top: 2px; }
+.shop-item.rod-item { gap: 8px; align-items: stretch; margin-bottom: 8px; }
+.rod-thumb {
+    flex: 0 0 44px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+    background: radial-gradient(circle at 50% 40%, #e8f8ff, #bfe8fb);
+    border: 2px solid rgba(43, 33, 64, 0.35);
+    min-height: 92px;
+}
+/* 竿を斜めに寝かせて、グリップから竿先まで見せる */
+.rod-thumb img {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    height: 150px;
+    transform: translate(-50%, -50%) rotate(18deg);
+    filter: drop-shadow(0 2px 1px rgba(20, 30, 60, 0.3));
+}
+.shop-item.locked .rod-thumb img { filter: grayscale(0.8) brightness(0.75); }
+.rod-rank {
+    margin-left: 6px;
+    font-size: 11px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: rgba(43, 33, 64, 0.12);
+    vertical-align: 2px;
+}
+.rod-effect {
+    margin-top: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #7c3aed;
+}
+
+/* ========================================
+   宝箱の結果：NEW・傾向・追加の中身
+   ======================================== */
+.chest-new {
+    margin-left: 8px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #f2708a;
+    color: #fff;
+    font-size: 12px;
+    border: 2px solid var(--bx-navy);
+    animation: chest-new-pop 0.8s ease-in-out infinite alternate;
+}
+@keyframes chest-new-pop { to { transform: scale(1.12); } }
+.chest-trend {
+    margin: -4px 0 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--bx-ink-soft);
+}
+.loot-item.extra .loot-icon { background: #ede4ff !important; color: #7c3aed !important; }
+.loot-item.curse .loot-icon { background: #ffe1e1 !important; color: #c0392b !important; }
+.loot-item.extra .loot-name, .loot-item.curse .loot-name { font-size: 13px; }
+
+/* 宝箱図鑑（戦績） */
+.chest-book { display: flex; flex-direction: column; gap: 6px; }
+.chest-book-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    border-radius: 12px;
+    background: rgba(138, 84, 38, 0.08);
+    border: 2px solid rgba(138, 84, 38, 0.22);
+}
+.chest-book-item img { width: 52px; height: 44px; object-fit: contain; flex: 0 0 52px; }
+.chest-book-item.unknown img { filter: brightness(0) opacity(0.35); }
+.chest-book-info { flex: 1; min-width: 0; }
+.chest-book-name { font-weight: 800; color: var(--bx-ink); font-size: 14px; }
+.chest-book-trend { font-size: 11px; color: var(--bx-ink-soft); line-height: 1.35; }
+.chest-book-count { font-weight: 800; color: #b45309; font-size: 13px; }
+.chest-book-tier {
+    margin-left: 6px;
+    font-size: 10px;
+    padding: 0 6px;
+    border-radius: 6px;
+    color: #fff;
+    vertical-align: 2px;
+}
+.chest-book-tier.tier-WOOD { background: #b07a45; }
+.chest-book-tier.tier-SILVER { background: #8a9bb0; }
+.chest-book-tier.tier-GOLD { background: #e0a100; }
+.shop-item.rod-item {
+    display: grid !important;
+    grid-template-columns: 44px 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 10px;
+    row-gap: 6px;
+}
+.shop-item.rod-item .rod-thumb { grid-row: 1 / span 2; }
+.shop-item.rod-item .item-action { grid-column: 2; justify-self: end; margin-left: 0; }

@@ -432,7 +432,7 @@ const WonderManager = {
                 }
                 case 'skill': {
                     const tier = Array.isArray(g.tiers)
-                        ? g.tiers[Math.min(GameState.rodRankIndex || 0, g.tiers.length - 1)]
+                        ? g.tiers[Math.min((typeof RodManager !== 'undefined' ? RodManager.rank() : (GameState.rodRankIndex || 0)), g.tiers.length - 1)]
                         : g.tier;
                     const s = this.randomSkill(tier);
                     if (s) {
