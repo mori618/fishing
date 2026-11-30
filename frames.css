@@ -12,8 +12,8 @@
     border-radius: 0 !important;
     border-style: solid !important;
     border-color: transparent !important;
-    border-width: 66.9px 32.3px 32.3px 37px !important;
-    border-image: url('images/ui/frame_dialog.webp') 165 100 115 125 fill / 98.6px 59.8px 68.7px 74.7px / 0 stretch !important;
+    border-width: 80.7px 31.1px 29.9px 34.1px !important;
+    border-image: url('images/ui/frame_dialog.webp') 170 100 115 115 fill / 101.6px 59.8px 68.7px 68.7px / 0 stretch !important;
 }
 
 /* dialog 枠 表示幅351px（倍率 0.617） */
@@ -23,8 +23,8 @@
     border-radius: 0 !important;
     border-style: solid !important;
     border-color: transparent !important;
-    border-width: 69.1px 33.3px 33.3px 38.2px !important;
-    border-image: url('images/ui/frame_dialog.webp') 165 100 115 125 fill / 101.8px 61.7px 70.9px 77.1px / 0 stretch !important;
+    border-width: 83.3px 32.1px 30.8px 35.2px !important;
+    border-image: url('images/ui/frame_dialog.webp') 170 100 115 115 fill / 104.9px 61.7px 70.9px 70.9px / 0 stretch !important;
 }
 
 /* dialog 枠 表示幅340px（倍率 0.598） */
@@ -34,8 +34,8 @@
     border-radius: 0 !important;
     border-style: solid !important;
     border-color: transparent !important;
-    border-width: 66.9px 32.3px 32.3px 37px !important;
-    border-image: url('images/ui/frame_dialog.webp') 165 100 115 125 fill / 98.6px 59.8px 68.7px 74.7px / 0 stretch !important;
+    border-width: 80.7px 31.1px 29.9px 34.1px !important;
+    border-image: url('images/ui/frame_dialog.webp') 170 100 115 115 fill / 101.6px 59.8px 68.7px 68.7px / 0 stretch !important;
 }
 
 /* dialog 枠 表示幅300px（倍率 0.527） */
@@ -45,8 +45,8 @@
     border-radius: 0 !important;
     border-style: solid !important;
     border-color: transparent !important;
-    border-width: 59.1px 28.5px 28.5px 32.7px !important;
-    border-image: url('images/ui/frame_dialog.webp') 165 100 115 125 fill / 87px 52.7px 60.6px 65.9px / 0 stretch !important;
+    border-width: 71.2px 27.4px 26.4px 30.1px !important;
+    border-image: url('images/ui/frame_dialog.webp') 170 100 115 115 fill / 89.6px 52.7px 60.6px 60.6px / 0 stretch !important;
 }
 
 /* panel 枠 表示幅370px（倍率 0.650） */
@@ -56,8 +56,8 @@
     border-radius: 0 !important;
     border-style: solid !important;
     border-color: transparent !important;
-    border-width: 37.7px 35.1px 35.1px 40.3px !important;
-    border-image: url('images/ui/frame_panel.webp') 165 100 115 125 fill / 107.3px 65px 74.8px 81.3px / 0 stretch !important;
+    border-width: 76.7px 33.8px 32.5px 37.1px !important;
+    border-image: url('images/ui/frame_panel.webp') 170 100 115 115 fill / 110.5px 65px 74.8px 74.8px / 0 stretch !important;
 }
 
 /* panel 枠 表示幅370px（倍率 0.650） */
@@ -67,19 +67,19 @@
     border-radius: 0 !important;
     border-style: solid !important;
     border-color: transparent !important;
-    border-width: 37.7px 35.1px 35.1px 40.3px !important;
-    border-image: url('images/ui/frame_panel.webp') 165 100 115 125 fill / 107.3px 65px 74.8px 81.3px / 0 stretch !important;
+    border-width: 76.7px 33.8px 32.5px 37.1px !important;
+    border-image: url('images/ui/frame_panel.webp') 170 100 115 115 fill / 110.5px 65px 74.8px 74.8px / 0 stretch !important;
 }
 
-/* catch 枠 表示幅366px（倍率 0.946） */
+/* dialog 枠 表示幅366px（倍率 0.946） */
 #gacha-screen .gacha-result-display {
     background: none !important;
     box-shadow: none !important;
     border-radius: 0 !important;
     border-style: solid !important;
     border-color: transparent !important;
-    border-width: 118.2px 66.2px 62.4px 66.2px !important;
-    border-image: url('images/ui/frame_catch.webp') 180 80 140 80 fill / 170.2px 75.7px 132.4px 75.7px / 0 stretch !important;
+    border-width: 86.8px 33.4px 32.2px 36.7px !important;
+    border-image: url('images/ui/frame_dialog.webp') 170 100 115 115 fill / 109.3px 64.3px 74px 74px / 0 stretch !important;
 }
 
 /* memo 枠 表示幅150px（倍率 0.325） */
@@ -111,8 +111,8 @@
     border-radius: 0 !important;
     border-style: solid !important;
     border-color: transparent !important;
-    border-width: 36.2px 17.8px 17.2px 49.9px !important;
-    border-image: url('images/ui/frame_notice.webp') 65 45 45 150 fill / 38.6px 26.7px 26.7px 89.1px / 0 round !important;
+    border-width: 11.3px 14.9px 10.7px 13.1px !important;
+    border-image: url('images/ui/frame_notice.webp') 40 40 40 40 fill / 23.8px 23.8px 23.8px 23.8px / 0 round !important;
 }
 
 /* row 枠 表示幅252px（倍率 0.429） */
@@ -174,11 +174,11 @@
 .modal-overlay :is(.modal-header h2, .skill-detail-modal h2),
 :is(#fishing-screen, #result-overlay, body) .result-card .card-header {
     position: absolute;
-    top: -58px;
+    top: -66px;
     left: 50%;
     transform: translateX(-50%);
     width: 54%;
-    height: 50px;
+    height: 52px;
     margin: 0 !important;
     display: flex;
     align-items: center;
@@ -194,7 +194,7 @@
     background: none !important;
     overflow: hidden;
 }
-:is(#fishing-screen, #result-overlay, body) .result-card .card-header { top: -52px; height: 44px; }
+:is(#fishing-screen, #result-overlay, body) .result-card .card-header { top: -60px; height: 48px; }
 /* 閉じるボタンは右上の巻貝の下に */
 .modal-overlay :is(.modal-content, .skill-detail-modal) :is(.btn-close, .modal-close) {
     position: absolute;
@@ -207,18 +207,18 @@
 /* ガチャ結果：上のリボン（画像の x 50〜340, y 10〜130） */
 #gacha-screen .gacha-result-display .result-header {
     position: absolute;
-    top: -98px;
+    top: -78px;
     left: 50%;
     transform: translateX(-50%);
-    width: 62%;
-    height: 50px;
+    width: 54%;
+    height: 52px;
     margin: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 16px;
-    color: #c2410c !important;
-    text-shadow: 0 1px 0 #fff8e7 !important;
+    color: var(--bx-cream) !important;
+    text-shadow: var(--bx-outline) !important;
 }
 #gacha-screen .gacha-result-display { padding: 0 !important; width: min(366px, 94vw) !important; max-width: none !important; }
 
@@ -240,3 +240,5 @@
 .shop-item { padding-right: 20px !important; padding-bottom: 12px !important; }
 .shop-building::after { display: none !important; }
 .shop-building { padding-right: 22px !important; }
+/* 中身が多い宝箱でも、上の板（見出し）が画面からはみ出さないように一覧だけスクロール */
+.result-card .loot-list { max-height: 38vh; overflow-y: auto; }
