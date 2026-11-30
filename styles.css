@@ -1,4 +1,4 @@
-/* ========================================
+﻿/* ========================================
    フィッシング・エボリューション
    メインスタイルシート
    ======================================== */
@@ -994,7 +994,10 @@ body {
 
 
 /* ----------------------------------------
-   1人称視点の釣り竿（SVG版）
+   1人称視点の釣り竿
+   ---------------------------------------- */
+/* ----------------------------------------
+   1人称視点の釣り竿（リアル化）
    ---------------------------------------- */
 .fishing-rod-view {
     position: absolute;
@@ -1004,193 +1007,147 @@ body {
     transform-origin: 90% 100%;
     transition: transform 0.3s ease-out;
     pointer-events: none;
-
-    /* アニメーション姿勢の基準値 */
-    --rod-idle-rot: 30deg;
-    --rod-idle-y: 60px;
-    --rod-waiting-rot: -10deg;
-    --rod-waiting-y: 0px;
-    --rod-hit-rot: -25deg;
-    --rod-hit-y: 15px;
-    --rod-strike-rot: 20deg;
-    --rod-strike-y: -10px;
+    /* 竿の角度（基本） */
 }
 
-/* SVG模時の対应: rod-shaft ・ rod-line を非表示 */
-.rod-shaft,
-.rod-line {
-    display: none;
+/* 竿の本体（先細り） */
+.rod-shaft {
+    width: 12px;
+    height: 500px;
+    background: linear-gradient(90deg, #5d4037, #8d6e63 40%, #5d4037);
+    border-radius: 50% 50% 4px 4px / 100% 100% 10px 10px;
+    position: relative;
+    /* 先細りを表現（clip-pathで台形にする） */
+    clip-path: polygon(20% 0%, 80% 0%, 100% 100%, 0% 100%);
+    box-shadow: -2px 0 5px rgba(0, 0, 0, 0.3);
 }
 
-/* SVG本体のサイズ */
-.rod-svg {
-    width: 60px;
-    height: 520px;
-    overflow: visible;
-    /* くびれ演出を画面外に出す */
-    display: block;
-    filter: drop-shadow(-2px 0 4px rgba(0, 0, 0, 0.4));
-}
-
-/* SVGのパスが切り替わる際に、滑らかに変形させる */
-.rod-svg path {
-    transition: d 0.2s ease-out;
-}
-
-/* リール（旧::after代替） */
-.rod-reel {
+/* リール（擬似要素で表現） */
+.fishing-rod-view::after {
+    content: '';
     position: absolute;
     bottom: 80px;
-    left: -3px;
-    width: 36px;
-    height: 36px;
-    background: radial-gradient(circle at 35% 35%, #ffd700, #b8860b);
+    left: -15px;
+    width: 40px;
+    height: 40px;
+    background: radial-gradient(circle at 30% 30%, #ffd700, #b8860b);
     border-radius: 50%;
-    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.6), inset 0 1px 3px rgba(255, 255, 255, 0.3);
-    border: 2px solid #4e342e;
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+    border: 2px solid #5d4037;
+    z-index: 11;
 }
 
+/* リールのハンドル */
+.fishing-rod-view::before {
+    content: '';
+    position: absolute;
+    bottom: 90px;
+    left: -25px;
+    width: 15px;
+    height: 20px;
+    background: #4e342e;
+    border-radius: 4px;
+    transform: rotate(-45deg);
+    z-index: 10;
+}
+
+
 .rod-line {
-    display: none;
-    /* SVG内の rod-line-path が代替 */
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 1px;
+    height: 600px;
+    background: rgba(255, 255, 255, 0.6);
+    transform: translateX(-50%) rotate(0deg);
+    transform-origin: top center;
+    /* 糸のしなりはJS制御や簡易アニメーションで表現可能だが今回はシンプルに */
 }
 
 /* ----------------------------------------
-   竿のアニメーション状態（全体アニメーション + SVGしなり）
+   竿のアニメーション状態
+   ---------------------------------------- */
+
+/* ----------------------------------------
+   竿のアニメーション状態
    ---------------------------------------- */
 
 /* 待機（手前で持っている） */
 .fishing-rod-view.idle {
-    transform: rotate(var(--rod-idle-rot)) translateY(var(--rod-idle-y));
+    transform: rotate(25deg) translateY(50px);
     transition: all 0.5s ease-out;
-}
-
-.fishing-rod-view.idle #rod-path-left {
-    d: path("M 18 510 Q 20 300 4 0");
-}
-
-.fishing-rod-view.idle #rod-path-right {
-    d: path("M 22 510 Q 24 300 8 0");
-}
-
-.fishing-rod-view.idle #rod-highlight {
-    d: path("M 20 510 Q 22 300 6 0");
 }
 
 /* キャスト（投げる） */
 .fishing-rod-view.casting {
-    /* 0.8秒から0.5秒へ短縮してサクサク感アップ */
-    animation: rodCast 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    animation: rodCast 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes rodCast {
     0% {
-        transform: rotate(var(--rod-idle-rot)) translateY(var(--rod-idle-y));
+        transform: rotate(45deg) translateY(100px);
     }
 
     30% {
-        transform: rotate(60deg) translateY(120px);
+        transform: rotate(60deg) translateY(150px);
+        /* 振りかぶり */
     }
 
-    /* 振りかぶり */
-    45% {
-        transform: rotate(65deg) translateY(130px);
+    40% {
+        transform: rotate(60deg) translateY(150px);
+        /* 少し溜め */
     }
 
-    /* ため */
     100% {
-        transform: rotate(var(--rod-waiting-rot)) translateY(var(--rod-waiting-y));
+        transform: rotate(-10deg) translateY(0);
+        /* 振り下ろし */
     }
-
-    /* 着水位置 */
 }
 
 /* 待機（水面に垂らしている） */
 .fishing-rod-view.waiting {
-    transform: rotate(var(--rod-waiting-rot)) translateY(var(--rod-waiting-y));
+    transform: rotate(-5deg);
     animation: rodBreathe 4s ease-in-out infinite;
-    transition: transform 0.5s ease-out;
-    /* キャストからの着地用 */
-}
-
-.fishing-rod-view.waiting #rod-path-left {
-    d: path("M 18 510 Q 20 300 4 0");
-}
-
-.fishing-rod-view.waiting #rod-path-right {
-    d: path("M 22 510 Q 24 300 8 0");
-}
-
-.fishing-rod-view.waiting #rod-highlight {
-    d: path("M 20 510 Q 22 300 6 0");
 }
 
 @keyframes rodBreathe {
 
     0%,
     100% {
-        transform: rotate(var(--rod-waiting-rot)) translateY(var(--rod-waiting-y));
+        transform: rotate(-5deg) translateY(0);
     }
 
     50% {
-        transform: rotate(-8deg) translateY(2px);
+        transform: rotate(-4deg) translateY(2px);
     }
 }
 
-/* 予兆（ピクピク） → 载荷载か: 微小しなり */
+/* 予兆（ピクピク） */
 .fishing-rod-view.nibble {
-    /* waiting状態と角度を揃えてワープを防止 */
-    transform: rotate(var(--rod-waiting-rot)) translateY(var(--rod-waiting-y));
-    /* 0.3秒から0.15秒へ短縮し、細かくピクピクさせる */
-    animation: rodNibble 0.15s ease-in-out infinite;
-}
-
-.fishing-rod-view.nibble #rod-path-left {
-    d: path("M 18 510 Q 25 280 4 0");
-}
-
-.fishing-rod-view.nibble #rod-path-right {
-    d: path("M 22 510 Q 29 280 8 0");
-}
-
-.fishing-rod-view.nibble #rod-highlight {
-    d: path("M 20 510 Q 27 280 6 0");
+    transform: rotate(-5deg);
+    animation: rodNibble 0.3s ease-in-out infinite;
 }
 
 @keyframes rodNibble {
 
     0%,
     100% {
-        transform: rotate(var(--rod-waiting-rot)) translateY(var(--rod-waiting-y));
+        transform: rotate(-5deg);
     }
 
     50% {
-        transform: rotate(-14deg) translateY(4px);
+        transform: rotate(-7deg) translateY(2px);
     }
 }
 
-/* ヒット（大きくしなる） → 高荷重: しなり大 */
+/* ヒット（大きくしなる） */
 .fishing-rod-view.hit {
     animation: rodHit 0.4s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
 }
 
-/* しなり強: 制御点を右に大きくシフト */
-.fishing-rod-view.hit #rod-path-left {
-    d: path("M 18 510 Q 65 240 4 0");
-}
-
-.fishing-rod-view.hit #rod-path-right {
-    d: path("M 22 510 Q 69 240 8 0");
-}
-
-.fishing-rod-view.hit #rod-highlight {
-    d: path("M 20 510 Q 67 240 6 0");
-}
-
 @keyframes rodHit {
     0% {
-        /* waiting/nibbleの角度から自然に繋げる */
-        transform: rotate(var(--rod-waiting-rot)) translateY(var(--rod-waiting-y));
+        transform: rotate(-5deg);
     }
 
     100% {
@@ -1198,56 +1155,20 @@ body {
     }
 }
 
-/* 合わせ（ストライク） → はじきで弶のように戦わる: 強載から釋放 */
+/* 合わせ（ストライク） - 新規追加 */
 .fishing-rod-view.strike {
-    /* 0.25秒から0.15秒へ短縮し、「ビシッ！」の鋭さアップ */
-    animation: rodStrike 0.15s ease-out forwards;
-}
-
-.fishing-rod-view.strike #rod-path-left {
-    d: path("M 18 510 Q 45 280 4 0");
-}
-
-.fishing-rod-view.strike #rod-path-right {
-    d: path("M 22 510 Q 49 280 8 0");
-}
-
-.fishing-rod-view.strike #rod-highlight {
-    d: path("M 20 510 Q 47 280 6 0");
+    animation: rodStrike 0.2s ease-out forwards;
 }
 
 @keyframes rodStrike {
-    0% {
-        transform: rotate(-15deg) translateY(10px);
-    }
-
-    40% {
-        transform: rotate(-25deg) translateY(18px);
-    }
-
-    /* 弓なり最大 */
     to {
         transform: rotate(15deg) translateY(-5px);
     }
-
-    /* 振り切り */
 }
 
-/* バトル（引っ張り合い） → 高荷重が続く: しなり灯を微振動 */
+/* バトル（引っ張り合い） */
 .fishing-rod-view.battle {
-    animation: rodBattle 0.18s linear infinite;
-}
-
-.fishing-rod-view.battle #rod-path-left {
-    d: path("M 18 510 Q 65 240 4 0");
-}
-
-.fishing-rod-view.battle #rod-path-right {
-    d: path("M 22 510 Q 69 240 8 0");
-}
-
-.fishing-rod-view.battle #rod-highlight {
-    d: path("M 20 510 Q 67 240 6 0");
+    animation: rodBattle 0.15s linear infinite;
 }
 
 @keyframes rodBattle {
@@ -1256,15 +1177,15 @@ body {
     }
 
     25% {
-        transform: rotate(-16.5deg) translateY(12px) scaleX(0.98);
+        transform: rotate(-16deg) translateY(11px);
     }
 
     50% {
-        transform: rotate(-13.5deg) translateY(8px) scaleX(1.02);
+        transform: rotate(-14deg) translateY(9px);
     }
 
     75% {
-        transform: rotate(-15.8deg) translateY(11px) scaleX(0.99);
+        transform: rotate(-15.5deg) translateY(10.5px);
     }
 
     100% {
@@ -1272,22 +1193,9 @@ body {
     }
 }
 
-/* 成功（引き上げ） → 荷重が消える: くびれから直線へ房張り */
+/* 成功（引き上げ）- 新規追加 */
 .fishing-rod-view.success {
-    /* 0.9秒から0.6秒へ短縮し、硬直時間を削減 */
-    animation: rodSuccess 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.fishing-rod-view.success #rod-path-left {
-    d: path("M 18 510 Q 20 300 4 0");
-}
-
-.fishing-rod-view.success #rod-path-right {
-    d: path("M 22 510 Q 24 300 8 0");
-}
-
-.fishing-rod-view.success #rod-highlight {
-    d: path("M 20 510 Q 22 300 6 0");
+    animation: rodSuccess 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes rodSuccess {
@@ -1295,21 +1203,15 @@ body {
         transform: rotate(-15deg) translateY(10px);
     }
 
-    30% {
-        transform: rotate(-22deg) translateY(18px);
+    40% {
+        transform: rotate(-20deg) translateY(15px);
     }
 
-    /* 引っ張り最大 */
-    70% {
-        transform: rotate(5deg) translateY(-10px);
-    }
-
-    /* 引き上げ */
     100% {
-        transform: rotate(12deg) translateY(20px) translateX(10px);
+        transform: rotate(10deg) translateY(20px) translateX(10px);
+        /* 軽く持ち上げる程度に */
     }
 }
-
 
 /* ----------------------------------------
    底部ナビゲーション
@@ -4898,18 +4800,15 @@ body {
 
     /* 驥｣繧顔ｫｿ繧｢繝九Γ繝ｼ繧ｷ繝ｧ繝ｳ - 繝｢繝舌う繝ｫ逕ｨ縺ｫ隱ｿ謨ｴ */
     .fishing-rod-view.idle {
-        /* castアニメ開始(45deg/100px)と揃えてワープを防止 */
-        transform: scale(0.65) rotate(45deg) translateY(100px) !important;
+        transform: scale(0.65) rotate(25deg) translateY(50px) !important;
     }
 
     .fishing-rod-view.waiting {
-        /* castアニメ終了(-10deg/0)と揃えてワープを防止 */
-        transform: scale(0.65) rotate(-10deg) translateY(0) !important;
+        transform: scale(0.65) rotate(-5deg) !important;
     }
 
     .fishing-rod-view.nibble {
-        /* waitingと角度を揃えてワープを防止 */
-        transform: scale(0.65) rotate(-10deg) translateY(0) !important;
+        transform: scale(0.65) rotate(-5deg) !important;
     }
 
     .fishing-rod-view.hit {
@@ -4925,13 +4824,11 @@ body {
     }
 
     .fishing-rod-view.casting {
-        /* 0.8秒から0.5秒へ短縮（モバイル版） */
-        animation: rodCastMobile 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+        animation: rodCastMobile 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
     }
 
     .fishing-rod-view.success {
-        /* 0.8秒から0.5秒へ短縮（モバイル版） */
-        animation: rodSuccessMobile 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+        animation: rodSuccessMobile 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
     }
 }
 
@@ -6118,181 +6015,109 @@ body {
 }
 
 /* ========================================
-   Debug Log Overlay
+   餌の使用数セレクター（下部バー・木目調）
+   中央タップ = 使用数を次の段階へ / 「所持 ＋」タップ = 購入ダイアログ
    ======================================== */
-.debug-log-overlay {
-    position: fixed;
-    top: 60px; /* 右上のボタン類を避けるため少し下げる */
-    right: 10px;
-    width: 250px;
-    height: 300px;
-    background: rgba(15, 23, 42, 0.7); /* 少し投化 */
-    border: 1px solid #38bdf8;
-    border-radius: 8px;
-    z-index: 9999;
+.bait-status-large .bait-value {
+    gap: 6px;
+}
+
+.bait-status-large .selector-btn {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 44px;
+    touch-action: manipulation;
+}
+
+.bait-status-large .bait-label-container {
     display: flex;
     flex-direction: column;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.8);
-    font-family: 'Roboto Mono', monospace;
-    pointer-events: auto;
-}
-
-.debug-log-header {
-    background: #0f172a;
-    color: #38bdf8;
-    padding: 10px 15px;
-    font-weight: bold;
-    border-top-left-radius: 10px;
-    border-top-right-radius: 10px;
-    border-bottom: 1px solid #38bdf8;
-    display: flex;
-    justify-content: space-between;
     align-items: center;
+    gap: 3px;
+    min-width: 84px;
+    line-height: 1.15;
 }
 
-.debug-log-header .btn-close {
-    background: transparent;
+.bait-status-large .bait-name-text {
+    background: none;
     border: none;
-    color: #ef4444;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--accent-yellow);
+    text-shadow: 2px 2px 0px #4e342e;
     cursor: pointer;
+    padding: 4px 8px;
+    min-height: 28px;
+    box-sizing: border-box;
+    touch-action: manipulation;
+    user-select: none;
 }
 
-.debug-log-content {
-    padding: 10px;
-    overflow-y: auto;
-    flex-grow: 1;
-    font-size: 12px;
-    line-height: 1.4;
-    color: #e2e8f0;
-    text-align: left;
+.bait-status-large .bait-count-text {
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    color: #efebe9;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(62, 39, 35, 0.6);
+    border-radius: 10px;
+    padding: 3px 10px;
+    min-height: 22px;
+    box-sizing: border-box;
+    cursor: pointer;
+    text-shadow: none;
+    touch-action: manipulation;
+    user-select: none;
+    white-space: nowrap;
 }
 
-.debug-log-content::-webkit-scrollbar {
-    width: 8px;
+.bait-status-large .bait-count-text.short {
+    color: #ffccbc;
+    background: rgba(191, 54, 12, 0.55);
 }
 
-.debug-log-content::-webkit-scrollbar-track {
-    background: rgba(0,0,0,0.2);
+@media (max-width: 768px) {
+    .bait-status-large {
+        padding: 0 4px;
+    }
+
+    .bait-status-large .selector-btn {
+        width: 34px;
+        height: 44px;
+    }
+
+    .bait-status-large .bait-label-container {
+        min-width: 70px;
+    }
+
+    .bait-status-large .bait-name-text {
+        font-size: 14px !important;
+        max-width: none;
+        padding: 4px 4px;
+    }
+
+    .bait-status-large .bait-count-text {
+        font-size: 10px !important;
+        padding: 3px 6px;
+    }
 }
 
-.debug-log-content::-webkit-scrollbar-thumb {
-    background: #38bdf8;
-    border-radius: 4px;
+/* 餌購入ダイアログ・ショップ */
+.option.disabled {
+    opacity: 0.5;
 }
 
-/* ========================================
-   エリアレベルUI (Location Level)
-   ======================================== */
-.location-level-badge {
-    background: rgba(56, 189, 248, 0.2);
-    border: 1px solid #38bdf8;
-    color: #38bdf8;
-    border-radius: 12px;
-    padding: 2px 8px;
-    font-size: 0.8em;
-    font-weight: bold;
-    margin-left: 8px;
-    transition: all 0.2s ease;
-}
-
-.location-level-badge:active {
-    transform: scale(0.9);
-    background: rgba(56, 189, 248, 0.4);
-}
-
-.location-level-badge.max {
-    background: rgba(251, 191, 36, 0.2);
-    border-color: #fbbf24;
-    color: #fbbf24;
-}
-
-/* ========================================
-   釣り場移動 トランジション
-   ======================================== */
-.location-transition-overlay {
-    position: fixed;
-    top: 0;
-    left: 0;
+.bait-rate-table {
     width: 100%;
-    height: 100%;
-    background: #0f172a; /* 深い青 */
-    z-index: 9999;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.5s ease-in-out;
-}
-
-.location-transition-overlay.active {
-    opacity: 1;
-    pointer-events: auto;
-}
-
-.location-transition-overlay.fade-out {
-    opacity: 0;
-}
-
-.transition-content {
+    border-collapse: collapse;
+    font-size: 12px;
     text-align: center;
-    color: #fff;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 15px;
+    margin-top: 6px;
 }
 
-.transition-icon {
-    font-size: 64px;
-    color: #38bdf8;
-}
-
-.transition-icon.moving {
-    animation: boatBob 1.5s infinite ease-in-out;
-}
-
-.transition-content h2 {
-    margin: 0;
-    font-size: 1.5rem;
-    letter-spacing: 2px;
-    animation: pulseText 1.5s infinite;
-}
-
-@keyframes boatBob {
-    0%, 100% { transform: translateY(0) rotate(-5deg); }
-    50% { transform: translateY(-10px) rotate(5deg); }
-}
-
-@keyframes pulseText {
-    0%, 100% { opacity: 0.7; }
-    50% { opacity: 1; }
-}
-
-/* ========================================
-   釣り場テーマ 背景色設定
-   ======================================== */
-.theme-loc_river .ocean-bg, 
-.theme-loc_river #fishing-screen {
-    background: linear-gradient(to bottom, #7dd3fc 0%, #38bdf8 30%, #0284c7 100%);
-}
-
-.theme-loc_lake .ocean-bg, 
-.theme-loc_lake #fishing-screen {
-    background: linear-gradient(to bottom, #93c5fd 0%, #60a5fa 30%, #2563eb 100%);
-}
-
-.theme-loc_coast .ocean-bg, 
-.theme-loc_coast #fishing-screen {
-    background: linear-gradient(to bottom, #a7f3d0 0%, #34d399 30%, #059669 100%);
-}
-
-.theme-loc_offshore .ocean-bg, 
-.theme-loc_offshore #fishing-screen {
-    background: linear-gradient(to bottom, #dbeafe 0%, #3b82f6 30%, #1d4ed8 100%);
-}
-
-.theme-loc_deepsea .ocean-bg, 
-.theme-loc_deepsea #fishing-screen {
-    background: linear-gradient(to bottom, #1e3a8a 0%, #172554 30%, #020617 100%);
+.bait-rate-table th,
+.bait-rate-table td {
+    padding: 4px 2px;
+    border-bottom: 1px solid rgba(62, 39, 35, 0.25);
 }

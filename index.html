@@ -8,6 +8,8 @@
     <title>フィッシング・エボリューション</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="chinchiro.css">
+    <link rel="stylesheet" href="fx.css">
+    <link rel="stylesheet" href="wonder.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -95,48 +97,13 @@
             </div>
         </main>
 
-        <!-- 1人称視点の釣り竿 (SVG版: しなり対応) -->
+        <!-- 竿・糸・ウキ（js/RodAnimator.js がSVGで描く） -->
+        <svg id="rod-scene" class="rod-scene" aria-hidden="true"></svg>
+
+        <!-- 旧DOM版の竿（互換用・非表示） -->
         <div id="fishing-rod-view" class="fishing-rod-view">
-            <svg id="rod-svg" class="rod-svg" viewBox="0 0 60 520" xmlns="http://www.w3.org/2000/svg"
-                preserveAspectRatio="none">
-                <!-- 竿本体（2次ベジェ曲線で先細り＋しなり） -->
-                <!-- 制御点 cx,cy を変えることでしなりの強さが変わる -->
-                <defs>
-                    <linearGradient id="rodGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" style="stop-color:#4e342e" />
-                        <stop offset="40%" style="stop-color:#8d6e63" />
-                        <stop offset="100%" style="stop-color:#4e342e" />
-                    </linearGradient>
-                    <!-- リールのグラデーション -->
-                    <radialGradient id="reelGrad" cx="35%" cy="35%" r="50%">
-                        <stop offset="0%" style="stop-color:#ffd700" />
-                        <stop offset="100%" style="stop-color:#b8860b" />
-                    </radialGradient>
-                </defs>
-
-                <!-- 竿の左辺 (グリップ側=太い、穂先=細い) -->
-                <!-- しなりは中央の制御点でアニメーション -->
-                <path id="rod-path-left" d="M 18 510 Q 20 300 4 0" fill="none" stroke="url(#rodGrad)" stroke-width="18"
-                    stroke-linecap="round" />
-                <!-- 竿の右辺（少し細め） -->
-                <path id="rod-path-right" d="M 22 510 Q 24 300 8 0" fill="none" stroke="url(#rodGrad)" stroke-width="4"
-                    stroke-linecap="round" />
-                <!-- 竿のハイライト（光沢） -->
-                <path id="rod-highlight" d="M 20 510 Q 22 300 6 0" fill="none" stroke="rgba(255,255,255,0.2)"
-                    stroke-width="3" stroke-linecap="round" />
-
-                <!-- 糸ガイド（リング）3個 -->
-                <circle cx="8" cy="80" r="3" fill="none" stroke="#888" stroke-width="1.5" />
-                <circle cx="10" cy="200" r="3.5" fill="none" stroke="#888" stroke-width="1.5" />
-                <circle cx="13" cy="340" r="4.5" fill="none" stroke="#888" stroke-width="1.5" />
-
-                <!-- 釣り糸 (穂先から画面外へ) -->
-                <path id="rod-line-path" d="M 6 5 Q 50 100 100 520" fill="none" stroke="rgba(255,255,255,0.7)"
-                    stroke-width="1" />
-            </svg>
-
-            <!-- リール（SVG外で絶対配置） -->
-            <div class="rod-reel"></div>
+            <div class="rod-shaft"></div>
+            <div class="rod-line"></div>
         </div>
 
         <!-- 右上ステータス (Help) -->
@@ -148,22 +115,16 @@
 
 
 
-        <!-- 中央下部HUD（釣り場・竿・町） -->
+        <!-- 中央下部HUD（餌・竿・町） -->
         <div class="bottom-hud-center">
             <!-- 町へボタン -->
             <button id="shop-btn-top" class="floating-btn btn-town">
                 <span class="material-icons">holiday_village</span>
                 <span class="btn-label">町へ</span>
             </button>
-            <!-- 釣り場情報 -->
-            <div id="location-status-display" class="bait-status-large" onclick="ShopManager.setCategory('locations')">
-                <div id="location-info" class="bait-value">
-                    <span class="bait-label-container" style="cursor: pointer; justify-content: center; position: relative;">
-                        <span class="material-icons" style="vertical-align: middle; font-size: 1.1em; margin-right: 4px; color: #8ecae6;">directions_boat</span>
-                        <span id="current-location-name" class="bait-name-text" style="font-size: 1.1em; font-weight: bold; color: white;">始まりの小川</span>
-                        <span id="location-level-display" class="location-level-badge" onclick="event.stopPropagation(); UIManager.showLocationLevelModal();">Lv 1</span>
-                    </span>
-                </div>
+            <!-- 餌情報 -->
+            <div id="bait-status-display" class="bait-status-large">
+                <div id="bait-info" class="bait-value"></div>
             </div>
             <!-- 装備中の竿 -->
             <div id="rod-info" class="rod-badge">
@@ -179,28 +140,6 @@
         <!-- 底部ナビゲーション -->
 
 
-    </div>
-
-    <!-- ========================================
-         エリアレベル変更モーダル (小)
-         ======================================== -->
-    <div id="location-level-modal" class="modal-overlay hidden" style="z-index: 1500;">
-        <div class="modal-content" style="max-width: 300px; text-align: center;">
-            <div class="modal-header">
-                <h2>エリアレベル設定</h2>
-                <button id="close-location-level-btn" class="btn-close" onclick="UIManager.hideLocationLevelModal()"><span class="material-icons">close</span></button>
-            </div>
-            <div class="modal-body" style="padding: 20px 10px;">
-                <p style="margin-bottom: 10px; font-size: 0.9em; color: #cbd5e1;">レベルを下げて難易度を調整できます。</p>
-                <div style="display: flex; justify-content: center; align-items: center; gap: 15px; margin: 15px 0;">
-                    <button id="level-down-btn" class="gacha-btn" style="width: 50px; height: 50px; font-size: 1.5rem; padding: 0;" onclick="UIManager.changeLocationLevel(-1)">-</button>
-                    <div style="font-size: 1.8rem; font-weight: bold; color: #fff;">
-                        Lv <span id="modal-active-level">1</span> <span style="font-size: 1rem; color: #94a3b8;">/ <span id="modal-max-level">1</span></span>
-                    </div>
-                    <button id="level-up-btn" class="gacha-btn" style="width: 50px; height: 50px; font-size: 1.5rem; padding: 0;" onclick="UIManager.changeLocationLevel(1)">+</button>
-                </div>
-            </div>
-        </div>
     </div>
 
     <!-- ========================================
@@ -487,6 +426,9 @@
          スクリプト読み込み
          ======================================== -->
     <script src="data/gameData.js"></script>
+    <script src="data/catchImages.js"></script>
+    <script src="data/catchItems.js"></script>
+    <script src="data/wonderItems.js"></script>
     <script src="js/SaveManager.js"></script>
     <script src="js/GameState.js"></script>
     <script src="js/FishingGame.js"></script>
@@ -499,15 +441,12 @@
     <script src="js/PortManager.js"></script>
     <script src="js/SynthesisManager.js"></script>
     <script src="js/DebugManager.js"></script>
+    <script src="js/SoundManager.js"></script>
+    <script src="js/FishArt.js"></script>
+    <script src="js/RodAnimator.js"></script>
+    <script src="js/FxManager.js"></script>
+    <script src="js/WonderManager.js"></script>
     <script src="js/main.js"></script>
-    <!-- デバッグログ表示用オーバーレイ -->
-    <div id="debug-log-overlay" class="debug-log-overlay hidden">
-        <div class="debug-log-header">
-            <span>💻 Debug Log</span>
-            <button class="btn-close" onclick="document.getElementById('debug-log-overlay').classList.add('hidden')"><span class="material-icons">close</span></button>
-        </div>
-        <div id="debug-log-content" class="debug-log-content"></div>
-    </div>
 </body>
 
 </html>

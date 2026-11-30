@@ -12,9 +12,6 @@ const SaveManager = {
         return {
             version: this.VERSION,
             saveDate: new Date().toISOString(),
-            locationLevels: { 'loc_river': 1 },
-            activeLocationLevels: { 'loc_river': 1 },
-            locationExp: { 'loc_river': 0 },
             player: {
                 money: 0,
                 selectedSkin: 'skin_default'
@@ -61,11 +58,11 @@ const SaveManager = {
             const saveData = {
                 version: this.VERSION,
                 saveDate: new Date().toISOString(),
-                locationLevels: { ...gameState.locationLevels },
-                activeLocationLevels: { ...gameState.activeLocationLevels },
-                locationExp: { ...gameState.locationExp },
                 player: {
                     money: gameState.money,
+                    // 餌は1種類: 所持数と1投の使用数（旧 baitInventory/baitType は読み込み時のみ移行に使用）
+                    baitStock: gameState.baitStock,
+                    baitUseCount: gameState.baitUseCount,
                     selectedSkin: gameState.selectedSkin,
                     selectedSky: gameState.selectedSky,
                     skillSets: [...(gameState.skillSets || [])]

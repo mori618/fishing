@@ -132,6 +132,10 @@ const UIManager = {
         }
 
         // 画面固有の初期化
+        if (typeof RodAnimator !== 'undefined') {
+            if (screenId === 'fishing') RodAnimator.start();
+            else RodAnimator.stop();
+        }
         if (screenId === 'fishing') {
             this.showIdle();
             this.updateStatus();
@@ -328,99 +332,38 @@ const UIManager = {
     // 釣り竿の状態更新
     // ========================================
     updateRodView(state) {
+        this.rodState = state;
+
+        // 竿・糸・ウキは RodAnimator（SVG）が描く
+        if (typeof RodAnimator !== 'undefined') {
+            const options = {};
+            if (state === 'battle') options.matchup = this.getBattleMatchup();
+            RodAnimator.setState(state, options);
+        }
+
+        // 旧DOM版の竿（互換用。通常は非表示）
         const rodView = document.getElementById('fishing-rod-view');
-        if (!rodView) return;
-
-        rodView.className = 'fishing-rod-view';
-        if (state) {
-            rodView.classList.add(state);
-        }
-
-        // ========================================
-        // SVG竿のしなり形状を状態に応じて更新
-        // ベジェ曲線: M (始点) Q (制御点) (終点)
-        // 制御点のX座標が大きいほど右に弧を描く = 強くしなる
-        // ========================================
-        // [cx, cy] = 制御点の座標。右にズレるとしなり強。
-        const bendMap = {
-            'idle': { cx: 20, cy: 300 }, // まっすぐ（持っている）
-            'casting': { cx: 20, cy: 300 }, // キャスト（全体アニメで対応）
-            'waiting': { cx: 20, cy: 300 }, // 垂らし中（ほぼ直線）
-            'nibble': { cx: 30, cy: 270 }, // 微小なしなり
-            'hit': { cx: 68, cy: 230 }, // 強いしなり
-            'strike': { cx: 48, cy: 270 }, // 中程度（合わせる途中）
-            'battle': { cx: 68, cy: 230 }, // 強いしなり（維持）
-            'success': { cx: 20, cy: 300 }, // しなり解放
-        };
-
-        const bend = bendMap[state] || { cx: 20, cy: 300 };
-        this._updateRodBend(bend.cx, bend.cy);
-
-        // スキル色を適用（SVG版: linearGradientの色を変更）
-        const skin = GameState.getCurrentSkin();
-        if (skin && skin.rodColor) {
-            const stops = rodView.querySelectorAll('#rodGrad stop');
-            const hexToRgb = (hex) => {
-                const r = parseInt(hex.slice(1, 3), 16);
-                const g = parseInt(hex.slice(3, 5), 16);
-                const b = parseInt(hex.slice(5, 7), 16);
-                return `rgb(${r},${g},${b})`;
-            };
-            if (stops.length >= 2) {
-                stops[0].style.stopColor = skin.rodColor;
-                stops[2].style.stopColor = skin.rodColor;
-            }
+        if (rodView) {
+            rodView.className = 'fishing-rod-view';
+            if (state) rodView.classList.add(state);
         }
     },
 
-    // ========================================
-    // SVG竿パスの制御点を更新（しなり形状変更）
-    // cx, cy = ベジェ制御点の座標
-    // ========================================
-    _updateRodBend(cx, cy) {
-        // 太い左辺（メイン）: オフセット cx-2
-        const pathL = document.getElementById('rod-path-left');
-        // 細い右辺: オフセット cx+2
-        const pathR = document.getElementById('rod-path-right');
-        // ハイライト: オフセット cx
-        const pathH = document.getElementById('rod-highlight');
-
-        if (pathL) pathL.setAttribute('d', `M 18 510 Q ${cx - 2} ${cy} 4 0`);
-        if (pathR) pathR.setAttribute('d', `M 22 510 Q ${cx + 2} ${cy} 8 0`);
-        if (pathH) pathH.setAttribute('d', `M 20 510 Q ${cx}     ${cy} 6 0`);
-
-        // 釣り糸の先端も制御点に合わせる（糸が穂先に繋がる）
-        const lineP = document.getElementById('rod-line-path');
-        if (lineP) {
-            // 穂先 = (4, 0)付近、画面外へ適当に延ばす
-            const tipX = 4 + (cx - 20) * 0.1; // cx変化に連動して少し揺れる
-            lineP.setAttribute('d', `M ${tipX} 5 Q ${tipX + 40} 150 80 520`);
+    // バトル中の竿のしなり方を決める力関係（見た目だけ。ゲームロジックには使わない）
+    getBattleMatchup() {
+        try {
+            const fishPower = FishingGame.currentFish ? FishingGame.currentFish.power : 0;
+            const playerPower = GameState.getTotalPower();
+            if (!fishPower || !playerPower) return 'even';
+            const ratio = fishPower / playerPower;
+            if (ratio < 0.8) return 'easy';
+            if (ratio < 1.1) return 'even';
+            if (ratio < 1.5) return 'hard';
+            return 'reckless';
+        } catch (e) {
+            return 'even';
         }
-
-        // 糸ガイド（リング）の位置も補正 — 竿の曲線に沿わせる
-        // 2次ベジェ上の点: t=0.2, 0.5, 0.8 を計算して配置
-        const guides = rodView => {
-            const circles = rodView.querySelectorAll('circle');
-            const tValues = [0.2, 0.5, 0.8];
-            // 2次ベジェ B(t) = (1-t)^2 * P0 + 2t(1-t) * P1 + t^2 * P2
-            const bezier = (t, p0, p1, p2) =>
-                (1 - t) * (1 - t) * p0 + 2 * t * (1 - t) * p1 + t * t * p2;
-
-            tValues.forEach((t, i) => {
-                if (!circles[i]) return;
-                // Y座標: P0=510(グリップ), P1=cy, P2=0(穂先)
-                const y = bezier(t, 510, cy, 0);
-                // X座標: P0=18, P1=cx-2, P2=4
-                const x = bezier(t, 18, cx - 2, 4);
-                circles[i].setAttribute('cx', x.toFixed(1));
-                circles[i].setAttribute('cy', y.toFixed(1));
-            });
-        };
-        const rv = document.getElementById('fishing-rod-view');
-        if (rv) guides(rv);
     },
-
-
 
     // ========================================
     // 釣り画面: キャスト
@@ -470,6 +413,7 @@ const UIManager = {
         if (!fishingArea) return;
 
         const skin = GameState.getCurrentSkin();
+        this.nibbleScale = scale;
 
         fishingArea.innerHTML = `
             <div class="nibble-state">
@@ -490,6 +434,9 @@ const UIManager = {
     // ウキの揺れを1回分実行
     // ========================================
     triggerBobberShake(durationMs) {
+        // 画面に見えるウキ（SVG）を沈ませる
+        if (typeof RodAnimator !== 'undefined') RodAnimator.nibble(this.nibbleScale || 1);
+
         const bobber = document.querySelector('.bobber');
         if (!bobber) return;
 
@@ -590,6 +537,7 @@ const UIManager = {
         if (indicator) {
             indicator.style.left = `${position}%`;
         }
+        if (typeof RodAnimator !== 'undefined') RodAnimator.setGauge(position);
     },
 
     // ========================================
@@ -625,6 +573,8 @@ const UIManager = {
         const fishingArea = document.getElementById('fishing-area');
         if (!fishingArea) return;
 
+        this.updateRodView('success');
+
         const fishIcon = fish.icon || 'set_meal';
 
         let countBadge = '';
@@ -640,7 +590,8 @@ const UIManager = {
                 if (reward.type === 'money') icon = 'paid';
                 else if (reward.type === 'ticket') icon = 'confirmation_number';
                 else if (reward.type === 'skill') icon = 'auto_fix_high';
-
+                else if (reward.type === 'bait') icon = 'set_meal';
+                
                 return `
                     <div class="extra-reward-pill">
                         <span class="material-icons extra-reward-icon">${icon}</span>
@@ -711,6 +662,8 @@ const UIManager = {
     showCatchFailed(fish, onClose) {
         const fishingArea = document.getElementById('fishing-area');
         if (!fishingArea) return;
+
+        this.updateRodView('fail');
 
         const fishIcon = fish.icon || 'set_meal';
         fishingArea.innerHTML = `
@@ -789,28 +742,29 @@ const UIManager = {
         const fishingScreen = document.getElementById('fishing-screen');
         if (!fishingScreen) return;
 
-        // まず現在の釣り場に応じたクラスを設定
-        fishingScreen.className = `screen ${this.currentScreen === 'fishing' ? 'active' : ''}`;
-        if (GameState.currentLocation) {
-            fishingScreen.classList.add(`theme-${GameState.currentLocation}`);
-        }
-
-        // 以下、Skyガチャの色を反映する処理
-        // 海（ocean-bg）の色はCSSクラス側で設定されるが、Skyガチャ（空）は動的にスタイルで上書きする
         const currentSky = GameState.getCurrentSky();
         if (!currentSky) return;
+
+        // Colors are top, bottom of the sky part.
+        // The sky part is roughly 0% to 35% of the screen.
+        // The original CSS was: linear-gradient(180deg, #87CEEB 0%, #3b82f6 30%, #1e3a8a 100%)
+        // We want to replace the top part (0-30%) with our sky gradient, and keep the ocean part (30-100%).
+
+        // Ocean colors (fixed for now, matching original or close to it)
+        // Original: #3b82f6 at 30%, #1e3a8a at 100%
+        // We will construct a multi-stop gradient.
 
         const skyTop = currentSky.colors[0];
         const skyBottom = currentSky.colors[1];
 
-        // 釣り場により海の色を手動で設定（CSSでの定義と合わせるか、透過等を活用する）
-        let seaColor = '#1e3a8a';
-        if (GameState.currentLocation === 'loc_lake') seaColor = '#2563eb';
-        else if (GameState.currentLocation === 'loc_coast') seaColor = '#059669';
-        else if (GameState.currentLocation === 'loc_offshore') seaColor = '#1d4ed8';
-        else if (GameState.currentLocation === 'loc_deepsea') seaColor = '#020617';
+        // Construct the new gradient
+        // 0% -> skyTop
+        // 30% -> skyBottom (Horizon)
+        // 30% -> #3b82f6 (Ocean Surface) - slightly hard transition or smooth? 
+        // Original was #87CEEB 0%, #3b82f6 30%. It was a smooth transition from sky to light blue ocean.
+        // To keep the sky distinct but connected:
 
-        const newGradient = `linear-gradient(180deg, ${skyTop} 0%, ${skyBottom} 30%, ${seaColor} 100%)`;
+        const newGradient = `linear-gradient(180deg, ${skyTop} 0%, ${skyBottom} 30%, #1e3a8a 100%)`;
 
         fishingScreen.style.background = newGradient;
     },
@@ -890,6 +844,8 @@ const UIManager = {
         const fishingArea = document.getElementById('fishing-area');
         if (!fishingArea) return;
 
+        this.updateRodView('success');
+
         // 結果リストのHTML生成
         const itemsHtml = results.map(item => {
             let icon = 'help';
@@ -898,6 +854,9 @@ const UIManager = {
             if (item.type === 'money') {
                 icon = 'payments';
                 className = 'money';
+            } else if (item.type === 'bait') {
+                icon = 'set_meal';
+                className = 'item';
             } else if (item.type === 'skill') {
                 icon = 'school';
                 className = 'skill';
@@ -955,6 +914,9 @@ const UIManager = {
         const fishingArea = document.getElementById('fishing-area');
         if (!fishingArea) return;
 
+        // 早合わせは 'early'（巻き取り）が既に始まっている。それ以外（反応が遅れた等）は糸がたるむ
+        if (this.rodState !== 'early') this.updateRodView('fail');
+
         fishingArea.innerHTML = `
             <div class="result-state missed">
                 <div class="missed-text">${message}</div>
@@ -975,7 +937,7 @@ const UIManager = {
         }
         this.updateInventory();
         this.updateRodInfo();
-        this.updateLocationDisplay();
+        this.updateBaitInfo();
         this.updateRankInfo();
     },
 
@@ -1134,242 +1096,90 @@ const UIManager = {
     },
 
     // ========================================
-    // 釣り場情報更新
+    // 餌情報更新（使用数セレクター表示）
+    //   [<]  餌 3個  [>]   中央タップ=使用数を次へ / 「所持 25 ＋」タップ=購入
     // ========================================
-    updateLocationDisplay() {
-        const locNameEl = document.getElementById('current-location-name');
-        const locLevelEl = document.getElementById('location-level-display');
-        
-        if (!locNameEl) return;
-        const locId = GameState.currentLocation || 'loc_river';
-        const locData = GAME_DATA.LOCATIONS[locId];
-        if (locData) {
-            locNameEl.textContent = locData.name;
-        }
+    updateBaitInfo() {
+        const baitInfo = document.getElementById('bait-info');
+        if (!baitInfo) return;
 
-        if (locLevelEl) {
-            const currentActiveLevel = GameState.getActiveLocationLevel(locId);
-            const maxLevel = GameState.getLocationLevel(locId);
-            
-            if (currentActiveLevel === maxLevel && maxLevel > 1) {
-                // 最大レベルの場合は特別なスタイル (例えば文字だけLv MAXにするとか)
-                locLevelEl.textContent = `Lv ${currentActiveLevel}`;
-                locLevelEl.classList.add('max');
-            } else {
-                locLevelEl.textContent = `Lv ${currentActiveLevel} / ${maxLevel}`;
-                locLevelEl.classList.remove('max');
-            }
-        }
-    },
+        const want = GameState.baitUseCount;
+        const planned = GameState.getPlannedBaitCount();
+        const infinite = GameState.isInfiniteBait();
+        const stock = GameState.baitStock;
+        const short = planned < want;
+        const useLabel = want === 0 ? '餌なし' : `餌 ${want}個`;
+        const stockLabel = infinite ? '所持 ∞' : `所持 ${stock.toLocaleString()}`;
 
-    // ========================================
-    // エリアレベル調整モーダル表示
-    // ========================================
-    showLocationLevelModal() {
-        const modal = document.getElementById('location-level-modal');
-        if (!modal) return;
-        
-        this.updateLocationLevelModalUI();
-        
-        modal.classList.remove('hidden');
-        requestAnimationFrame(() => {
-            modal.classList.add('active');
-        });
-    },
-
-    hideLocationLevelModal() {
-        const modal = document.getElementById('location-level-modal');
-        if (!modal) return;
-        
-        modal.classList.remove('active');
-        setTimeout(() => {
-            modal.classList.add('hidden');
-        }, 300);
-    },
-
-    updateLocationLevelModalUI() {
-        const locId = GameState.currentLocation || 'loc_river';
-        const activeLevel = GameState.getActiveLocationLevel(locId);
-        const maxLevel = GameState.getLocationLevel(locId);
-
-        const activeEl = document.getElementById('modal-active-level');
-        const maxEl = document.getElementById('modal-max-level');
-        const upBtn = document.getElementById('level-up-btn');
-        const downBtn = document.getElementById('level-down-btn');
-
-        if (activeEl) activeEl.textContent = activeLevel;
-        if (maxEl) maxEl.textContent = maxLevel;
-
-        if (upBtn) {
-            upBtn.disabled = !GameState.canIncreaseLocationLevel(locId);
-            upBtn.style.opacity = upBtn.disabled ? '0.5' : '1';
-        }
-        if (downBtn) {
-            downBtn.disabled = !GameState.canDecreaseLocationLevel(locId);
-            downBtn.style.opacity = downBtn.disabled ? '0.5' : '1';
-        }
-    },
-
-    changeLocationLevel(delta) {
-        const locId = GameState.currentLocation || 'loc_river';
-        if (GameState.changeActiveLocationLevel(locId, delta)) {
-            // 変更成功
-            SaveManager.saveGame();
-            
-            // UI更新
-            this.updateLocationLevelModalUI();
-            this.updateLocationDisplay();
-            
-            // 少しエフェクトを入れるなら
-            const activeEl = document.getElementById('modal-active-level');
-            if (activeEl) {
-                activeEl.style.transform = 'scale(1.3)';
-                setTimeout(() => {
-                    activeEl.style.transform = 'scale(1)';
-                }, 150);
-            }
-        }
-    },
-
-    // ========================================
-    // エリアレベルアップ通知 (GameStateから呼ばれる)
-    // ========================================
-    showLocationLevelUp(locId, newLevel) {
-        const locData = GAME_DATA.LOCATIONS[locId] || { name: 'エリア' };
-        
-        // 画面中央に大きく表示
-        const overlay = document.createElement('div');
-        overlay.style.position = 'fixed';
-        overlay.style.top = '0';
-        overlay.style.left = '0';
-        overlay.style.width = '100%';
-        overlay.style.height = '100%';
-        overlay.style.background = 'rgba(0,0,0,0.6)';
-        overlay.style.display = 'flex';
-        overlay.style.justifyContent = 'center';
-        overlay.style.alignItems = 'center';
-        overlay.style.zIndex = '9999';
-        overlay.style.opacity = '0';
-        overlay.style.transition = 'opacity 0.3s';
-
-        const content = document.createElement('div');
-        content.style.textAlign = 'center';
-        content.style.background = 'linear-gradient(135deg, #1e3a5f, #0f172a)';
-        content.style.border = '2px solid #38bdf8';
-        content.style.borderRadius = '15px';
-        content.style.padding = '30px 40px';
-        content.style.boxShadow = '0 0 30px rgba(56, 189, 248, 0.5)';
-        content.style.transform = 'scale(0.8)';
-        content.style.transition = 'transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
-        
-        content.innerHTML = `
-            <h2 style="color: #38bdf8; font-size: 24px; margin-bottom: 10px;">エリアレベルアップ！</h2>
-            <div style="font-size: 20px; color: white; margin-bottom: 20px;">
-                <span class="material-icons" style="vertical-align: middle; color: #fbbf24;">stars</span>
-                ${locData.name}が <strong style="color: #fbbf24; font-size: 28px;">Lv ${newLevel}</strong> になりました！
-            </div>
-            <p style="color: #cbd5e1; font-size: 14px;">魚のパワーと売却価格が上昇します。</p>
+        baitInfo.innerHTML = `
+            <button class="selector-btn prev" aria-label="使う餌の数を減らす" onclick="UIManager.changeBaitUse(-1)"><span class="material-icons">chevron_left</span></button>
+            <span class="bait-label-container">
+                <button type="button" class="bait-name-text" aria-label="使う餌の数を切り替える" onclick="UIManager.changeBaitUse(1)">${useLabel}</button>
+                <button type="button" class="bait-count-text ${short ? 'short' : ''}" aria-label="餌を購入する" onclick="UIManager.showBaitPurchaseDialog()">${stockLabel} ＋</button>
+            </span>
+            <button class="selector-btn next" aria-label="使う餌の数を増やす" onclick="UIManager.changeBaitUse(1)"><span class="material-icons">chevron_right</span></button>
         `;
-
-        overlay.appendChild(content);
-        document.body.appendChild(overlay);
-
-        // 表示アニメーション
-        requestAnimationFrame(() => {
-            overlay.style.opacity = '1';
-            content.style.transform = 'scale(1)';
-            
-            // パーティクル演出 (既存のメソッド利用)
-            this.createLevelUpParticles(window.innerWidth / 2, window.innerHeight / 2 - 50);
-        });
-
-        // UI表示更新
-        this.updateLocationDisplay();
-        if (!document.getElementById('location-level-modal').classList.contains('hidden')) {
-            this.updateLocationLevelModalUI();
-        }
-
-        // 数秒後に自動で閉じる
-        setTimeout(() => {
-            overlay.style.opacity = '0';
-            content.style.transform = 'scale(0.8)';
-            setTimeout(() => {
-                overlay.remove();
-            }, 300);
-        }, 3500);
     },
 
-    // 補助: レベルアップ用パーティクル
-    createLevelUpParticles(x, y) {
-        const colors = ['#38bdf8', '#fbbf24', '#ffffff'];
-        for (let i = 0; i < 30; i++) {
-            const particle = document.createElement('div');
-            particle.className = 'particle';
-            // styles.cssのparticleクラスは背景色が固定なので、インラインでオーバーライド
-            particle.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-            
-            const size = Math.random() * 8 + 4;
-            particle.style.width = `${size}px`;
-            particle.style.height = `${size}px`;
-            
-            const endX = x + (Math.random() * 200 - 100);
-            const endY = y + (Math.random() * 200 - 100);
-            const duration = Math.random() * 0.5 + 0.5;
-
-            document.body.appendChild(particle);
-
-            particle.animate([
-                { transform: `translate(${x}px, ${y}px) scale(1)`, opacity: 1 },
-                { transform: `translate(${endX}px, ${endY}px) scale(0)`, opacity: 0 }
-            ], {
-                duration: duration * 1000,
-                easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)',
-                fill: 'forwards'
-            });
-
-            setTimeout(() => particle.remove(), duration * 1000);
-        }
+    // 使う餌の数を切り替える
+    changeBaitUse(direction) {
+        GameState.switchBait(direction);
+        this.updateBaitInfo();
     },
 
     // ========================================
-    // 釣り場移動トランジション
+    // 餌購入ダイアログを表示
     // ========================================
-    startLocationTransition(locId, locName) {
-        if (GameState.currentLocation === locId) {
-            this.showScreen('fishing');
-            return;
-        }
+    showBaitPurchaseDialog() {
+        const cfg = GAME_DATA.BAIT_CONFIG;
+        const old = document.getElementById('bait-purchase-modal');
+        if (old) old.remove();
 
         const overlay = document.createElement('div');
-        overlay.className = 'location-transition-overlay';
+        overlay.className = 'modal-overlay';
+        overlay.id = 'bait-purchase-modal';
+
+        const optionsHtml = cfg.packs.map(pack => {
+            const price = GameState.getBaitCost(pack.count);
+            const canBuy = GameState.money >= price;
+            return `
+                    <div class="option ${canBuy ? '' : 'disabled'}" data-amount="${pack.count}">
+                        <span class="amount">${pack.count}個</span>
+                        <span class="price">¥${price.toLocaleString()}</span>
+                    </div>`;
+        }).join('');
+
         overlay.innerHTML = `
-            <div class="transition-content">
-                <span class="material-icons transition-icon moving">directions_boat</span>
-                <h2>${locName} へ移動中...</h2>
+            <div class="modal-content">
+                <h3>餌を購入</h3>
+                <p>餌を多く使うほど、高ランクの魚が釣れやすくなります。</p>
+                <p>所持: ${GameState.baitStock.toLocaleString()}個 ／ 所持金: ¥${GameState.money.toLocaleString()}</p>
+
+                <div class="purchase-options">${optionsHtml}
+                </div>
+
+                <div class="modal-actions">
+                    <button class="btn-cancel" onclick="document.getElementById('bait-purchase-modal').remove()">閉じる</button>
+                </div>
             </div>
         `;
+
         document.body.appendChild(overlay);
 
-        setTimeout(() => {
-            overlay.classList.add('active');
-        }, 10);
-
-        setTimeout(() => {
-            GameState.currentLocation = locId;
-            SaveManager.save(GameState);
-
-            this.updateLocationDisplay();
-            this.updateSkyVisuals();
-
-            this.showScreen('fishing');
-
-            overlay.classList.remove('active');
-            overlay.classList.add('fade-out');
-
-            setTimeout(() => {
-                overlay.remove();
-            }, 500);
-        }, 1200);
+        // 購入オプションのイベントリスナ
+        overlay.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', () => {
+                const amount = parseInt(option.dataset.amount);
+                if (GameState.buyBait(amount)) {
+                    this.showMessage(`餌を${amount}個購入しました！`);
+                    this.updateStatus(); // お金と餌の表示更新
+                    MissionManager.checkMission('buy_bait', { count: amount });
+                    overlay.remove();
+                } else {
+                    this.showMessage('お金が足りません！');
+                }
+            });
+        });
     },
 
     // ========================================
@@ -1520,7 +1330,7 @@ const UIManager = {
 
         const banner = document.createElement('div');
         banner.className = 'notification-banner';
-
+        
         banner.innerHTML = `
             <span class="material-icons notification-icon">${icon}</span>
             <div class="notification-content">
@@ -1539,7 +1349,7 @@ const UIManager = {
         // Slide Up & Remove
         setTimeout(() => {
             banner.classList.remove('show');
-            setTimeout(() => banner.remove(), 400);
+            setTimeout(() => banner.remove(), 400); 
         }, duration);
     },
 
@@ -1761,13 +1571,13 @@ const UIManager = {
     // ========================================
     showRewardPopup(title, items, missionName = '') {
         console.log('🎉 showRewardPopup called:', title, items, missionName);
-
+        
         // 通知バナーに表示するテキストを作成
         let message = '';
         if (missionName) {
             message += `${missionName}\n`;
         }
-
+        
         const rewardsText = items.map(item => `${item.name}`).join(', ');
         if (rewardsText) {
             message += `報酬: ${rewardsText}`;

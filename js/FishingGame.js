@@ -68,17 +68,14 @@ const FishingGame = {
         }
 
         // ========================================
-        // 釣り場データの取得
-        // ========================================
-        const locId = GameState.currentLocation || 'loc_river';
-        const locationData = GAME_DATA.LOCATIONS[locId] || Object.values(GAME_DATA.LOCATIONS)[0];
-
-        // ========================================
         // フィーバーモード (太陽) の場合: 宝箱確定
         // ========================================
         if (GameState.fever.isActive && GameState.fever.type === 'sun') {
             console.log('🔥 太陽フィーバー: 宝箱確定！');
             // 宝箱ロジックを再利用するが、100%出現させる
+            // ただし、タイプ抽選は通常通り行う
+            // 必要あればフィーバー用ボーナスを加算しても良い
+
             const weights = { WOOD: 0.6, SILVER: 0.3, GOLD: 0.1 };
             let random = Math.random();
             let selectedType = 'WOOD';
@@ -92,7 +89,8 @@ const FishingGame = {
             }
 
             const chestData = GAME_DATA.TREASURE_CONFIG.chestData[selectedType];
-            return this._applyLevelAndTitle({
+
+            return {
                 id: `treasure_${selectedType.toLowerCase()}`,
                 name: chestData.name,
                 rarity: chestData.rarity,
@@ -102,14 +100,25 @@ const FishingGame = {
                 description: chestData.description,
                 isTreasure: true,
                 treasureType: selectedType
-            });
+            };
+        }
+
+        // ========================================
+        // ふしぎな釣果の抽選 (卵・来訪者・お守りなど / js/WonderManager.js)
+        // ========================================
+        if (typeof WonderManager !== 'undefined') {
+            const wonder = WonderManager.rollEncounter();
+            if (wonder) return wonder;
         }
 
         // ========================================
         // 宝箱の抽選 (通常)
         // ========================================
         const treasureChance = GAME_DATA.TREASURE_CONFIG.baseChance + GameState.getTreasureChanceBonus();
+        // ... (既存の宝箱ログ削除)
+
         if (Math.random() < treasureChance) {
+            // ... (既存の宝箱処理と同じ)
             const weights = { ...GAME_DATA.TREASURE_CONFIG.rarityWeights };
 
             // マグネットスキル判定 (木の宝箱を除外)
@@ -130,7 +139,8 @@ const FishingGame = {
             }
 
             const chestData = GAME_DATA.TREASURE_CONFIG.chestData[selectedType];
-            return this._applyLevelAndTitle({
+
+            return {
                 id: `treasure_${selectedType.toLowerCase()}`,
                 name: chestData.name,
                 rarity: chestData.rarity,
@@ -140,36 +150,95 @@ const FishingGame = {
                 description: chestData.description,
                 isTreasure: true,
                 treasureType: selectedType
-            });
+            };
         }
 
-        // ========================================
-        // 通常の魚抽選プールを作成
-        // ========================================
-        const rankValue = { 'D': 1, 'C': 2, 'B': 3, 'A': 4, 'S': 5, 'SS': 6, 'GOD': 7 };
-        let availableFish = locationData.fishList.map(id => GAME_DATA.FISH.find(f => f.id === id)).filter(Boolean);
-
-        if (availableFish.length === 0) {
-            console.warn(`⚠ 釣り場の魚が設定されていません。Dランクで代替します。`);
-            availableFish = [GAME_DATA.FISH[0]];
-        }
+        // 使用した餌の数に対応する段階（重みテーブル・相当ランク）
+        const baitTier = GameState.getActiveBaitTier();
+        const baitRankNames = ['D', 'C', 'B', 'A', 'S'];
+        const baitRankName = baitRankNames[baitTier.effectiveRank] || 'D';
 
         // ========================================
         // 上位魚確定イベント (鳥)
         // ========================================
         if (GameState.highTierGuaranteed) {
-            console.log('🦅 鳥イベント効果: 釣り場内で最もレアリティの高い魚群から抽選！');
+            console.log('🦅 鳥イベント効果: 上位魚確定で抽選！');
+
+            // フラグ消費
             GameState.setHighTierGuaranteed(false);
 
-            let maxVal = 0;
-            availableFish.forEach(f => {
-                const val = rankValue[f.rarity] || 1;
-                if (val > maxVal) maxVal = val;
-            });
-            const topFish = availableFish.filter(f => (rankValue[f.rarity] || 1) === maxVal);
-            if (topFish.length > 0) {
-                const selected = topFish[Math.floor(Math.random() * topFish.length)];
-                return this._applyLevelAndTitle({ ...selected }, true); // 強制称号アップあり
+            // 現在の餌（使用数）の相当ランクより一つ上のランクを計算
+            const rankOrder = ['D', 'C', 'B', 'A', 'S', 'SS'];
+            const currentRankIndex = baitTier.effectiveRank;
+            let targetRank = 'S'; // デフォルト
+
+            if (currentRankIndex !== -1 && currentRankIndex < rankOrder.length - 1) {
+                targetRank = rankOrder[currentRankIndex + 1];
+            } else if (currentRankIndex === rankOrder.length - 1) {
+                // 既に最高ランク(SS)の場合はSS維持（またはS以上など）
+                // ここではSS維持とする
+                targetRank = 'SS';
+            } else {
+                // 餌ランクが不明(D扱い)ならCへ
+                targetRank = 'C';
+            }
+
+            console.log(`🦅 ランクアップ: 餌${baitTier.count}個(${baitRankName}相当) -> ${targetRank} 確定`);
+
+            // ターゲットランクの魚を抽出
+            const targetPool = GAME_DATA.FISH.filter(f => f.rarity === targetRank);
+
+            if (targetPool.length > 0) {
+                // ランダムに選択 (重み考慮)
+                let totalHWeight = 0;
+                targetPool.forEach(f => totalHWeight += f.weight);
+                let r = Math.random() * totalHWeight;
+
+                for (const fish of targetPool) {
+                    r -= fish.weight;
+                    if (r < 0) {
+                        return { ...fish };
+                    }
+                }
+                return { ...targetPool[0] };
+            }
+        }
+        // 使用数ごとの出現ランク重み（スキル補正で書き換えるためコピーを使う）
+        let currentWeights = { ...baitTier.weights };
+
+        // ========================================
+        // フィーバーモード (月) の場合: 使用数ごとのフィーバー用ランク出現率を適用
+        // ========================================
+        if (GameState.fever.isActive && GameState.fever.type === 'moon') {
+            console.log('🔥 月フィーバー: 使用数ごとの刷新されたランク出現率を適用！');
+            currentWeights = { ...baitTier.feverWeights };
+        }
+
+
+        // ========================================
+        // 愛好家 (Collector) スキル補正
+        // ========================================
+        const collectorEffects = GameState.getEffectsByType('rank_collector');
+        collectorEffects.forEach(eff => {
+            if (currentWeights[eff.targetRarity] !== undefined) {
+                currentWeights[eff.targetRarity] *= 10.0; // 出現率10倍
+            }
+        });
+
+        // 重みに基づいてランクを抽選
+        let totalWeight = 0;
+        for (const r in currentWeights) {
+            totalWeight += currentWeights[r];
+        }
+
+        let random = Math.random() * totalWeight;
+        let selectedRarity = 'D'; // デフォルト
+
+        for (const r in currentWeights) {
+            random -= currentWeights[r];
+            if (random < 0) {
+                selectedRarity = r;
+                break;
             }
         }
 
@@ -178,12 +247,19 @@ const FishingGame = {
         // ========================================
         const sniperFixed = GameState.getEffectsByType('rank_sniper_fixed');
         if (sniperFixed.length > 0) {
-            const targetRank = sniperFixed[0].rank;
-            const snipedList = availableFish.filter(f => f.rarity === targetRank);
-            if (snipedList.length > 0) {
-                console.log(`🎯 特殊ランクスナイパー発動: ${targetRank}に絞り込み`);
-                availableFish = snipedList;
-            }
+            selectedRarity = sniperFixed[0].rank;
+            console.log(`🎯 特殊ランクスナイパー発動: ${selectedRarity}確定`);
+        }
+
+        console.log(`🎲 ランク抽選: 餌=${baitTier.count}個 -> 結果=${selectedRarity} (Weights: ${JSON.stringify(currentWeights)})`);
+
+        // 選択されたランクの魚プールを作成
+        const fishPool = GAME_DATA.FISH.filter(f => f.rarity === selectedRarity);
+
+        // 万が一プールが空ならDランクから再抽選 (フェイルセーフ)
+        if (fishPool.length === 0) {
+            console.warn(`⚠ ランク ${selectedRarity} の魚が見つかりませんでした。Dランクから抽選します。`);
+            return GAME_DATA.FISH[0];
         }
 
         // ========================================
@@ -191,51 +267,48 @@ const FishingGame = {
         // ========================================
         const penaltyStatus = GameState.getPenaltyStatus();
         if (penaltyStatus.rankSniper) {
-            const minRankVal = rankValue[penaltyStatus.rankSniper] || 0;
-            const validFish = availableFish.filter(f => (rankValue[f.rarity] || 0) >= minRankVal);
-            if (validFish.length > 0) {
-                availableFish = validFish;
+            // ランクの強さ定義
+            const rankValue = { 'D': 1, 'C': 2, 'B': 3, 'A': 4, 'S': 5, 'SS': 6, 'GOD': 7 };
+            const currentRankVal = rankValue[selectedRarity] || 0;
+            const targetRankVal = rankValue[penaltyStatus.rankSniper] || 0;
+
+            if (currentRankVal < targetRankVal) {
+                console.log(`⛔ Rank Sniper: ${selectedRarity}ランクは対象外 (Min: ${penaltyStatus.rankSniper}) -> 再抽選`);
+                // 条件を満たさない場合、プール内から条件を満たす魚を探すか、強制的に対象ランク以上の魚を抽選し直す
+                // 簡易実装: 無理やり対象ランクの魚を抽選する
+                // もしフィーバーや他の要素でランクが決まっていたとしても、スナイパーはそれを上書きする（強力な制約）
+
+                // 対象ランク以上の魚を全候補から抽出
+                const validFish = GAME_DATA.FISH.filter(f => (rankValue[f.rarity] || 0) >= targetRankVal);
+
+                if (validFish.length > 0) {
+                    // ランダムに1匹選出
+                    const fallbackFish = validFish[Math.floor(Math.random() * validFish.length)];
+                    return { ...fallbackFish };
+                }
             }
         }
 
-        // ========================================
-        // フィーバーモード (月): 基礎出現率とレアボーナスの強化
-        // ========================================
-        const isMoonFever = GameState.fever.isActive && GameState.fever.type === 'moon';
-        if (isMoonFever) {
-            console.log('🔥 月フィーバー: 全ての魚の基本Weightをレア度に応じて強化！');
-        }
-
-        // 同ランク内や全プール内での抽選 (個別のweightを考慮)
+        // 同ランク内での抽選 (個別のweightを考慮)
+        // レア魚出現率UPスキルの適用: 頻度が低い(weight < 15)魚の出現率を底上げ
         const rareBonus = GameState.getRareBonus();
-        const collectorEffects = GameState.getEffectsByType('rank_collector');
 
-        const weightedPool = availableFish.map(f => {
+        // プールの各魚に重みを適用
+        const weightedPool = fishPool.map(f => {
             let effectiveWeight = f.weight;
-
-            // 愛好家スキルの適用
-            collectorEffects.forEach(eff => {
-                if (f.rarity === eff.targetRarity) {
-                    effectiveWeight *= 10.0;
-                }
-            });
-
             // weight < 15 は「あまり釣れない」以下 (頻度プロパティ連携)
             if (rareBonus > 0 && f.weight < 15) {
-                effectiveWeight = effectiveWeight * (1 + rareBonus * 2.0);
+                // ボーナスを適用 (効果を実感しやすくするため係数を2.0とする)
+                // 例: bonus 0.2 (+20%) -> weight * 1.4 
+                effectiveWeight = f.weight * (1 + rareBonus * 2.0);
             }
 
-            if (isMoonFever) {
-                // レアリティが高いほど強烈に重みを増やす
-                const val = rankValue[f.rarity] || 1;
-                effectiveWeight *= Math.pow(val, 2); // Sなら 25倍, Dなら 1倍
-            }
-
-            // 未登録魚ボーナス
+            // 未登録魚ボーナス (New Fish Finder)
             const newFishBonus = GameState.getNewFishBonus();
             const isUnknown = !GameState.encyclopedia[f.id] || GameState.encyclopedia[f.id].count === 0;
             if (newFishBonus > 1.0 && isUnknown) {
                 effectiveWeight *= newFishBonus;
+                // console.log(`🔍 未登録ボーナス適用: ${f.name} (x${newFishBonus})`);
             }
             return { fish: f, weight: effectiveWeight };
         });
@@ -244,55 +317,46 @@ const FishingGame = {
         let poolTotalWeight = 0;
         weightedPool.forEach(item => poolTotalWeight += item.weight);
 
-        let random = Math.random() * poolTotalWeight;
+        random = Math.random() * poolTotalWeight;
         let selectedFish = weightedPool[0].fish;
 
         for (const item of weightedPool) {
             random -= item.weight;
             if (random < 0) {
-                selectedFish = { ...item.fish };
+                selectedFish = { ...item.fish }; // コピーを作成
                 break;
             }
         }
 
-        return this._applyLevelAndTitle(selectedFish, false);
-    },
-
-    // 内部補助関数: レベルと称号の適用
-    _applyLevelAndTitle(selectedFish, forceTitleUpgrade = false) {
-        if (selectedFish.isTreasure) {
-            return selectedFish; // 宝箱は称号・レベル補正をスキップ
-        }
-
+        // 称号付きの抽選
         let titleChanceMult = GameState.getTitleChanceMultiplier();
 
-        if (forceTitleUpgrade) {
-            titleChanceMult *= 3.0;
+        // ユーザー要望の「特定条件下での称号確率アップ」
+        if ((baitRankName === 'B' && selectedRarity === 'D') ||
+            (baitRankName === 'A' && selectedRarity === 'C') ||
+            (baitRankName === 'S' && selectedRarity === 'B')) {
+            console.log('✨ 特定条件ボーナス: 称号確率アップ適用！');
+            titleChanceMult *= 3.0; // 3倍に設定（調整可能）
         }
 
+        // ========================================
+        // フィーバーモード (月) の場合: 称号出現率超アップ
+        // ========================================
         if (GameState.fever.isActive && GameState.fever.type === 'moon') {
-            titleChanceMult *= 5.0; 
+            console.log('🔥 月フィーバー: 称号出現率超アップ！');
+            titleChanceMult *= 5.0; // さらに5倍 (合計最大15倍以上)
         }
 
         if (Math.random() < GAME_DATA.TITLE_CONFIG.chance * titleChanceMult) {
             selectedFish.hasTitle = true;
             selectedFish.name = `${selectedFish.specialTitle}${selectedFish.name}`;
             selectedFish.price = Math.floor(selectedFish.price * GAME_DATA.TITLE_CONFIG.priceMultiplier);
+            // 称号説明文があれば追加
             if (selectedFish.titleDescription) {
                 selectedFish.originalDescription = selectedFish.description;
+                // selectedFish.description = selectedFish.titleDescription; // 必要なら説明文も置き換え
             }
             console.log(`✨ 称号付き出現！: ${selectedFish.name} (倍率: ${titleChanceMult})`);
-        }
-
-        // ========================================
-        // エリアレベルの適用
-        // ========================================
-        const locId = GameState.currentLocation || 'loc_river';
-        const currentLevel = GameState.getActiveLocationLevel(locId);
-        if (currentLevel > 1) {
-            // 例: Lv2 -> パワー2倍、価格2倍
-            selectedFish.power = Math.floor(selectedFish.power * currentLevel);
-            selectedFish.price = Math.floor(selectedFish.price * currentLevel);
         }
 
         return selectedFish;
@@ -303,6 +367,28 @@ const FishingGame = {
     // ========================================
     cast() {
         if (this.state !== 'idle') return false;
+
+        // ふしぎな釣果のイベント（孵化など）が残っていれば、先に表示する
+        if (typeof WonderManager !== 'undefined' && (WonderManager.showing || WonderManager.queue.length)) {
+            WonderManager.flush();
+            return false;
+        }
+
+        // 餌を消費して使用数を確定（ガチャモードは餌なし扱い）
+        // 所持数が選択した使用数に足りない場合は、所持数以下で最大の段階に自動で下げて投げる
+        if (this.isGachaMode) {
+            GameState.activeBaitCount = 0;
+        } else {
+            const bait = GameState.commitBait();
+            if (bait.short) {
+                const wanted = GameState.baitUseCount;
+                UIManager.showMessage(bait.used > 0
+                    ? `餌が足りないので${bait.used}個で投げます（選択: ${wanted}個）`
+                    : `餌がないので餌なしで投げます（選択: ${wanted}個）`, 2500);
+            }
+            UIManager.updateBaitInfo();
+            if (bait.spent > 0) MissionManager.checkMission('use_bait', { count: bait.spent });
+        }
 
         this.state = 'casting';
         UIManager.showCasting();
@@ -317,21 +403,36 @@ const FishingGame = {
         this.currentFish = this.selectFish();
         console.log('🐟 抽選された魚:', this.currentFish.name);
 
+        // 予兆の目: レア魚の気配を事前に知らせ、ヒット受付時間を延長
+        this.omenHitBonus = 0;
+        if (!this.isGachaMode) {
+            const omen = GameState.getOmenInfo(this.currentFish);
+            if (omen) {
+                this.omenHitBonus = omen.hitWindowBonus;
+                UIManager.showMessage(omen.message, 2000);
+            }
+        }
+
         // 待機時間を計算
         let waitTime;
         if (this.isGachaMode) {
             waitTime = 1500; // ガチャは短め
         } else {
+            // 餌を使用している場合は時間短縮
+            const waitTimeReduction = GameState.getActiveBaitTier().waitTimeReduction || 0;
+
             const baseWaitTime = GAME_DATA.FISHING_CONFIG.waitTimeMin +
                 Math.random() * (GAME_DATA.FISHING_CONFIG.waitTimeMax - GAME_DATA.FISHING_CONFIG.waitTimeMin);
 
             // 忍耐力スキルの反映
             const patienceReduction = GameState.getWaitTimeReduction();
-            waitTime = baseWaitTime * (1 - patienceReduction);
+            waitTime = baseWaitTime * (1 - waitTimeReduction) * (1 - patienceReduction);
         }
 
-        // キャストアニメーション後に待機状態へ
-        setTimeout(() => {
+        // キャストアニメーション後に待機状態へ（abort/cleanupTimersで取り消せるよう保持する）
+        clearTimeout(this.castTimer);
+        this.castTimer = setTimeout(() => {
+            this.castTimer = null;
             this.state = 'waiting';
             UIManager.showWaiting();
 
@@ -363,12 +464,9 @@ const FishingGame = {
                 }
                 // 魚の場合、ランク比較
                 else {
-                    const baitId = GameState.baitType;
-                    const bait = GAME_DATA.BAITS.find(b => b.id === baitId);
-
                     const rankIndices = { 'D': 0, 'C': 1, 'B': 2, 'A': 3, 'S': 4, 'SS': 5, 'GOD': 6 };
                     const fishRankVal = rankIndices[this.currentFish.rarity] || 0;
-                    const baitRankVal = bait ? (rankIndices[bait.rank] || 0) : 0; // 餌なしは最低ランク扱い
+                    const baitRankVal = GameState.getActiveBaitTier().effectiveRank; // 使用数に応じた相当ランク（餌なし=D）
 
                     const rankDiff = fishRankVal - baitRankVal;
 
@@ -444,6 +542,11 @@ const FishingGame = {
     // ========================================
     hit() {
         this.state = 'hit';
+        // ミッション/コンボ用: ヒット開始時刻と直前バトル情報を初期化
+        this.hitStartedAt = Date.now();
+        this.lastReactionMs = null;
+        this.lastZone = null;
+        this.lastBattle = false;
         UIManager.showHit();
 
         if (this.isGachaMode) {
@@ -463,7 +566,9 @@ const FishingGame = {
                 console.log('🤖 Auto Hit 発動！');
                 UIManager.showMessage('🤖 Auto Hit!', 1000);
                 setTimeout(() => {
+                    this._autoHitting = true; // 反応速度ミッションの対象外にする
                     this.onClick(); // クリックした扱いにする
+                    this._autoHitting = false;
                 }, 200); // 少し遅延させて人間味（？）を出す
                 // returnはしない（タイマーセット後にクリックでクリアされる流れを維持）
             }
@@ -473,21 +578,21 @@ const FishingGame = {
         const config = GAME_DATA.FISHING_CONFIG;
         const rarityBase = config.hitWindowByRarity[this.currentFish.rarity] || config.hitWindowTime;
         const multiplier = GameState.getHitWindowMultiplier();
-        const finalHitWindow = rarityBase * multiplier;
+        const finalHitWindow = rarityBase * multiplier * (1 + (this.omenHitBonus || 0));
 
         console.log(`⏱ ヒット窓口: レア度ベース ${rarityBase}ms × 倍率 ${multiplier} = ${finalHitWindow}ms`);
 
         this.hitTimer = setTimeout(() => {
             console.log('⏰ ヒット窓口終了: 反応が遅かった');
+            GameState.registerCatchResult(false);
+            MissionManager.checkMission('hit_missed');
             // 時間切れで逃げられた
             this.state = 'idle';
             UIManager.showMissed('反応が遅かった！魚に逃げられた...');
 
-            // 餌を消費（ヒットを逃した＝失敗）
-            if (GameState.baitType) {
-                GameState.useBait(false);
-                UIManager.updateBaitInfo();
-            }
+            // 餌の精算（ヒットを逃した＝失敗）
+            GameState.settleBait(false);
+            UIManager.updateBaitInfo();
 
             // フィーバー中は失敗でもゲージが溜まる
             if (GameState.fever.isActive) {
@@ -533,12 +638,14 @@ const FishingGame = {
             case 'nibble':
                 // 早すぎるクリック - 失敗扱いにする
                 this.cleanupTimers();
-                UIManager.updateRodView('strike');
+                UIManager.updateRodView('early');   // 竿をあおってウキを竿先まで巻き取る
                 this.earlyClickFailed();
                 break;
 
             case 'hit':
                 // ヒット成功
+                // 反応速度を記録（自動ヒットは除外）
+                this.lastReactionMs = this._autoHitting ? null : (Date.now() - (this.hitStartedAt || Date.now()));
                 if (this.hitTimer) {
                     clearTimeout(this.hitTimer);
                     this.hitTimer = null;
@@ -619,15 +726,19 @@ const FishingGame = {
 
         // スキルによる減速
         const slowBonus = GameState.getGaugeSlowBonus();
-        this.gaugeSpeed = config.baseSpeed * speedMultiplier * (1 - slowBonus);
+        // スリル・ゲージ: 速度アップと引き換えに赤ゾーン拡大
+        const thrill = GameState.getThrillGauge();
+        this.gaugeSpeed = config.baseSpeed * speedMultiplier * (1 - slowBonus) * (1 + thrill.speedUp);
 
         // 赤ゾーンの幅：パワー差が小さいほど広い
+        // 魚より強いときも（最大2倍まで）広がり続けるので、竿を鍛える意味が最後まで残る
+        const redRatio = Math.min(2, rawRatio);
         let redZoneWidth = config.redZoneWidthMin +
-            (powerRatio * (config.redZoneWidthMax - config.redZoneWidthMin));
+            (redRatio * (config.redZoneWidthMax - config.redZoneWidthMin));
 
         // テクニシャンスキルの反映
         const redZoneBonus = GameState.getRedZoneBonus();
-        redZoneWidth *= (1 + redZoneBonus);
+        redZoneWidth *= (1 + redZoneBonus + thrill.redUp);
         redZoneWidth = Math.min(redZoneWidth, 40); // 最大幅を制限
 
         // UIにゲージを表示
@@ -636,14 +747,21 @@ const FishingGame = {
         // ゲージアニメーション開始
         this.gaugePosition = 0;
         this.gaugeDirection = 1;
-        this.animateGauge();
+        this.gaugeLastTime = null;
+        this.gaugeAnimationId = requestAnimationFrame((t) => this.animateGauge(t));
     },
 
     // ========================================
     // ゲージアニメーション
     // ========================================
-    animateGauge() {
-        this.gaugePosition += this.gaugeSpeed * this.gaugeDirection;
+    animateGauge(now) {
+        // 画面のリフレッシュレート（60Hz/120Hz等）に依存しないよう、
+        // 経過時間ベースで移動量を計算する（gaugeSpeed は 60fps 1フレームあたりの移動量）
+        if (typeof now !== 'number') now = performance.now();
+        const last = this.gaugeLastTime == null ? now - 16.667 : this.gaugeLastTime;
+        const dtFrames = Math.min(50, Math.max(0, now - last)) / 16.667;
+        this.gaugeLastTime = now;
+        this.gaugePosition += this.gaugeSpeed * this.gaugeDirection * dtFrames;
 
         // 端で反転
         if (this.gaugePosition >= 100) {
@@ -658,7 +776,17 @@ const FishingGame = {
         UIManager.updateGaugePosition(this.gaugePosition);
 
         // 次のフレーム
-        this.gaugeAnimationId = requestAnimationFrame(() => this.animateGauge());
+        this.gaugeAnimationId = requestAnimationFrame((t) => this.animateGauge(t));
+    },
+
+    // ========================================
+    // パワー比による捕獲率の補正（0.05〜1）
+    // 魚より弱い竿で大物を狙うと、どのゾーンで止めても逃げられやすい
+    // ========================================
+    getCatchPowerFactor() {
+        const playerPower = GameState.getTotalPower();
+        const fishPower = this.currentFish ? this.currentFish.power : 1;
+        return Math.max(0.05, Math.min(1, playerPower / Math.max(1, fishPower)));
     },
 
     // ========================================
@@ -684,6 +812,8 @@ const FishingGame = {
         }
 
         const config = GAME_DATA.GAUGE_CONFIG.zones[zone];
+        this.lastZone = zone;
+        this.lastBattle = true;
 
         // 捕獲確率を計算
         let catchRate;
@@ -692,11 +822,10 @@ const FishingGame = {
             // ========================================
             // 赤ゲージ停止時の動的成功率計算
             // ========================================
-            const bait = GAME_DATA.BAITS.find(b => b.id === GameState.baitType) || GAME_DATA.BAITS[0];
             const rankIndices = { 'D': 0, 'C': 1, 'B': 2, 'A': 3, 'S': 4, 'SS': 5 };
 
             const fishRank = rankIndices[this.currentFish.rarity] || 0;
-            const baitRank = rankIndices[bait.rank] || 0;
+            const baitRank = GameState.getActiveBaitTier().effectiveRank;
             const rankDiff = fishRank - baitRank;
 
             // ランク差によるベース成功率
@@ -705,16 +834,9 @@ const FishingGame = {
             else if (rankDiff === 2) baseRate = 0.6; // 2つ上
             else if (rankDiff >= 3) baseRate = 0.4;  // 3つ上 (それ以上も一旦40%ベース)
 
-            // パワー差による補正
-            const playerPower = GameState.getTotalPower();
-            const fishPower = this.currentFish.power;
-            const powerDiff = Math.max(0, fishPower - playerPower);
-
-            // パワー差が大きいほど減衰 
-            // 例: パワー差がプレイヤーパワーと同じだけある(倍の敵)場合、-50%
-            const powerPenalty = (powerDiff / Math.max(1, playerPower)) * 0.5;
-
-            catchRate = baseRate - powerPenalty;
+            // パワー差による補正（掛け算。魚の半分のパワーなら半分）
+            const powerFactor = this.getCatchPowerFactor();
+            catchRate = baseRate * powerFactor;
 
             // ユーザー要望: パワー差がありすぎても0%にはしない (最低1%保証)
             if (catchRate < 0.01) {
@@ -722,15 +844,16 @@ const FishingGame = {
             }
 
             // ログ出力
-            console.log(`📊 キャッチ判定: ランク差${rankDiff}(${baseRate * 100}%) - パワー罰則${(powerPenalty * 100).toFixed(1)}% = ${(catchRate * 100).toFixed(1)}% (Min 5%)`);
+            console.log(`📊 キャッチ判定: ランク差${rankDiff}(${baseRate * 100}%) × パワー補正${(powerFactor * 100).toFixed(1)}% = ${(catchRate * 100).toFixed(1)}%`);
 
             // 赤ゲージ停止のミッション判定
             MissionManager.checkMission('red_gauge_stop');
 
         } else {
-            // 赤以外は従来通りの設定値
-            catchRate = config.catchRate.min +
-                Math.random() * (config.catchRate.max - config.catchRate.min);
+            // 赤以外: 設定値 × パワー比の2乗（弱い竿で大物を狙うと、赤以外ではほぼ逃げられる）
+            const pf = this.getCatchPowerFactor();
+            catchRate = (config.catchRate.min +
+                Math.random() * (config.catchRate.max - config.catchRate.min)) * pf * pf;
         }
 
         // 達人の針スキル: 赤ゾーンなら確定 (100%)
@@ -808,11 +931,9 @@ const FishingGame = {
 
         // 宝箱の場合
         if (this.currentFish.isTreasure) {
-            // 餌を消費
-            if (GameState.baitType) {
-                GameState.useBait(true);
-                UIManager.updateBaitInfo();
-            }
+            // 餌の精算（成功）
+            GameState.settleBait(true);
+            UIManager.updateBaitInfo();
 
             // ========================================
             // フィーバー進行判定
@@ -831,6 +952,24 @@ const FishingGame = {
             MissionManager.checkMission('treasure_caught');
             this.processTreasureChest(this.currentFish);
             return;
+        }
+
+        // ふしぎな釣果 (卵・来訪者・お守りなど)
+        if (this.currentFish.isWonder && typeof WonderManager !== 'undefined') {
+            GameState.settleBait(true);
+            UIManager.updateBaitInfo();
+            GameState.registerCatchResult(true, { battle: !!this.lastBattle, zone: this.lastZone || null });
+            WonderManager.onCaught(this.currentFish, () => {
+                this.state = 'idle';
+                UIManager.showIdle();
+            });
+            return;
+        }
+
+        // 招き猫・呪いなど: 売値の補正
+        if (typeof WonderManager !== 'undefined') {
+            this.currentFish = { ...this.currentFish };
+            WonderManager.beforeNormalCatch(this.currentFish);
         }
 
         // 経験値を獲得 (魚のパワー分)
@@ -874,6 +1013,22 @@ const FishingGame = {
             for (let i = 0; i < extraNum; i++) {
                 GameState.addFish(this.currentFish);
             }
+        }
+
+        // 卵の孵化カウント (釣った匹数ぶん進む)
+        if (typeof WonderManager !== 'undefined') WonderManager.onFishCaught(catchCount);
+
+        // 連続成功カウンタ更新 (コンボ / ゾーン突入 / リベンジ)
+        GameState.registerCatchResult(true, { battle: !!this.lastBattle, zone: this.lastZone || null });
+        if (GameState.getComboSellBonus() > 0 && GameState.comboCount >= 3) {
+            UIManager.showMessage(`🔥 ${GameState.comboCount}連続！ 売値+${Math.round(GameState.getComboSellBonus() * 100)}%`, 1200);
+        }
+
+        // おまけ釣り: 別種の魚がもう1匹
+        const bonusFish = GameState.rollBonusFish(this.currentFish);
+        if (bonusFish) {
+            GameState.addFish(bonusFish);
+            UIManager.showMessage(`🎁 おまけで${bonusFish.name}も釣れた！`, 2500);
         }
 
         // ========================================
@@ -1000,20 +1155,20 @@ const FishingGame = {
 
         // 初心者ミッション判定 + 動的ミッション判定（魚情報付き）
         MissionManager.checkMission('catch_success', {
-            baitId: GameState.baitType,
+            baitCount: GameState.getActiveBaitCount(),
             rarity: this.currentFish.rarity,
-            frequency: this.currentFish.frequency
+            frequency: this.currentFish.frequency,
+            fishId: this.currentFish.id,
+            hasTitle: !!this.currentFish.hasTitle,
+            catchCount: catchCount,
+            battle: !!this.lastBattle,
+            zone: this.lastZone || null,
+            reactionMs: this.lastReactionMs
         });
 
-        // 餌を消費
-        if (GameState.baitType) {
-            const baitData = GAME_DATA.BAITS.find(b => b.id === GameState.baitType);
-            const baitRank = baitData ? baitData.rank : 'D';
-            GameState.useBait(true);
-            UIManager.updateBaitInfo();
-            // 餌使用のミッション判定
-            MissionManager.checkMission('use_bait', { rank: baitRank });
-        }
+        // 餌の精算（成功: 餌の達人で使った餌が確率で戻る）
+        GameState.settleBait(true);
+        UIManager.updateBaitInfo();
 
         // ========================================
         // フィーバー進行判定
@@ -1045,12 +1200,12 @@ const FishingGame = {
     // ========================================
     earlyClickFailed() {
         this.state = 'result';
+        GameState.registerCatchResult(false);
+        MissionManager.checkMission('early_click');
 
-        // 餌を消費
-        if (GameState.baitType) {
-            GameState.useBait(false);
-            UIManager.updateBaitInfo();
-        }
+        // 餌の精算（失敗: 使用数の一部が戻る）
+        GameState.settleBait(false);
+        UIManager.updateBaitInfo();
 
         // フィーバー中は失敗でもゲージが溜まる
         if (GameState.fever.isActive) {
@@ -1087,15 +1242,17 @@ const FishingGame = {
         this.cleanupTimers();
 
         this.state = 'result';
+        GameState.registerCatchResult(false);
+        MissionManager.checkMission('catch_failed');
 
-        // 餌を消費
-        if (GameState.baitType) {
-            GameState.useBait(false);
-            UIManager.updateBaitInfo();
-        }
+        // 餌の精算（失敗: 使用数の一部が戻る）
+        GameState.settleBait(false);
+        UIManager.updateBaitInfo();
 
-        // 失敗時は確定でフィーバーゲージ+1
-        const feverResult = GameState.progressFever(true);
+        // 失敗時は50%でフィーバーゲージ+1（なぐさめ）。フィーバー中は確定で進む
+        // ※確定にすると「わざと大物を狙って失敗する」ほどフィーバーが来てしまうため
+        const failCharge = GameState.fever.isActive || Math.random() < 0.5;
+        const feverResult = failCharge ? GameState.progressFever(true) : { message: 'none' };
         UIManager.updateFeverVisuals();
 
         if (feverResult.message === 'start') {
@@ -1131,6 +1288,8 @@ const FishingGame = {
     // タイマー・アニメーションのクリーンアップ
     // ========================================
     cleanupTimers() {
+        clearTimeout(this.castTimer);
+        this.castTimer = null;
         clearTimeout(this.waitTimer);
         clearTimeout(this.nibbleTimer);
         clearTimeout(this.hitTimer);
@@ -1186,72 +1345,25 @@ const FishingGame = {
         // 永遠の熱狂 (Eternal Fever) 報酬倍率
         const feverMult = GameState.getFeverRewardMultiplier();
 
+        // 竿ランクによる中身の倍率（終盤でも価値があるように）
+        const scaleCfg = GAME_DATA.TREASURE_CONFIG.progressScale || {};
+        const rodIdx = GameState.rodRankIndex || 0;
+        const moneyScale = scaleCfg.money ? scaleCfg.money[Math.min(rodIdx, scaleCfg.money.length - 1)] : 1;
+        const baitScale = scaleCfg.baits ? scaleCfg.baits[Math.min(rodIdx, scaleCfg.baits.length - 1)] : 1;
+
         // 1. お金 (量と質の両方が乗る)
         const baseMoney = lootTable.money.min + Math.floor(Math.random() * (lootTable.money.max - lootTable.money.min + 1));
-        const finalMoney = Math.floor(baseMoney * quantityMult * qualityMult * feverMult);
+        const finalMoney = Math.floor(baseMoney * moneyScale * quantityMult * qualityMult * feverMult);
 
         GameState.addMoney(finalMoney);
         results.push({ type: 'money', value: finalMoney, name: `${finalMoney.toLocaleString()} G` });
 
-        // 2. 餌
-        // 2. 餌
-        if (lootTable.baits && lootTable.baits.length > 0) {
-            let selectedBaitConfig = null;
-
-            // --- 優先排出ロジック ---
-            const currentBaitId = GameState.baitType;
-            const currentBaitData = GAME_DATA.BAITS.find(b => b.id === currentBaitId);
-            const rankOrder = { 'D': 0, 'C': 1, 'B': 2, 'A': 3, 'S': 4 };
-            const currentRank = currentBaitData ? (rankOrder[currentBaitData.rank] ?? -1) : -1;
-
-            // 候補リスト作成（ランク情報を付与）
-            const candidates = lootTable.baits.map(b => {
-                const d = GAME_DATA.BAITS.find(db => db.id === b.id);
-                return { ...b, rankValue: d ? (rankOrder[d.rank] ?? 0) : 0 };
-            });
-
-            // 上位ランクの餌のみを抽出
-            const betterBaits = candidates.filter(b => b.rankValue > currentRank);
-
-            // 上位餌があれば優先、なければ全候補
-            const targetList = (betterBaits.length > 0) ? betterBaits : candidates;
-
-            if (betterBaits.length > 0) {
-                console.log(`✨ 宝箱: 装備(Rank ${currentBaitData?.rank})より上位の餌を優先します`);
-            }
-
-            // 重み計算 (質の高い餌の重みを qualityMult で増やす)
-            const weightedBaits = targetList.map((b, index) => {
-                let w = b.weight;
-                // インデックスが大きい(=恐らくリストの下の方にある良い餌)ほどブースト
-                if (index > 0) w *= qualityMult;
-                return { ...b, effectiveWeight: w };
-            });
-
-            let accumulatedWeight = 0;
-            weightedBaits.forEach(b => accumulatedWeight += b.effectiveWeight);
-
-            let randomVal = Math.random() * accumulatedWeight;
-
-            for (const b of weightedBaits) {
-                randomVal -= b.effectiveWeight;
-                if (randomVal < 0) {
-                    selectedBaitConfig = b;
-                    break;
-                }
-            }
-            if (!selectedBaitConfig) selectedBaitConfig = weightedBaits[0];
-
-            // 個数 (量ボーナス)
-            const baseCount = selectedBaitConfig.min + Math.floor(Math.random() * (selectedBaitConfig.max - selectedBaitConfig.min + 1));
-            const finalCount = Math.max(1, Math.floor(baseCount * quantityMult)); // 最低1個
-
-            const baitData = GAME_DATA.BAITS.find(b => b.id === selectedBaitConfig.id);
-
-            if (baitData && finalCount > 0) {
-                GameState.addBait(selectedBaitConfig.id, finalCount);
-                results.push({ type: 'bait', id: selectedBaitConfig.id, count: finalCount, name: baitData.name });
-            }
+        // 2. 餌（1種類。個数に量ボーナス・質ボーナスが乗る）
+        if (lootTable.baits) {
+            const baseCount = lootTable.baits.min + Math.floor(Math.random() * (lootTable.baits.max - lootTable.baits.min + 1));
+            const finalCount = Math.max(1, Math.floor(baseCount * baitScale * quantityMult * (1 + (qualityMult - 1) * 0.5)));
+            GameState.addBait(finalCount);
+            results.push({ type: 'bait', id: 'bait', count: finalCount, name: GAME_DATA.BAIT_CONFIG.name });
         }
 
         // 3. スキル (確率)
@@ -1352,6 +1464,7 @@ const FishingGame = {
             this.state = 'idle';
             UIManager.showIdle();
         });
+        return results;
     },
 
     // ========================================
@@ -1422,6 +1535,7 @@ const FishingGame = {
 
     abort() {
         this.cleanupTimers();
+        GameState.cancelBait(); // 結果が出る前に中断したら、確定済みの餌は全額戻す
         this.state = 'idle';
         this.currentFish = null;
         this.isGachaMode = false; // ガチャモードも解除

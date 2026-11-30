@@ -8,6 +8,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // 初期化
     // ========================================
     UIManager.initStartScreen();
+    // 演出・効果音レイヤー（js/FxManager.js）
+    if (typeof FxManager !== 'undefined') FxManager.init();
+    // ふしぎな釣果（卵の孵化・来訪者・お守りなど / js/WonderManager.js）
+    if (typeof WonderManager !== 'undefined') WonderManager.init();
     // 港マネージャ初期化 (GameState初期化後に呼ぶ必要があるため、ここではなく startGame 後が良いが、
     // GameState.init は start-btn/continue-btn で呼ばれる。
     // そのため、initStartScreen時点ではまだ早すぎる可能性がある。
@@ -15,13 +19,13 @@ document.addEventListener('DOMContentLoaded', () => {
     // あるいは `FishingGame.init` と同じタイミングで `PortManager.init` を呼ぶべき。
 
     // updateループは常に回しておき、内部で GameState チェックする設計にする
-    // setInterval(() => {
-    //     if (typeof PortManager !== 'undefined') {
-    //         // main.js のループ間隔は 1000ms ではないかもしれないが、
-    //         // setInterval(..., 1000) であれば dt=1000 として渡す
-    //         PortManager.updateMetric(1000);
-    //     }
-    // }, 1000);
+    setInterval(() => {
+        if (typeof PortManager !== 'undefined') {
+            // main.js のループ間隔は 1000ms ではないかもしれないが、
+            // setInterval(..., 1000) であれば dt=1000 として渡す
+            PortManager.updateMetric(1000);
+        }
+    }, 1000);
 
     // ========================================
     // スタート画面のイベント
@@ -31,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('start-btn').addEventListener('click', () => {
         GameState.init(null);  // 新規データで初期化
         FishingGame.init();
-        // if (typeof PortManager !== 'undefined') PortManager.init();
+        if (typeof PortManager !== 'undefined') PortManager.init();
         UIManager.showScreen('fishing');
         UIManager.updateFeverVisuals(); // フィーバー表示初期化
         console.log('🆕 新規ゲームを開始しました');
@@ -45,7 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (saveData) {
                 GameState.init(saveData);
                 FishingGame.init();
-                // if (typeof PortManager !== 'undefined') PortManager.init();
+                if (typeof PortManager !== 'undefined') PortManager.init();
                 UIManager.showScreen('fishing');
                 UIManager.updateFeverVisuals(); // フィーバー表示復元
                 UIManager.updateMissionUI();    // ミッション表示更新
@@ -61,7 +65,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 釣り画面のクリック（全画面対応）
     document.getElementById('fishing-screen').addEventListener('pointerdown', (e) => {
         // ボタンまたはその子要素（アイコンなど）のクリックは無視
-        if (e.target.closest('button')) return;
+        if (e.target.closest('button, #bait-status-display')) return; // 餌セレクターのタップで投げないように
 
         FishingGame.onClick();
     });

@@ -12,43 +12,43 @@ const RODS = [
         basePower: 10,
         starPowerBonus: 3,  // 星1つあたりのパワー上昇
         price: 0,           // 初期装備
-        upgradeCosts: [100, 300, 600, 1200, 3000], // 星1〜5への強化費用
+        upgradeCosts: [200, 400, 600, 1000, 1500], // 星1〜5への強化費用
         description: '初心者向けの木製釣竿'
     },
     {
         id: 'bamboo_rod',
         name: '竹の釣竿',
-        basePower: 22,
+        basePower: 28,      // 前の竿の★5(25)より強い
         starPowerBonus: 5,
-        price: 2000,
-        upgradeCosts: [1000, 2500, 5000, 10000, 20000],
+        price: 4000,
+        upgradeCosts: [4000, 6000, 8000, 12000, 15000],
         description: 'しなやかで扱いやすい竹製釣竿'
     },
     {
         id: 'carbon_rod',
         name: 'カーボン釣竿',
-        basePower: 42,
+        basePower: 56,      // 前の竿の★5(53)より強い
         starPowerBonus: 8,
-        price: 10000,
-        upgradeCosts: [5000, 12000, 25000, 50000, 100000],
+        price: 40000,
+        upgradeCosts: [40000, 60000, 100000, 150000, 200000],
         description: '軽量で強度に優れたカーボン製'
     },
     {
         id: 'titanium_rod',
         name: 'チタン釣竿',
-        basePower: 74,
-        starPowerBonus: 12,
-        price: 50000,
-        upgradeCosts: [20000, 50000, 100000, 200000, 400000],
+        basePower: 100,     // 前の竿の★5(96)より強い
+        starPowerBonus: 14,
+        price: 500000,
+        upgradeCosts: [500000, 600000, 900000, 1300000, 1800000],
         description: '最高級のチタン合金製釣竿'
     },
     {
         id: 'legendary_rod',
         name: '伝説の釣竿',
-        basePower: 122,
-        starPowerBonus: 20,
-        price: 250000,
-        upgradeCosts: [100000, 250000, 500000, 1000000, 2000000],
+        basePower: 175,     // 前の竿の★5(170)より強い
+        starPowerBonus: 22,
+        price: 3000000,
+        upgradeCosts: [3000000, 4500000, 5500000, 6500000, 7500000],
         description: '古より伝わる伝説の釣竿'
     }
 ];
@@ -320,11 +320,11 @@ const SKILLS = [
     { id: 'rank_license_c', name: 'Cランク免許', description: 'Cランク以上の魚しか釣れなくなる', effect: { type: 'rank_sniper', minRarity: 'C' }, price: 2000, tier: 1, group: '探索グループ', icon: 'radar' },
     { id: 'rank_license_b', name: 'Bランク免許', description: 'Bランク以上の魚しか釣れなくなる', effect: { type: 'rank_sniper', minRarity: 'B' }, price: 6000, tier: 2, group: '探索グループ', icon: 'radar' },
     { id: 'rank_license_a', name: 'Aランク免許', description: 'Aランク以上の魚しか釣れなくなる', effect: { type: 'rank_sniper', minRarity: 'A' }, price: 20000, tier: 3, group: '探索グループ', icon: 'radar' },
-    { id: 'rank_license_s', name: 'Sランク免許', description: 'Sランク以上の魚しか釣れなくなる', effect: { type: 'rank_sniper', minRarity: 'S' }, price: 100000, tier: 4, group: '探索グループ', icon: 'radar' },
+    { id: 'rank_license_s', name: 'Sランク免許 極', description: 'Sランク以上の魚しか釣れなくなる', effect: { type: 'rank_sniper', minRarity: 'S' }, price: 100000, tier: 4, group: '探索グループ', icon: 'radar' },
     { id: 'rank_collector_c', name: 'Cランク愛好家', description: 'Cランクの魚が釣れやすくなる', effect: { type: 'rank_collector', targetRarity: 'C' }, price: 2000, tier: 1, group: '探索グループ', icon: 'radar' },
     { id: 'rank_collector_b', name: 'Bランク愛好家', description: 'Bランクの魚が釣れやすくなる', effect: { type: 'rank_collector', targetRarity: 'B' }, price: 6000, tier: 2, group: '探索グループ', icon: 'radar' },
     { id: 'rank_collector_a', name: 'Aランク愛好家', description: 'Aランクの魚が釣れやすくなる', effect: { type: 'rank_collector', targetRarity: 'A' }, price: 20000, tier: 3, group: '探索グループ', icon: 'radar' },
-    { id: 'rank_collector_s', name: 'Sランク愛好家', description: 'Sランクの魚が釣れやすくなる', effect: { type: 'rank_collector', targetRarity: 'S' }, price: 100000, tier: 4, group: '探索グループ', icon: 'radar' },
+    { id: 'rank_collector_s', name: 'Sランク愛好家 極', description: 'Sランクの魚が釣れやすくなる', effect: { type: 'rank_collector', targetRarity: 'S' }, price: 100000, tier: 4, group: '探索グループ', icon: 'radar' },
     { id: 'moon_rare_up_1', name: '月光の導き I', description: '月の加護装備時のみレア魚率+20%', effect: { type: 'moon_rare_up', value: 0.2 }, price: 3000, tier: 1, group: '特殊効果グループ', icon: 'auto_awesome' },
     { id: 'moon_rare_up_2', name: '月光の導き II', description: '月の加護装備時のみレア魚率+40%', effect: { type: 'moon_rare_up', value: 0.4 }, price: 10000, tier: 2, group: '特殊効果グループ', icon: 'auto_awesome' },
     { id: 'moon_rare_up_3', name: '月光の導き III', description: '月の加護装備時のみレア魚率+70%', effect: { type: 'moon_rare_up', value: 0.7 }, price: 40000, tier: 3, group: '特殊効果グループ', icon: 'auto_awesome' },
@@ -349,10 +349,10 @@ const SKILLS = [
     { id: 'quick_hit_penalty_2', name: '早打ち II', description: 'ヒット待ち-30% & 売却価格-20%', effect: { type: 'quick_hit_penalty', waitReduc: 0.3, priceReduc: 0.2 }, price: 3000, tier: 2, group: '強化グループ', icon: 'bolt' },
     { id: 'quick_hit_penalty_3', name: '早打ち III', description: 'ヒット待ち-50% & 売却価格-40%', effect: { type: 'quick_hit_penalty', waitReduc: 0.5, priceReduc: 0.4 }, price: 8000, tier: 3, group: '強化グループ', icon: 'bolt' },
     { id: 'quick_hit_penalty_4', name: '早打ち 極', description: 'ヒット待ち-75% & 売却価格-60%', effect: { type: 'quick_hit_penalty', waitReduc: 0.75, priceReduc: 0.6 }, price: 25000, tier: 4, group: '強化グループ', icon: 'bolt' },
-    { id: 'fever_power_1', name: 'フィーバーパワー I', description: 'フィーバー時のパワー +10%', effect: { type: 'fever_power_boost', value: 0.1 }, price: 500, tier: 1, group: '強化グループ', icon: 'bolt' },
-    { id: 'fever_power_2', name: 'フィーバーパワー II', description: 'フィーバー時のパワー +20%', effect: { type: 'fever_power_boost', value: 0.2 }, price: 2000, tier: 2, group: '強化グループ', icon: 'bolt' },
-    { id: 'fever_power_3', name: 'フィーバーパワー III', description: 'フィーバー時のパワー +40%', effect: { type: 'fever_power_boost', value: 0.4 }, price: 6000, tier: 3, group: '強化グループ', icon: 'bolt' },
-    { id: 'fever_power_4', name: 'フィーバーパワー 極', description: 'フィーバー時のパワー +80%', effect: { type: 'fever_power_boost', value: 0.8 }, price: 25000, tier: 4, group: '強化グループ', icon: 'bolt' },
+    { id: 'bait_master_1', name: '餌の達人 I', description: '釣り成功時、使った餌が1個ごとに15%で戻る', effect: { type: 'bait_save', value: 0.15 }, price: 500, tier: 1, group: '便利グループ', icon: 'build' },
+    { id: 'bait_master_2', name: '餌の達人 II', description: '釣り成功時、使った餌が1個ごとに30%で戻る', effect: { type: 'bait_save', value: 0.3 }, price: 2000, tier: 2, group: '便利グループ', icon: 'build' },
+    { id: 'bait_master_3', name: '餌の達人 III', description: '釣り成功時、使った餌が1個ごとに50%で戻る', effect: { type: 'bait_save', value: 0.5 }, price: 6000, tier: 3, group: '便利グループ', icon: 'build' },
+    { id: 'bait_master_4', name: '餌の達人 極', description: '釣り成功時、使った餌が1個ごとに75%で戻る', effect: { type: 'bait_save', value: 0.75 }, price: 25000, tier: 4, group: '便利グループ', icon: 'build' },
     { id: 'technician_1', name: 'テクニシャン I', description: '赤ゾーンの幅が20%拡大', effect: { type: 'red_zone_boost', value: 0.2 }, price: 600, tier: 1, group: '技術グループ', icon: 'precision_manufacturing' },
     { id: 'technician_2', name: 'テクニシャン II', description: '赤ゾーンの幅が40%拡大', effect: { type: 'red_zone_boost', value: 0.4 }, price: 2500, tier: 2, group: '技術グループ', icon: 'precision_manufacturing' },
     { id: 'technician_3', name: 'テクニシャン III', description: '赤ゾーンの幅が60%拡大', effect: { type: 'red_zone_boost', value: 0.6 }, price: 7000, tier: 3, group: '技術グループ', icon: 'precision_manufacturing' },
@@ -417,26 +417,26 @@ const SKILLS = [
     { id: 'amplifier_2', name: '増幅の心得 II', description: '他のスキル効果を1.35倍にする', effect: { type: 'skill_amplifier', value: 0.35 }, price: 15000, tier: 2, group: '技術グループ', icon: 'precision_manufacturing' },
     { id: 'amplifier_3', name: '増幅の心得 III', description: '他のスキル効果を1.5倍にする', effect: { type: 'skill_amplifier', value: 0.5 }, price: 40000, tier: 3, group: '技術グループ', icon: 'precision_manufacturing' },
     { id: 'amplifier_4', name: '増幅の心得 極', description: '他のスキル効果を2倍にする', effect: { type: 'skill_amplifier', value: 1 }, price: 150000, tier: 4, group: '技術グループ', icon: 'precision_manufacturing' },
-    // { id: 'ship_interval_down_1', name: '高速エンジン I', description: '漁獲間隔を10%短縮', effect: { type: 'ship_interval_down', value: 0.1 }, price: 5000, tier: 1, group: '便利グループ', icon: 'build' },
-    // { id: 'ship_interval_down_2', name: '高速エンジン II', description: '漁獲間隔を25%短縮', effect: { type: 'ship_interval_down', value: 0.25 }, price: 20000, tier: 2, group: '便利グループ', icon: 'build' },
-    // { id: 'ship_interval_down_3', name: '高速エンジン III', description: '漁獲間隔を45%短縮', effect: { type: 'ship_interval_down', value: 0.45 }, price: 60000, tier: 3, group: '便利グループ', icon: 'build' },
-    // { id: 'ship_interval_down_4', name: '高速エンジン 極', description: '漁獲間隔を70%短縮', effect: { type: 'ship_interval_down', value: 0.7 }, price: 180000, tier: 4, group: '便利グループ', icon: 'build' },
-    // { id: 'ship_amount_up_1', name: '大型網 I', description: '一度の漁獲量 +1〜2匹', effect: { type: 'ship_amount_up', min: 1, max: 2 }, price: 6000, tier: 1, group: '便利グループ', icon: 'build' },
-    // { id: 'ship_amount_up_2', name: '大型網 II', description: '一度の漁獲量 +3〜5匹', effect: { type: 'ship_amount_up', min: 3, max: 5 }, price: 25000, tier: 2, group: '便利グループ', icon: 'build' },
-    // { id: 'ship_amount_up_3', name: '大型網 III', description: '一度の漁獲量 +6〜10匹', effect: { type: 'ship_amount_up', min: 6, max: 10 }, price: 80000, tier: 3, group: '便利グループ', icon: 'build' },
-    // { id: 'ship_amount_up_4', name: '大型網 極', description: '一度の漁獲量 +15〜25匹', effect: { type: 'ship_amount_up', min: 15, max: 25 }, price: 250000, tier: 4, group: '便利グループ', icon: 'build' },
-    // { id: 'ship_fuel_eco_1', name: 'エコ航行 I', description: '20%の確率で燃料消費を回避', effect: { type: 'ship_fuel_eco', value: 0.2 }, price: 4000, tier: 1, group: '便利グループ', icon: 'build' },
-    // { id: 'ship_fuel_eco_2', name: 'エコ航行 II', description: '40%の確率で燃料消費を回避', effect: { type: 'ship_fuel_eco', value: 0.4 }, price: 15000, tier: 2, group: '便利グループ', icon: 'build' },
-    // { id: 'ship_fuel_eco_3', name: 'エコ航行 III', description: '60%の確率で燃料消費を回避', effect: { type: 'ship_fuel_eco', value: 0.6 }, price: 45000, tier: 3, group: '便利グループ', icon: 'build' },
-    // { id: 'ship_fuel_eco_4', name: 'エコ航行 極', description: '90%の確率で燃料消費を回避', effect: { type: 'ship_fuel_eco', value: 0.9 }, price: 150000, tier: 4, group: '便利グループ', icon: 'build' },
-    // { id: 'ship_fuel_discount_1', name: '港の顔馴染み I', description: '燃料購入価格 15%割引', effect: { type: 'ship_fuel_discount', value: 0.15 }, price: 3000, tier: 1, group: '商売グループ', icon: 'payments' },
-    // { id: 'ship_fuel_discount_2', name: '港の顔馴染み II', description: '燃料購入価格 30%割引', effect: { type: 'ship_fuel_discount', value: 0.3 }, price: 10000, tier: 2, group: '商売グループ', icon: 'payments' },
-    // { id: 'ship_fuel_discount_3', name: '港の顔馴染み III', description: '燃料購入価格 50%割引', effect: { type: 'ship_fuel_discount', value: 0.5 }, price: 30000, tier: 3, group: '商売グループ', icon: 'payments' },
-    // { id: 'ship_fuel_discount_4', name: '港の顔馴染み 極', description: '燃料購入価格 80%割引', effect: { type: 'ship_fuel_discount', value: 0.8 }, price: 100000, tier: 4, group: '商売グループ', icon: 'payments' },
-    // { id: 'sailor_intuition_1', name: '船乗りの勘 I', description: 'ボートイベント出現率 +5%', effect: { type: 'boat_event_boost', value: 0.05 }, price: 2000, tier: 1, group: '宝物グループ', icon: 'card_giftcard' },
-    // { id: 'sailor_intuition_2', name: '船乗りの勘 II', description: 'ボートイベント出現率 +10%', effect: { type: 'boat_event_boost', value: 0.1 }, price: 8000, tier: 2, group: '宝物グループ', icon: 'card_giftcard' },
-    // { id: 'sailor_intuition_3', name: '船乗りの勘 III', description: 'ボートイベント出現率 +15%', effect: { type: 'boat_event_boost', value: 0.15 }, price: 25000, tier: 3, group: '宝物グループ', icon: 'card_giftcard' },
-    // { id: 'sailor_intuition_4', name: '船乗りの勘 極', description: 'ボートイベント出現率 +30%', effect: { type: 'boat_event_boost', value: 0.3 }, price: 80000, tier: 4, group: '宝物グループ', icon: 'card_giftcard' },
+    { id: 'ship_interval_down_1', name: '高速エンジン I', description: '漁獲間隔を10%短縮', effect: { type: 'ship_interval_down', value: 0.1 }, price: 5000, tier: 1, group: '便利グループ', icon: 'build' },
+    { id: 'ship_interval_down_2', name: '高速エンジン II', description: '漁獲間隔を25%短縮', effect: { type: 'ship_interval_down', value: 0.25 }, price: 20000, tier: 2, group: '便利グループ', icon: 'build' },
+    { id: 'ship_interval_down_3', name: '高速エンジン III', description: '漁獲間隔を45%短縮', effect: { type: 'ship_interval_down', value: 0.45 }, price: 60000, tier: 3, group: '便利グループ', icon: 'build' },
+    { id: 'ship_interval_down_4', name: '高速エンジン 極', description: '漁獲間隔を70%短縮', effect: { type: 'ship_interval_down', value: 0.7 }, price: 180000, tier: 4, group: '便利グループ', icon: 'build' },
+    { id: 'ship_amount_up_1', name: '大型網 I', description: '一度の漁獲量 +1〜2匹', effect: { type: 'ship_amount_up', min: 1, max: 2 }, price: 6000, tier: 1, group: '便利グループ', icon: 'build' },
+    { id: 'ship_amount_up_2', name: '大型網 II', description: '一度の漁獲量 +3〜5匹', effect: { type: 'ship_amount_up', min: 3, max: 5 }, price: 25000, tier: 2, group: '便利グループ', icon: 'build' },
+    { id: 'ship_amount_up_3', name: '大型網 III', description: '一度の漁獲量 +6〜10匹', effect: { type: 'ship_amount_up', min: 6, max: 10 }, price: 80000, tier: 3, group: '便利グループ', icon: 'build' },
+    { id: 'ship_amount_up_4', name: '大型網 極', description: '一度の漁獲量 +15〜25匹', effect: { type: 'ship_amount_up', min: 15, max: 25 }, price: 250000, tier: 4, group: '便利グループ', icon: 'build' },
+    { id: 'ship_fuel_eco_1', name: 'エコ航行 I', description: '20%の確率で燃料消費を回避', effect: { type: 'ship_fuel_eco', value: 0.2 }, price: 4000, tier: 1, group: '便利グループ', icon: 'build' },
+    { id: 'ship_fuel_eco_2', name: 'エコ航行 II', description: '40%の確率で燃料消費を回避', effect: { type: 'ship_fuel_eco', value: 0.4 }, price: 15000, tier: 2, group: '便利グループ', icon: 'build' },
+    { id: 'ship_fuel_eco_3', name: 'エコ航行 III', description: '60%の確率で燃料消費を回避', effect: { type: 'ship_fuel_eco', value: 0.6 }, price: 45000, tier: 3, group: '便利グループ', icon: 'build' },
+    { id: 'ship_fuel_eco_4', name: 'エコ航行 極', description: '90%の確率で燃料消費を回避', effect: { type: 'ship_fuel_eco', value: 0.9 }, price: 150000, tier: 4, group: '便利グループ', icon: 'build' },
+    { id: 'ship_fuel_discount_1', name: '港の顔馴染み I', description: '燃料購入価格 15%割引', effect: { type: 'ship_fuel_discount', value: 0.15 }, price: 3000, tier: 1, group: '商売グループ', icon: 'payments' },
+    { id: 'ship_fuel_discount_2', name: '港の顔馴染み II', description: '燃料購入価格 30%割引', effect: { type: 'ship_fuel_discount', value: 0.3 }, price: 10000, tier: 2, group: '商売グループ', icon: 'payments' },
+    { id: 'ship_fuel_discount_3', name: '港の顔馴染み III', description: '燃料購入価格 50%割引', effect: { type: 'ship_fuel_discount', value: 0.5 }, price: 30000, tier: 3, group: '商売グループ', icon: 'payments' },
+    { id: 'ship_fuel_discount_4', name: '港の顔馴染み 極', description: '燃料購入価格 80%割引', effect: { type: 'ship_fuel_discount', value: 0.8 }, price: 100000, tier: 4, group: '商売グループ', icon: 'payments' },
+    { id: 'sailor_intuition_1', name: '船乗りの勘 I', description: 'ボートイベント出現率 +5%', effect: { type: 'boat_event_boost', value: 0.05 }, price: 2000, tier: 1, group: '宝物グループ', icon: 'card_giftcard' },
+    { id: 'sailor_intuition_2', name: '船乗りの勘 II', description: 'ボートイベント出現率 +10%', effect: { type: 'boat_event_boost', value: 0.1 }, price: 8000, tier: 2, group: '宝物グループ', icon: 'card_giftcard' },
+    { id: 'sailor_intuition_3', name: '船乗りの勘 III', description: 'ボートイベント出現率 +15%', effect: { type: 'boat_event_boost', value: 0.15 }, price: 25000, tier: 3, group: '宝物グループ', icon: 'card_giftcard' },
+    { id: 'sailor_intuition_4', name: '船乗りの勘 極', description: 'ボートイベント出現率 +30%', effect: { type: 'boat_event_boost', value: 0.3 }, price: 80000, tier: 4, group: '宝物グループ', icon: 'card_giftcard' },
     { id: 'bird_watcher_1', name: 'バードウォッチャー I', description: '鳥イベント出現率 +5%', effect: { type: 'bird_event_boost', value: 0.05 }, price: 2000, tier: 1, group: '宝物グループ', icon: 'card_giftcard' },
     { id: 'bird_watcher_2', name: 'バードウォッチャー II', description: '鳥イベント出現率 +10%', effect: { type: 'bird_event_boost', value: 0.1 }, price: 8000, tier: 2, group: '宝物グループ', icon: 'card_giftcard' },
     { id: 'bird_watcher_3', name: 'バードウォッチャー III', description: '鳥イベント出現率 +15%', effect: { type: 'bird_event_boost', value: 0.15 }, price: 25000, tier: 3, group: '宝物グループ', icon: 'card_giftcard' },
@@ -505,11 +505,10 @@ const SKILLS = [
     { id: 'rank_sniper_b', name: 'Bランクスナイパー', description: 'Bランクの魚しか釣れなくなる', effect: { type: 'rank_sniper_fixed', rank: 'B' }, price: 150000, tier: 0, group: '特殊スキル', icon: 'workspace_premium' },
     { id: 'rank_sniper_a', name: 'Aランクスナイパー', description: 'Aランクの魚しか釣れなくなる', effect: { type: 'rank_sniper_fixed', rank: 'A' }, price: 200000, tier: 0, group: '特殊スキル', icon: 'workspace_premium' },
     { id: 'rank_sniper_s', name: 'Sランクスナイパー', description: 'Sランクの魚しか釣れなくなる', effect: { type: 'rank_sniper_fixed', rank: 'S' }, price: 300000, tier: 0, group: '特殊スキル', icon: 'workspace_premium' },
-    { id: 'fever_start', name: 'フィーバースターター', description: '釣り開始時、5%の確率で即フィーバー突入', effect: { type: 'fever_start_boost', chance: 0.05 }, price: 250000, tier: 0, group: '特殊スキル', icon: 'workspace_premium' },
+    { id: 'infinite_bait', name: '無限餌', description: '釣り時に餌を消費しなくなる', effect: { type: 'infinite_bait' }, price: 250000, tier: 0, group: '特殊スキル', icon: 'workspace_premium' },
     { id: 'good_feel', name: '手応え', description: 'パワー2倍 & ガチャチケットのドロップを確定させる', effect: { type: 'good_feel' }, price: 200000, tier: 0, group: '特殊スキル', icon: 'workspace_premium' },
     { id: 'hard_mode', name: 'ハードモード', description: 'パワー5倍 & 魚の売却額8倍', effect: { type: 'hard_mode' }, price: 500000, tier: 0, group: '特殊スキル', icon: 'workspace_premium' },
-    // { id: 'perpetual_engine', name: '永久機関', description: '船の燃料を消費しなくなる', effect: { type: 'perpetual_engine' }, price: 300000, tier: 0, group: '特殊スキル', icon: 'workspace_premium' },
-
+    { id: 'perpetual_engine', name: '永久機関', description: '船の燃料を消費しなくなる', effect: { type: 'perpetual_engine' }, price: 300000, tier: 0, group: '特殊スキル', icon: 'workspace_premium' },
     { id: 'magnet', name: 'マグネット', description: '宝箱の抽選から木の宝箱を除外する', effect: { type: 'magnet' }, price: 200000, tier: 0, group: '特殊スキル', icon: 'workspace_premium' },
     { id: 'xp_boost_1', name: '経験値アップ I', description: '獲得経験値 +10%', effect: { type: 'xp_boost', value: 0.1 }, price: 2000, tier: 1, group: '成長グループ', icon: 'trending_up' },
     { id: 'xp_boost_2', name: '経験値アップ II', description: '獲得経験値 +20%', effect: { type: 'xp_boost', value: 0.2 }, price: 8000, tier: 2, group: '成長グループ', icon: 'trending_up' },
@@ -523,6 +522,39 @@ const SKILLS = [
     { id: 'rank_reward_boost_2', name: '栄光の報酬 II', description: 'ランクアップ報酬 10倍', effect: { type: 'rank_reward_boost', value: 10 }, price: 80000, tier: 2, group: '成長グループ', icon: 'trending_up' },
     { id: 'rank_reward_boost_3', name: '栄光の報酬 III', description: 'ランクアップ報酬 20倍', effect: { type: 'rank_reward_boost', value: 20 }, price: 250000, tier: 3, group: '成長グループ', icon: 'trending_up' },
     { id: 'rank_reward_boost_4', name: '栄光の報酬 極', description: 'ランクアップ報酬 50倍', effect: { type: 'rank_reward_boost', value: 50 }, price: 1000000, tier: 4, group: '成長グループ', icon: 'trending_up' },
+    // ===== 新系統: プレイ感が変わる遊びスキル =====
+    { id: 'bonus_fish_1', name: 'おまけ釣り I', description: '釣り上げ成功時に10%で、別の魚がおまけで1匹釣れる', effect: { type: 'bonus_fish', chance: 0.1 }, price: 3000, tier: 1, group: '収集ボーナス', icon: 'redeem' },
+    { id: 'bonus_fish_2', name: 'おまけ釣り II', description: '釣り上げ成功時に18%で、別の魚がおまけで1匹釣れる', effect: { type: 'bonus_fish', chance: 0.18 }, price: 10000, tier: 2, group: '収集ボーナス', icon: 'redeem' },
+    { id: 'bonus_fish_3', name: 'おまけ釣り III', description: '釣り上げ成功時に28%で、別の魚がおまけで1匹釣れる', effect: { type: 'bonus_fish', chance: 0.28 }, price: 30000, tier: 3, group: '収集ボーナス', icon: 'redeem' },
+    { id: 'bonus_fish_4', name: 'おまけ釣り 極', description: '釣り上げ成功時に40%で、別の魚がおまけで1匹釣れる', effect: { type: 'bonus_fish', chance: 0.4 }, price: 90000, tier: 4, group: '収集ボーナス', icon: 'redeem' },
+    { id: 'combo_boost_1', name: '連勝コンボ I', description: '失敗せず連続で釣るたび売値+1%（最大10連続=+10%）。失敗でリセット', effect: { type: 'combo_boost', perStack: 0.01, maxStacks: 10 }, price: 3000, tier: 1, group: '商売グループ', icon: 'local_fire_department' },
+    { id: 'combo_boost_2', name: '連勝コンボ II', description: '失敗せず連続で釣るたび売値+1.5%（最大10連続=+15%）。失敗でリセット', effect: { type: 'combo_boost', perStack: 0.015, maxStacks: 10 }, price: 10000, tier: 2, group: '商売グループ', icon: 'local_fire_department' },
+    { id: 'combo_boost_3', name: '連勝コンボ III', description: '失敗せず連続で釣るたび売値+2%（最大15連続=+30%）。失敗でリセット', effect: { type: 'combo_boost', perStack: 0.02, maxStacks: 15 }, price: 30000, tier: 3, group: '商売グループ', icon: 'local_fire_department' },
+    { id: 'combo_boost_4', name: '連勝コンボ 極', description: '失敗せず連続で釣るたび売値+3%（最大20連続=+60%）。失敗でリセット', effect: { type: 'combo_boost', perStack: 0.03, maxStacks: 20 }, price: 90000, tier: 4, group: '商売グループ', icon: 'local_fire_department' },
+    { id: 'time_angler_1', name: '時の釣り人 I', description: '時間帯で効果が変化: 朝(5〜10時)待ち時間-10% / 昼(10〜17時)売値+10% / 夕(17〜20時)レア魚出現+10% / 夜(20〜5時)ヌシ出現率+30%', effect: { type: 'time_angler', value: 0.1 }, price: 3000, tier: 1, group: '探索グループ', icon: 'schedule' },
+    { id: 'time_angler_2', name: '時の釣り人 II', description: '時間帯で効果が変化: 朝(5〜10時)待ち時間-20% / 昼(10〜17時)売値+20% / 夕(17〜20時)レア魚出現+20% / 夜(20〜5時)ヌシ出現率+60%', effect: { type: 'time_angler', value: 0.2 }, price: 10000, tier: 2, group: '探索グループ', icon: 'schedule' },
+    { id: 'time_angler_3', name: '時の釣り人 III', description: '時間帯で効果が変化: 朝(5〜10時)待ち時間-35% / 昼(10〜17時)売値+35% / 夕(17〜20時)レア魚出現+35% / 夜(20〜5時)ヌシ出現率+105%', effect: { type: 'time_angler', value: 0.35 }, price: 30000, tier: 3, group: '探索グループ', icon: 'schedule' },
+    { id: 'time_angler_4', name: '時の釣り人 極', description: '時間帯で効果が変化: 朝(5〜10時)待ち時間-60% / 昼(10〜17時)売値+60% / 夕(17〜20時)レア魚出現+60% / 夜(20〜5時)ヌシ出現率+180%', effect: { type: 'time_angler', value: 0.6 }, price: 90000, tier: 4, group: '探索グループ', icon: 'schedule' },
+    { id: 'thrill_gauge_1', name: 'スリル・ゲージ I', description: 'ゲージ速度+20%と引き換えに、赤ゾーン幅+30%', effect: { type: 'thrill_gauge', speedUp: 0.2, redUp: 0.3 }, price: 3000, tier: 1, group: '技術グループ', icon: 'speed' },
+    { id: 'thrill_gauge_2', name: 'スリル・ゲージ II', description: 'ゲージ速度+30%と引き換えに、赤ゾーン幅+50%', effect: { type: 'thrill_gauge', speedUp: 0.3, redUp: 0.5 }, price: 10000, tier: 2, group: '技術グループ', icon: 'speed' },
+    { id: 'thrill_gauge_3', name: 'スリル・ゲージ III', description: 'ゲージ速度+40%と引き換えに、赤ゾーン幅+80%', effect: { type: 'thrill_gauge', speedUp: 0.4, redUp: 0.8 }, price: 30000, tier: 3, group: '技術グループ', icon: 'speed' },
+    { id: 'thrill_gauge_4', name: 'スリル・ゲージ 極', description: 'ゲージ速度+50%と引き換えに、赤ゾーン幅+120%', effect: { type: 'thrill_gauge', speedUp: 0.5, redUp: 1.2 }, price: 90000, tier: 4, group: '技術グループ', icon: 'speed' },
+    { id: 'omen_1', name: '予兆の目 I', description: 'Bランク以上の魚が掛かりそうな時に気配を察知し、ヒット受付時間+10%', effect: { type: 'omen', minRank: 'B', showRank: false, showTitle: false, hitWindowBonus: 0.1 }, price: 3000, tier: 1, group: '探索グループ', icon: 'visibility' },
+    { id: 'omen_2', name: '予兆の目 II', description: 'Bランク以上の魚の気配とランクを察知し、ヒット受付時間+20%', effect: { type: 'omen', minRank: 'B', showRank: true, showTitle: false, hitWindowBonus: 0.2 }, price: 10000, tier: 2, group: '探索グループ', icon: 'visibility' },
+    { id: 'omen_3', name: '予兆の目 III', description: 'Cランク以上の魚の気配とランクを察知し、ヒット受付時間+30%', effect: { type: 'omen', minRank: 'C', showRank: true, showTitle: false, hitWindowBonus: 0.3 }, price: 30000, tier: 3, group: '探索グループ', icon: 'visibility' },
+    { id: 'omen_4', name: '予兆の目 極', description: 'Cランク以上の魚の気配とランク、ヌシの出現まで察知し、ヒット受付時間+50%', effect: { type: 'omen', minRank: 'C', showRank: true, showTitle: true, hitWindowBonus: 0.5 }, price: 90000, tier: 4, group: '探索グループ', icon: 'visibility' },
+    { id: 'sell_roulette_1', name: '売値ルーレット I', description: '売却のたびルーレット！ 70%:x1 / 25%:x1.5 / 5%:x3', effect: { type: 'sell_roulette', outcomes: [[0.7, 1], [0.25, 1.5], [0.05, 3]] }, price: 3000, tier: 1, group: '商売グループ', icon: 'casino' },
+    { id: 'sell_roulette_2', name: '売値ルーレット II', description: '売却のたびルーレット！ 60%:x1 / 28%:x1.5 / 10%:x3 / 2%:x8', effect: { type: 'sell_roulette', outcomes: [[0.6, 1], [0.28, 1.5], [0.1, 3], [0.02, 8]] }, price: 10000, tier: 2, group: '商売グループ', icon: 'casino' },
+    { id: 'sell_roulette_3', name: '売値ルーレット III', description: '売却のたびルーレット！ 50%:x1 / 30%:x1.5 / 15%:x3 / 5%:x8', effect: { type: 'sell_roulette', outcomes: [[0.5, 1], [0.3, 1.5], [0.15, 3], [0.05, 8]] }, price: 30000, tier: 3, group: '商売グループ', icon: 'casino' },
+    { id: 'sell_roulette_4', name: '売値ルーレット 極', description: '売却のたびルーレット！ 40%:x1 / 30%:x1.5 / 20%:x3 / 9%:x6 / 1%:x20', effect: { type: 'sell_roulette', outcomes: [[0.4, 1], [0.3, 1.5], [0.2, 3], [0.09, 6], [0.01, 20]] }, price: 90000, tier: 4, group: '商売グループ', icon: 'casino' },
+    { id: 'flow_state_1', name: 'ゾーン突入 I', description: 'ゲージバトルを赤ゾーンで釣り上げるたび釣りパワー+2%（最大5連続=+10%）。赤以外で止めるか失敗でリセット', effect: { type: 'flow_state', perStack: 0.02, maxStacks: 5 }, price: 3000, tier: 1, group: '技術グループ', icon: 'self_improvement' },
+    { id: 'flow_state_2', name: 'ゾーン突入 II', description: 'ゲージバトルを赤ゾーンで釣り上げるたび釣りパワー+3%（最大8連続=+24%）。赤以外で止めるか失敗でリセット', effect: { type: 'flow_state', perStack: 0.03, maxStacks: 8 }, price: 10000, tier: 2, group: '技術グループ', icon: 'self_improvement' },
+    { id: 'flow_state_3', name: 'ゾーン突入 III', description: 'ゲージバトルを赤ゾーンで釣り上げるたび釣りパワー+4%（最大10連続=+40%）。赤以外で止めるか失敗でリセット', effect: { type: 'flow_state', perStack: 0.04, maxStacks: 10 }, price: 30000, tier: 3, group: '技術グループ', icon: 'self_improvement' },
+    { id: 'flow_state_4', name: 'ゾーン突入 極', description: 'ゲージバトルを赤ゾーンで釣り上げるたび釣りパワー+5%（最大12連続=+60%）。赤以外で止めるか失敗でリセット', effect: { type: 'flow_state', perStack: 0.05, maxStacks: 12 }, price: 90000, tier: 4, group: '技術グループ', icon: 'self_improvement' },
+    { id: 'revenge_1', name: 'リベンジ・フィッシング I', description: '失敗するたびゲージ捕獲率+3%を蓄積（最大5回=+15%）。成功でリセット', effect: { type: 'revenge', perStack: 0.03, maxStacks: 5 }, price: 3000, tier: 1, group: '捕獲グループ', icon: 'replay' },
+    { id: 'revenge_2', name: 'リベンジ・フィッシング II', description: '失敗するたびゲージ捕獲率+4%を蓄積（最大5回=+20%）。成功でリセット', effect: { type: 'revenge', perStack: 0.04, maxStacks: 5 }, price: 10000, tier: 2, group: '捕獲グループ', icon: 'replay' },
+    { id: 'revenge_3', name: 'リベンジ・フィッシング III', description: '失敗するたびゲージ捕獲率+5%を蓄積（最大6回=+30%）。成功でリセット', effect: { type: 'revenge', perStack: 0.05, maxStacks: 6 }, price: 30000, tier: 3, group: '捕獲グループ', icon: 'replay' },
+    { id: 'revenge_4', name: 'リベンジ・フィッシング 極', description: '失敗するたびゲージ捕獲率+6%を蓄積（最大8回=+48%）。成功でリセット', effect: { type: 'revenge', perStack: 0.06, maxStacks: 8 }, price: 90000, tier: 4, group: '捕獲グループ', icon: 'replay' },
 ];
 
 /**
@@ -540,23 +572,61 @@ const SPECIAL_RECIPES = {
     'rank_license_b+rank_collector_b': 'rank_sniper_b',
     'rank_license_a+rank_collector_a': 'rank_sniper_a',
     'rank_license_s+rank_collector_s': 'rank_sniper_s',
-    'fever_power+fever_bias_sun': 'fever_start',
+    'bait_master+fever_bias_sun': 'infinite_bait',
     'overdrive+fever_bias_moon': 'good_feel',
     'amplifier+high_risk_sell': 'hard_mode',
-    // 'fever_power+ship_fuel_eco': 'perpetual_engine',
+    'bait_master+ship_fuel_eco': 'perpetual_engine',
     'treasure_hunter+treasure_hunter': 'magnet'
 };
 
 // ========================================
-// 釣り場データ
+// 餌データ（餌は1種類。1投あたりの使用数で出現ランクが変わる）
 // ========================================
-const LOCATIONS = {
-    'loc_river': { id: 'loc_river', name: '始まりの小川', description: '穏やかに水が流れる小さな川。初心者におすすめ。', unlockType: 'none', unlockValue: 0, theme: 'river', fishList: ['fish_d1','fish_d2','fish_d3','fish_d4','fish_d5','fish_d7','fish_d8','fish_d9','fish_c4','fish_c8'] },
-    'loc_lake': { id: 'loc_lake', name: '静寂の湖', description: '深く澄んだ水面に木々が映る静かな湖。', unlockType: 'power', unlockValue: 100, theme: 'lake', fishList: ['fish_c1','fish_c2','fish_c3','fish_c5','fish_c6','fish_c7','fish_a3','fish_a6'] },
-    'loc_coast': { id: 'loc_coast', name: '波打ちの海岸', description: '潮の香りが漂う海岸。多くの海の生き物が集まる。', unlockType: 'power', unlockValue: 500, theme: 'coast', fishList: ['fish_d6','fish_b1','fish_b2','fish_b4','fish_b7','fish_a5'] },
-    'loc_sea': { id: 'loc_sea', name: '近海の海', description: '広がる紺碧の海。大型の魚が影を潜めている。', unlockType: 'power', unlockValue: 2500, theme: 'sea', fishList: ['fish_b3','fish_b5','fish_b6','fish_a1','fish_a4','fish_s3','fish_s4'] },
-    'loc_deep_sea': { id: 'loc_deep_sea', name: '未知の外洋', description: '光の届かない深海と荒波の外洋。伝説が眠る場所。', unlockType: 'power', unlockValue: 8000, theme: 'deep_sea', fishList: ['fish_a2','fish_s1','fish_s2','fish_s5','fish_ss1','fish_ss2'] }
+// - tiers[].count     : 1投で使う餌の数（段階制。0 = 餌なし）
+// - tiers[].weights   : ランク抽選の相対重み（合計100でなくてよい）
+// - tiers[].feverWeights : 月フィーバー中のランク重み
+// - tiers[].effectiveRank: 「相当の餌ランク」(0=D … 4=S)。ランク差による成功率・波紋・鳥イベント・称号ボーナスの基準
+// - tiers[].waitTimeReduction: ウキが沈むまでの待ち時間の短縮率
+// 重みは旧ランク別餌テーブルを継承（0=旧D / 1=旧C / 3=旧B / 5=旧A / 10=旧S相当）。20個はそれ以上。
+// 旧Dの「S 1%」は期待値を歪めるため0.3%に調整。
+const BAIT_CONFIG = {
+    name: '餌',
+    description: '一度に使う数が多いほど、高ランクの魚が釣れやすくなる。',
+    unitPrice: 20,                 // 基準単価（G）
+    // まとめ買い（個数→価格）。大口ほど割安
+    packs: [
+        { count: 5, price: 100 },
+        { count: 10, price: 200 },
+        { count: 50, price: 950 },
+        { count: 100, price: 1800 }
+    ],
+    starterStock: 5,               // 新規ゲーム開始時の所持数
+    maxStock: 99999,
+    failRefundRate: 0.5,           // 失敗時（ヒットを逃す/早合わせ/ゲージ失敗）に戻る割合（切り捨て）
+    tiers: [
+        { count: 0, effectiveRank: 0, waitTimeReduction: 0,
+          weights: { D: 0.9, C: 0.1, S: 0.003 },
+          feverWeights: { D: 10, C: 85, B: 1, A: 2, S: 2 } },
+        { count: 1, effectiveRank: 1, waitTimeReduction: 0.02,
+          weights: { C: 0.8, D: 0.2, B: 0.1, S: 0.003 },
+          feverWeights: { C: 24, B: 76 } },
+        { count: 3, effectiveRank: 2, waitTimeReduction: 0.05,
+          weights: { B: 0.8, C: 0.2, D: 0.1, A: 0.06, S: 0.005 },
+          feverWeights: { B: 30, A: 70 } },
+        { count: 5, effectiveRank: 3, waitTimeReduction: 0.08,
+          weights: { A: 0.6, B: 0.4, C: 0.2, S: 0.05 },
+          feverWeights: { A: 70, S: 30 } },
+        { count: 10, effectiveRank: 4, waitTimeReduction: 0.12,
+          weights: { A: 0.6, S: 0.2, B: 0.2, SS: 0.033 },
+          feverWeights: { A: 40, S: 50, SS: 10 } },
+        { count: 20, effectiveRank: 4, waitTimeReduction: 0.15,
+          weights: { A: 0.45, S: 0.4, B: 0.1, SS: 0.08 },
+          feverWeights: { A: 25, S: 60, SS: 15 } }
+    ],
+    // 旧セーブ移行用: 旧餌1個あたりの価格（セット価格 / 個数）。この価値を新しい餌の単価で割って換算する
+    legacyUnitPrices: { bait_c: 10, bait_b: 40, bait_a: 160, bait_s: 600 }
 };
+
 
 
 
@@ -674,8 +744,8 @@ const GAUGE_CONFIG = {
 // ========================================
 const FISHING_CONFIG = {
     // ウキが揺れるまでの待機時間（ミリ秒）
-    waitTimeMin: 1000,
-    waitTimeMax: 5000,
+    waitTimeMin: 2000,
+    waitTimeMax: 6000,
 
     // 予兆（ウキ揺れ）の設定
     nibbleCountMin: 1,
@@ -737,6 +807,11 @@ const RECYCLE_RATES = {
 // ========================================
 const TREASURE_CONFIG = {
     baseChance: 0.05, // 5%の確率で出現
+    // 竿ランク（木→伝説）ごとの中身の倍率。終盤でも宝箱がうれしいように
+    progressScale: {
+        money: [1, 1, 1.2, 1.5, 2],   // おたからフィーバー(約×3)と重なるので控えめに
+        baits: [1, 1.5, 2, 3, 4]
+    },
     rarityWeights: {
         WOOD: 0.7,   // 木: 70% (D相当)
         SILVER: 0.25, // 銀: 25% (B相当)
@@ -750,12 +825,14 @@ const TREASURE_CONFIG = {
     lootTables: {
         WOOD: {
             money: { min: 100, max: 500 },
+            baits: { min: 2, max: 5 },
             skills: [
                 { tier: 1, chance: 0.15 } // 15%でTier1スキル
             ]
         },
         SILVER: {
             money: { min: 1000, max: 3000 },
+            baits: { min: 8, max: 15 },
             skills: [
                 { tier: 1, chance: 0.2 }, // 20%でTier1スキル
                 { tier: 2, chance: 0.15 } // 15%でTier2スキル
@@ -763,6 +840,7 @@ const TREASURE_CONFIG = {
         },
         GOLD: {
             money: { min: 5000, max: 15000 },
+            baits: { min: 25, max: 50 },
             skills: [
                 { tier: 2, chance: 0.4 }, // 40%でTier2スキル
                 { tier: 3, chance: 0.2 }  // 20%でTier3スキル
@@ -907,7 +985,7 @@ if (typeof window !== 'undefined') {
         RODS,
         FISH,
         SKILLS,
-        BAITS,
+        BAIT_CONFIG,
         GAUGE_CONFIG,
         FISHING_CONFIG,
         RARITY_WEIGHTS,
@@ -920,7 +998,6 @@ if (typeof window !== 'undefined') {
         SHIPS,
         FUELS,
         SPECIAL_RECIPES,
-        RANK_SYSTEM,
-        LOCATIONS  // 釣り場データ（桟橋画面で使用）
+        RANK_SYSTEM
     };
 }
