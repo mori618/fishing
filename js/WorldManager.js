@@ -103,7 +103,7 @@ const WorldManager = {
             };
         });
 
-        // 空の着せ替えを変えたとき・画面を開いたときも、時間帯と天気の空で描き直す
+        // 画面を開いたときも、時間帯と天気の空で描き直す
         if (typeof UIManager !== 'undefined') {
             UIManager.updateSkyVisuals = function () { self.render(); };
             const origShowScreen = UIManager.showScreen && UIManager.showScreen.bind(UIManager);
@@ -507,14 +507,10 @@ const WorldManager = {
         return (this.bandIdx + Math.min(this.bandCast, len) / len) / this.bands.length;
     },
 
-    // 空の色: 昼の晴れは、着せ替えの「空」があればそれを使う
+    // 空の色: 時間帯と天気で決まる（空の着せ替えは廃止）
     skyColors() {
         const band = this.getBand();
         let colors = band.sky;
-        if (band.id === 'day' && (this.weatherId === 'sunny' || this.weatherId === 'cloudy')) {
-            const skin = (typeof GameState !== 'undefined' && GameState.getCurrentSky) ? GameState.getCurrentSky() : null;
-            if (skin && skin.id !== 'sky_default' && skin.colors) colors = skin.colors;
-        }
         const gloomy = { cloudy: 0.25, rain: 0.45, storm: 0.6, fog: 0.35, snow: 0.3 }[this.weatherId] || 0;
         if (gloomy) colors = colors.map(c => this.mix(c, band.id === 'night' ? '#1a1d24' : '#7a8592', gloomy));
         return colors;

@@ -290,15 +290,18 @@ const FxManager = {
     },
 
     // ----------------------------------------
-    // ゲージバトル中に暴れる魚影
+    // ゲージバトル中に暴れる影
+    // 魚以外も釣れるので、正体がわからない丸い影にする（ランクが高いほど大きい。ボスは特大）
     // ----------------------------------------
     startFishShadow(fish) {
         this.stopFishShadow();
         const battle = document.querySelector('#fishing-area .gauge-battle');
-        if (!battle || typeof FishArt === 'undefined') return;
+        if (!battle) return;
         const wrap = document.createElement('div');
         wrap.className = 'fx-fish-shadow-wrap';
-        wrap.innerHTML = `<div class="fx-fish-shadow">${FishArt.svg(fish, { silhouette: 'rgba(5,20,40,0.55)', className: 'fx-shadow-svg' })}</div>
+        const sizes = { D: 44, C: 52, B: 60, A: 70, S: 80, SS: 88, GOD: 96 };
+        const size = fish && fish.isBoss ? 104 : (sizes[fish && fish.rarity] || 50);
+        wrap.innerHTML = `<div class="fx-fish-shadow${fish && fish.isBoss ? ' boss' : ''}" style="width:${size}px;height:${Math.round(size * 0.72)}px"><div class="fx-shadow-blob"></div></div>
             <div class="fx-tension"><div class="fx-tension-fill"></div></div>`;
         battle.insertBefore(wrap, battle.firstChild);
         const sh = wrap.querySelector('.fx-fish-shadow');
@@ -306,7 +309,7 @@ const FxManager = {
 
         const order = ['D', 'C', 'B', 'A', 'S', 'SS', 'GOD'];
         const wild = 0.6 + Math.max(0, order.indexOf(fish.rarity)) * 0.25;
-        let x = 0, y = 0, tx = 0, ty = 0, last = performance.now(), nextTurn = 0, face = 1;
+        let x = 0, y = 0, tx = 0, ty = 0, last = performance.now(), nextTurn = 0;
         const step = (now) => {
             const dt = Math.min(50, now - last) / 16.667;
             last = now;
@@ -318,9 +321,10 @@ const FxManager = {
             const vx = (tx - x) * 0.06 * wild * dt;
             x += vx;
             y += (ty - y) * 0.05 * dt;
-            if (Math.abs(vx) > 0.3) face = vx > 0 ? -1 : 1;
-            const wob = Math.sin(now / 90) * 4;
-            sh.style.transform = `translate(${x}px, ${y}px) scaleX(${face}) rotate(${wob}deg)`;
+            // 丸い影は向きを持たないので、ぷるぷる伸び縮みさせて暴れている感じを出す
+            const wob = Math.sin(now / 90) * 0.06;
+            const stretch = Math.min(0.18, Math.abs(vx) * 0.03);
+            sh.style.transform = `translate(${x}px, ${y}px) scale(${1 + wob + stretch}, ${1 - wob - stretch * 0.6})`;
             // テンション表示（ゲージの赤ゾーンとの距離で上下）
             if (typeof FishingGame !== 'undefined' && fill) {
                 const pos = FishingGame.gaugePosition || 0;
