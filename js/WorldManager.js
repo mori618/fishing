@@ -233,7 +233,7 @@ const WorldManager = {
             counts[k] = (counts[k] || 0) + 1;
         });
         const min = (this.config && this.config.focusMinItems) || 5;
-        return Object.keys(counts).filter(k => counts[k] >= min && k !== 'fusion');
+        return Object.keys(counts).filter(k => counts[k] >= min);
     },
     rollFocus(rng = Math.random) {
         const c = this.focusCandidates();

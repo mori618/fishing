@@ -7,7 +7,7 @@
 // 天気は weatherMin〜weatherMax 投ごとに抽選しなおす
 //
 // categoryWeights: 系統キー → 出やすさの倍率（同じランクの中での出やすさだけを変える。ランクの出やすさは変えない）
-//   系統キーは data/catchItems.js の categoryKey。もともとの魚(GAME_DATA.FISH の最初の35種)は 'fish'
+//   系統キーは data/catchItems.js の categoryKey（tools/catch_items/build.js の GROUPS）。もともとの魚(GAME_DATA.FISH の最初の35種)は 'fish'
 // effects: 既存スキルと同じ書式の効果（GameState.getEffectsByType に足される）
 // priceMult / powerMult: 釣ったものの売値・引きの強さの倍率
 
@@ -24,30 +24,30 @@ const TIME_BANDS = [
     {
         id: 'morning', name: '朝', emoji: '🌅', icon: 'wb_twilight',
         sky: ['#ffb38a', '#ffe2b8'],          // 空の色（上 → 地平線）
-        categoryWeights: { bird: 2, plant: 1.4, veggie: 1.4, insect: 1.5 },
+        categoryWeights: { bird: 2, plant: 1.4, food: 1.3, animal: 1.3 },
         effects: [{ type: 'wait_time_reduction', value: 0.1 }],
-        note: '鳥・植物・野菜が出やすい / 待ち時間-10%'
+        note: '鳥・植物が出やすい / 待ち時間-10%'
     },
     {
         id: 'day', name: '昼', emoji: '☀️', icon: 'light_mode',
         sky: ['#5fb8f0', '#b5e3ff'],
-        categoryWeights: { vehicle: 1.6, people: 1.5, tool: 1.3, toy: 1.3 },
+        categoryWeights: { vehicle: 1.6, people: 1.5, tool: 1.4 },
         effects: [],
         note: '乗り物・人・道具が出やすい'
     },
     {
         id: 'evening', name: '夕', emoji: '🌇', icon: 'wb_twilight',
         sky: ['#6a4c93', '#ff8c5a'],
-        categoryWeights: { animal: 1.6, food: 1.5, sweets: 1.4, junk: 1.3 },
+        categoryWeights: { animal: 1.6, food: 1.5, junk: 1.3 },
         effects: [{ type: 'rare_boost', value: 0.15 }],
-        note: '動物・食べ物が出やすい / レア出現率アップ'
+        note: 'いきもの・食べ物が出やすい / レア出現率アップ'
     },
     {
         id: 'night', name: '夜', emoji: '🌙', icon: 'dark_mode',
         sky: ['#0b1026', '#28325e'],
-        categoryWeights: { yokai: 3, magic: 1.6, space: 2.2, sea: 1.3, treasure: 1.2 },
+        categoryWeights: { magic: 2.2, nature: 1.6, sea: 1.3, treasure: 1.2 },
         effects: [{ type: 'title_boost', value: 1.3 }],
-        note: 'お化け・魔法・宇宙が出やすい / ヌシ(称号)が出やすい'
+        note: '魔法・妖怪、自然・宇宙が出やすい / ヌシ(称号)が出やすい'
     }
 ];
 
@@ -55,9 +55,9 @@ const TIME_BANDS = [
 const WEATHERS = [
     {
         id: 'sunny', name: '晴れ', emoji: '☀️', nightEmoji: '🌙', weight: 34,
-        categoryWeights: { plant: 1.5, veggie: 1.4, insect: 2, bird: 1.3 },
+        categoryWeights: { plant: 1.5, animal: 1.5, food: 1.3, bird: 1.3 },
         effects: [],
-        note: '植物・虫が出やすい'
+        note: '植物・いきものが出やすい'
     },
     {
         id: 'cloudy', name: 'くもり', emoji: '☁️', weight: 18,
@@ -81,58 +81,56 @@ const WEATHERS = [
     {
         id: 'fog', name: '霧', emoji: '🌫️', weight: 8, bad: true,
         bandWeight: { morning: 2, night: 1.5 },
-        categoryWeights: { yokai: 3, people: 1.8, ancient: 2.5, treasure: 1.3 },
+        categoryWeights: { magic: 2.2, people: 1.8, treasure: 1.3 },
         effects: [{ type: 'wonder_chance', value: 0.04 }],
-        note: 'お化け・人・古代が出やすい / ふしぎな釣果が出やすい'
+        note: '魔法・妖怪、人が出やすい / ふしぎな釣果が出やすい'
     },
     {
         id: 'snow', name: '雪', emoji: '❄️', weight: 6, bad: true,
-        categoryWeights: { sweets: 2.2, food: 1.6, toy: 1.6 },
+        categoryWeights: { food: 2, tool: 1.6, nature: 1.3 },
         effects: [{ type: 'bait_save', value: 0.15 }],
-        note: 'スイーツ・おもちゃが出やすい / 餌が戻りやすい'
+        note: '食べ物・道具・おもちゃが出やすい / 餌が戻りやすい'
     },
     {
         id: 'sakura', name: '桜吹雪', emoji: '🌸', weight: 4, rare: true, bands: ['morning', 'day'],
-        categoryWeights: { plant: 2.2, veggie: 1.5, treasure: 1.6 },
+        categoryWeights: { plant: 2.2, food: 1.5, treasure: 1.6 },
         effects: [{ type: 'title_boost', value: 2 }],
         note: '【珍しい】植物・お宝が出やすい / ヌシ(称号)が2倍出やすい'
     },
     {
         id: 'aurora', name: 'オーロラ', emoji: '🌌', weight: 4.5, rare: true, bands: ['evening', 'night'],
-        categoryWeights: { magic: 2.2, space: 3, nature: 2 },
+        categoryWeights: { magic: 2.2, nature: 3 },
         effects: [{ type: 'rare_boost', value: 0.5 }],
-        note: '【珍しい】魔法・宇宙が出やすい / レア出現率+50%'
+        note: '【珍しい】魔法・妖怪、自然・宇宙が出やすい / レア出現率+50%'
     },
     {
         id: 'meteor', name: '流星群', emoji: '🌠', weight: 4, rare: true, bands: ['night'],
-        categoryWeights: { space: 4, treasure: 1.6, magic: 1.5 },
+        categoryWeights: { nature: 4, treasure: 1.6, magic: 1.5 },
         effects: [{ type: 'treasure_boost', value: 0.05 }, { type: 'wonder_chance', value: 0.03 }],
-        note: '【とても珍しい】宇宙が大量に出る / 宝箱・ふしぎが出やすい'
+        note: '【とても珍しい】自然・宇宙が大量に出る / 宝箱・ふしぎが出やすい'
     }
 ];
 
 // 「つながり釣り」スキル: [前に釣った系統, 次に釣る系統] の順で釣るとボーナス
 const CATEGORY_LINKS = [
-    ['plant', 'insect', '虫が草を食べに来た'],
-    ['insect', 'bird', '鳥が虫をついばみに来た'],
-    ['insect', 'fish', '魚が虫に食いついた'],
+    ['plant', 'animal', '動物が草を食べに来た'],
+    ['plant', 'bird', '鳥が木の実をついばみに来た'],
+    ['plant', 'food', '草花で一品できた'],
     ['fish', 'bird', '鳥が魚をねらって来た'],
     ['fish', 'animal', '動物が魚をねらって来た'],
-    ['veggie', 'animal', '動物が野菜につられた'],
-    ['sea', 'animal', '動物が海の幸につられた'],
     ['fish', 'food', '釣った魚で一品できた'],
-    ['veggie', 'food', '野菜で一品できた'],
+    ['sea', 'animal', '動物が海の幸につられた'],
+    ['sea', 'food', '海の幸で一品できた'],
     ['food', 'people', 'いい匂いに人が集まった'],
-    ['sweets', 'people', '甘い香りに人が集まった'],
     ['junk', 'machine', 'ガラクタを直したら動いた'],
+    ['junk', 'treasure', 'ガラクタの中にお宝がまざっていた'],
     ['machine', 'vehicle', '部品を組んだら乗り物になった'],
     ['tool', 'people', '落とし物の持ち主が来た'],
-    ['weapon', 'yokai', '武器に引かれて妖怪が出た'],
-    ['magic', 'yokai', '魔力に引かれて妖怪が出た'],
-    ['nature', 'plant', '自然の恵みで草花が育った'],
     ['treasure', 'people', 'お宝のうわさで人が来た'],
-    ['ancient', 'space', '古代の遺物が星を呼んだ'],
-    ['toy', 'people', 'おもちゃの持ち主が来た']
+    ['people', 'vehicle', '人が乗り物に乗ってやって来た'],
+    ['weapon', 'magic', '武器に引かれて妖怪が出た'],
+    ['magic', 'nature', '魔法で星が降ってきた'],
+    ['nature', 'plant', '自然の恵みで草花が育った']
 ];
 
 // ========================================
@@ -177,7 +175,7 @@ const BOSSES = [
         reward: { casts: 22, tickets: 3, skillTiers: [2, 2, 3, 3, 4] }
     },
     {
-        id: 'boss_great_ghost', name: '大怨霊', emoji: '👻', category: 'yokai',
+        id: 'boss_great_ghost', name: '大怨霊', emoji: '👻', category: 'magic',
         weather: ['fog'], time: ['night'],
         gimmicks: ['blink'], rounds: 2, powerRate: 1.25,
         hint: '霧の夜、だれかに見られている',
@@ -195,7 +193,7 @@ const BOSSES = [
         reward: { casts: 25, tickets: 3, skillTiers: [2, 2, 3, 3, 4] }
     },
     {
-        id: 'boss_star_whale', name: '星喰いクジラ', emoji: '🐋', category: 'space',
+        id: 'boss_star_whale', name: '星喰いクジラ', emoji: '🐋', category: 'nature',
         weather: ['meteor', 'aurora'], time: ['night'],
         gimmicks: ['moving'], rounds: 3, powerRate: 1.4,
         hint: '星が降る夜、空を泳ぐ影がある',
@@ -213,7 +211,7 @@ const BOSSES = [
         reward: { casts: 22, tickets: 3, skillTiers: [2, 2, 3, 4, 4] }
     },
     {
-        id: 'boss_ancient_dragon', name: '古代竜', emoji: '🦖', category: 'ancient',
+        id: 'boss_ancient_dragon', name: '古代竜', emoji: '🦖', category: 'animal',
         weather: ['storm', 'fog'], time: [],
         gimmicks: ['shrink'], rounds: 4, powerRate: 1.5,
         hint: '荒れた天気の日、大昔の咆哮が聞こえる',
@@ -240,7 +238,7 @@ const BOSSES = [
         reward: { casts: 18, tickets: 3, skillTiers: [2, 3, 3, 4, 4] }
     },
     {
-        id: 'boss_yuki_onna', name: '雪女', emoji: '❄️', category: 'yokai',
+        id: 'boss_yuki_onna', name: '雪女', emoji: '❄️', category: 'magic',
         weather: ['snow'], time: ['night', 'evening'],
         gimmicks: ['blink', 'reverse'], rounds: 2, powerRate: 1.3,
         hint: '雪の夜、白い着物の影',

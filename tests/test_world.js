@@ -108,11 +108,11 @@ describe('World (天気・時間帯・系統シナジー・ボス)', () => {
         expect(W.forced).toBe(null);
     });
 
-    it('時間帯×天気で系統の出やすさが掛け算される（夜の霧はお化け×9）', () => {
+    it('時間帯×天気で系統の出やすさが掛け算される（夜の霧は魔法・妖怪×4.84）', () => {
         fresh();
         W.callBand('night');
         W.callWeather('fog', 5);
-        expect(W.weightMult(fishOf('yokai'))).toBe(9);
+        expect(Math.round(W.weightMult(fishOf('magic')) * 100)).toBe(484);
         expect(W.weightMult(fishOf('weapon'))).toBe(1);
         // 宝箱・ふしぎ・ボスは対象外
         expect(W.weightMult({ isTreasure: true })).toBe(1);
@@ -158,15 +158,16 @@ describe('World (天気・時間帯・系統シナジー・ボス)', () => {
         expect(prices).toEqual([107, 107, 114, 114, 121]);
     });
 
-    it('つながり釣り: 植物→虫 の順で売値が倍率アップ', () => {
+    it('つながり釣り: 植物→いきもの の順で売値が倍率アップ', () => {
         fresh(['category_link_1']);
+        W.callWeather('cloudy', 9);
         W.beforeNormalCatch(fishOf('plant'));
-        // 直前が植物なので虫が寄ってくる
-        expect(W.weightMult(fishOf('insect')) >= 2.2).toBeTruthy();
-        const bug = fishOf('insect');
+        // 直前が植物なので、いきものが寄ってくる
+        expect(W.weightMult(fishOf('animal')) >= 2.2).toBeTruthy();
+        const bug = fishOf('animal');
         const notes = W.beforeNormalCatch(bug);
         expect(bug.price).toBe(200);
-        expect(notes.join('').indexOf('虫が草を食べに来た') >= 0).toBeTruthy();
+        expect(notes.join('').indexOf('動物が草を食べに来た') >= 0).toBeTruthy();
         // 逆順はつながらない
         const p = fishOf('plant'); W.beforeNormalCatch(p);
         expect(p.price).toBe(100);
@@ -189,7 +190,8 @@ describe('World (天気・時間帯・系統シナジー・ボス)', () => {
         W.beforeNormalCatch(f);
         expect(f.price).toBe(135);
         expect(W.focusCandidates().indexOf('machine') >= 0).toBeTruthy();
-        expect(W.focusCandidates().indexOf('yokai')).toBe(-1); // 種類が少ない系統は選ばれない
+        // まとめた系統はどれも候補になる（14系統＋魚）
+        expect(W.focusCandidates().length).toBe(15);
     });
 
     it('雨上がり: 天気が変わった直後の3投だけレアが出やすい', () => {
@@ -332,7 +334,7 @@ describe('World (天気・時間帯・系統シナジー・ボス)', () => {
         expect(BossManager._forceNext).toBe('boss_star_whale');
     });
 
-    it('selectFish に天気の出やすさが効く（夜の霧はお化け系統が増える）', () => {
+    it('selectFish に天気の出やすさが効く（夜の霧は魔法・妖怪が増える）', () => {
         fresh();
         GameState.rank = 1;
         GameState.baitStock = 100; GameState.baitUseCount = 0; GameState.activeBaitCount = null;
@@ -345,7 +347,7 @@ describe('World (天気・時間帯・系統シナジー・ボス)', () => {
             try {
                 for (let i = 0; i < 3000; i++) {
                     const f = FishingGame.selectFish();
-                    if (f.categoryKey === 'yokai') n++;
+                    if (f.categoryKey === 'magic') n++;
                 }
             } finally { Math.random = orig; }
             return n;
@@ -354,7 +356,7 @@ describe('World (天気・時間帯・系統シナジー・ボス)', () => {
         const sunny = count();
         W.callBand('night'); W.callWeather('fog', 99);
         const fog = count();
-        console.log(`お化け: 昼の晴れ ${sunny} / 夜の霧 ${fog}`);
-        expect(fog > sunny * 3).toBeTruthy();
+        console.log(`魔法・妖怪: 昼の晴れ ${sunny} / 夜の霧 ${fog}`);
+        expect(fog > sunny * 2.5).toBeTruthy();
     });
 });
