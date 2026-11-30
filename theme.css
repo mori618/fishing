@@ -1,0 +1,783 @@
+/* ========================================
+   theme.css - 釣り画面以外の「ビーチ雑貨」スキン
+   町・各ショップ・港・合成・カジノ・図鑑・戦績・ガチャ・タイトル・モーダル。
+   背景はイラスト、見出しは吊るした流木、中身は羊皮紙のカード、
+   ボタンは濃紺フチのぷっくりボタン。最後に読み込んで上書きする。
+   ======================================== */
+
+:root {
+    --bx-ink: #4a2a12;            /* 羊皮紙の上の文字 */
+    --bx-ink-soft: #7a4f2a;
+    --bx-navy: #2b2140;           /* イラストの輪郭線の色 */
+    --bx-cream: #fff8e7;
+    --bx-paper: #fff3d2;
+    --bx-paper-2: #f9e2b0;
+    --bx-wood: #d99a55;
+    --bx-wood-dark: #8a5426;
+    --bx-font: 'BeachRounded', 'M PLUS Rounded 1c', 'Segoe UI', system-ui, sans-serif;
+    --bx-outline:
+        2px 0 0 #5a3412, -2px 0 0 #5a3412, 0 2px 0 #5a3412, 0 -2px 0 #5a3412,
+        1.4px 1.4px 0 #5a3412, -1.4px 1.4px 0 #5a3412, 1.4px -1.4px 0 #5a3412, -1.4px -1.4px 0 #5a3412,
+        0 3px 0 #5a3412;
+    --font-main: var(--bx-font);
+}
+
+body { font-family: var(--bx-font); font-weight: 500; }
+
+/* ---------- 画面ごとの色（羊皮紙の上なので文字はこげ茶） ---------- */
+#shop-screen, #port-screen, #synthesis-screen, #encyclopedia-screen, #stats-screen, #debug-screen {
+    --text-primary: var(--bx-ink);
+    --text-secondary: var(--bx-ink-soft);
+    --text-light: var(--bx-ink);
+    --bg-card: var(--bx-paper);
+    --border-color: var(--bx-wood-dark);
+    --primary-light: #0369a1;
+    --accent-color: #b45309;
+    color: var(--bx-ink);
+    background: #7cc8e8 url('images/bg/bg_menu.webp') center top / cover no-repeat;
+}
+#shop-screen { background-image: url('images/bg/bg_town.webp'); }
+
+/* ---------- 見出し：吊るした流木 ---------- */
+:is(#shop-screen, #port-screen, #synthesis-screen, #encyclopedia-screen, #stats-screen, #debug-screen, #casino-screen) .shop-header,
+#casino-screen .casino-header {
+    position: relative;
+    background: none;
+    border: none;
+    box-shadow: none;
+    padding: 10px 12px 6px;
+    gap: 8px;
+    min-height: 74px;
+}
+:is(.shop-header, .casino-header) :is(.shop-title, .casino-title) {
+    --h: 54px;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: var(--h);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 4px 34px 0;
+    margin: 0;
+    font-family: var(--bx-font);
+    font-weight: 800;
+    font-size: 17px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    color: var(--bx-cream);
+    text-shadow: var(--bx-outline);
+    background:
+        url('images/ui/tri_sign_l.webp') left top / auto 100% no-repeat,
+        url('images/ui/tri_sign_r.webp') right top / auto 100% no-repeat,
+        url('images/ui/tri_sign_m.webp') calc(0.9 * var(--h) - 6px) top / calc(100% - 1.85 * var(--h) + 12px) 100% no-repeat;
+    filter: drop-shadow(0 4px 3px rgba(40, 20, 0, 0.3));
+}
+:is(.shop-header, .casino-header) :is(.shop-title, .casino-title) .material-icons {
+    font-size: 20px;
+    color: #ffe066;
+    text-shadow: var(--bx-outline);
+}
+
+/* お金：ミントのカプセルに金色のコイン */
+:is(.shop-header, .casino-header) .shop-money {
+    flex: 0 0 auto;
+    position: relative;
+    height: 34px;
+    padding: 0 12px 0 34px;
+    border-radius: 999px;
+    background: linear-gradient(#e9fbf3, #bfeedd);
+    border: 3px solid var(--bx-navy);
+    box-shadow: 0 3px 0 var(--bx-navy);
+    color: var(--bx-ink) !important;
+    font-family: var(--bx-font);
+    font-weight: 800;
+    font-size: 14px;
+}
+:is(.shop-header, .casino-header) .shop-money .status-icon {
+    position: absolute;
+    left: -6px;
+    width: 34px;
+    height: 34px;
+    background: url('images/ui/icon_coin.webp') center / contain no-repeat;
+}
+:is(.shop-header, .casino-header) .shop-money .status-icon .material-icons { visibility: hidden; }
+
+/* 戻る：黄色い丸ボタン */
+.btn-header-back {
+    flex: 0 0 auto;
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    border: 3px solid var(--bx-navy) !important;
+    background: radial-gradient(circle at 35% 30%, #fff3a6 0 18%, #ffd43b 45%, #f2a900 100%) !important;
+    box-shadow: 0 3px 0 var(--bx-navy), inset 0 -3px 0 rgba(160, 90, 0, 0.35) !important;
+    color: var(--bx-navy) !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.btn-header-back .material-icons { font-size: 26px; font-weight: 900; color: var(--bx-navy); }
+.btn-header-back:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--bx-navy) !important; }
+
+/* ---------- 中身：木枠の中の羊皮紙 ---------- */
+:is(#shop-screen, #port-screen, #synthesis-screen, #encyclopedia-screen, #stats-screen, #debug-screen) .shop-content {
+    margin: 0 10px 8px;
+    padding: 14px 12px;
+    background: rgba(255, 243, 210, 0.93);
+    border: 5px solid var(--bx-wood);
+    border-radius: 18px;
+    box-shadow: 0 0 0 3px var(--bx-navy), inset 0 0 0 3px rgba(138, 84, 38, 0.25), 0 6px 0 3px rgba(43, 33, 64, 0.35);
+}
+/* 町のメニューは背景の町並みを見せる */
+#shop-screen .shop-content:has(#town-menu:not(.hidden)) {
+    background: none;
+    border: none;
+    box-shadow: none;
+    padding: 8px 6px;
+}
+
+/* カード共通：羊皮紙の札 */
+.shop-item,
+.upgrade-section,
+.stats-card, .stats-section, .stat-card,
+.encyclopedia-item,
+.port-section, .fuel-card, .ship-card,
+.skill-item, .recycle-section, .synthesis-slot {
+    background: linear-gradient(var(--bx-paper), var(--bx-paper-2)) !important;
+    border: 3px solid var(--bx-wood-dark) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 3px 0 rgba(90, 52, 18, 0.45) !important;
+    color: var(--bx-ink);
+}
+.shop-item:hover { background: linear-gradient(#fffaf0, #fbe9c0) !important; }
+.shop-item.equipped { border-color: #2f9e57 !important; box-shadow: 0 3px 0 #1f6e3c, 0 0 0 2px rgba(47, 158, 87, 0.35) !important; }
+.item-name { color: var(--bx-ink); font-weight: 800; }
+.item-desc { color: var(--bx-ink-soft) !important; }
+.item-stats { color: #0369a1 !important; font-weight: 700; }
+
+/* ---------- 町の建物：木の看板ボタン ---------- */
+.shop-building {
+    gap: 14px !important;
+    padding: 14px 16px !important;
+    margin-bottom: 4px;
+    background: linear-gradient(#f2bd7c, #d99a55) !important;
+    border: 3px solid var(--bx-navy) !important;
+    border-radius: 18px !important;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45), inset 0 -4px 0 rgba(120, 66, 20, 0.35), 0 5px 0 var(--bx-navy) !important;
+}
+.shop-building:hover { transform: translateY(-2px); }
+.shop-building:active { transform: translateY(3px); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45), 0 2px 0 var(--bx-navy) !important; }
+.shop-building::after {
+    content: '' !important;
+    width: 28px;
+    height: 28px;
+    background: url('images/ui/icon_right.webp') center / contain no-repeat;
+}
+.shop-building .building-icon {
+    width: 56px !important;
+    height: 56px !important;
+    border-radius: 50% !important;
+    background: radial-gradient(circle at 35% 30%, #ffffff 0 15%, #bfeaff 40%, #6cc3ec 100%) !important;
+    border: 3px solid var(--bx-navy);
+    box-shadow: 0 3px 0 var(--bx-navy) !important;
+}
+.shop-building .building-icon .material-icons {
+    font-size: 30px !important;
+    color: #fff !important;
+    text-shadow: 0 2px 0 var(--bx-navy), 0 0 3px var(--bx-navy) !important;
+}
+.shop-building :is(h3, .building-name, .building-title) {
+    color: var(--bx-cream) !important;
+    font-weight: 800;
+    font-size: 18px;
+    text-shadow: var(--bx-outline);
+}
+.shop-building :is(p, .building-desc) {
+    color: #5a3412 !important;
+    font-weight: 700;
+}
+
+/* ---------- ボタン：濃紺フチのぷっくりボタン ---------- */
+.btn, .btn-main, .btn-nav, .btn-action, .btn-buy, .btn-equip, .btn-upgrade, .btn-secondary, .btn-cancel {
+    font-family: var(--bx-font) !important;
+    font-weight: 800 !important;
+    border: 3px solid var(--bx-navy) !important;
+    border-radius: 999px !important;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), inset 0 -4px 0 rgba(0, 0, 0, 0.14), 0 3px 0 var(--bx-navy) !important;
+    text-shadow: none;
+    transition: transform 0.08s ease;
+}
+:is(.btn, .btn-main, .btn-nav, .btn-action, .btn-buy, .btn-equip, .btn-upgrade, .btn-secondary, .btn-cancel):active:not(:disabled):not(.disabled) {
+    transform: translateY(2px);
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), 0 1px 0 var(--bx-navy) !important;
+}
+/* 黄色：決定・購入・強化 */
+.btn-main, .btn-upgrade, .btn-action {
+    background: linear-gradient(#ffe36e, #ffc21a) !important;
+    color: var(--bx-ink) !important;
+}
+/* 水色：購入 */
+.btn-buy {
+    background: linear-gradient(#9fe3ff, #38b6f0) !important;
+    color: #fff !important;
+    text-shadow: 0 1px 0 #0b5b8a, 1px 0 0 #0b5b8a, -1px 0 0 #0b5b8a, 0 -1px 0 #0b5b8a !important;
+}
+/* 若草色：装備 */
+.btn-equip {
+    background: linear-gradient(#c6f08a, #6fc93d) !important;
+    color: #fff !important;
+    text-shadow: 0 1px 0 #2f6b12, 1px 0 0 #2f6b12, -1px 0 0 #2f6b12, 0 -1px 0 #2f6b12 !important;
+}
+/* ピンク：外す・やめる */
+.btn-unequip, .btn-cancel, .btn-secondary {
+    background: linear-gradient(#ffb3c1, #f2708a) !important;
+    color: #fff !important;
+    border: 3px solid var(--bx-navy) !important;
+    text-shadow: 0 1px 0 #9b2c44, 1px 0 0 #9b2c44, -1px 0 0 #9b2c44, 0 -1px 0 #9b2c44 !important;
+}
+/* 木：画面を移動するボタン */
+.btn-nav {
+    background: linear-gradient(#f2bd7c, #d08a45) !important;
+    color: var(--bx-cream) !important;
+    text-shadow: var(--bx-outline) !important;
+    min-height: 48px;
+}
+.btn-nav .material-icons { color: #ffe066; text-shadow: var(--bx-outline); }
+/* 押せない */
+.btn.disabled, .btn:disabled, .btn-buy.disabled, .btn-buy:disabled, button:disabled:is(.btn-main, .btn-action, .btn-upgrade) {
+    background: linear-gradient(#e5e1da, #b9b2a6) !important;
+    color: #7a746a !important;
+    text-shadow: none !important;
+    opacity: 1 !important;
+}
+
+/* 下の帯：流木のバー */
+:is(#shop-screen, #port-screen, #synthesis-screen, #encyclopedia-screen, #stats-screen, #debug-screen) .shop-footer {
+    background: none;
+    border: none;
+    padding: 6px 14px 14px;
+}
+
+/* ---------- タブ：吊るした木の札 ---------- */
+.shop-tabs, .skill-tabs, .shop-tabs-container .tabs, .casino-tabs {
+    background: none !important;
+    border: none !important;
+    gap: 8px;
+    padding: 4px 0 8px;
+}
+.shop-tab, .skill-tab, .casino-tab, .tab-btn, .filter-btn, .category-filter-btn {
+    font-family: var(--bx-font) !important;
+    font-weight: 800 !important;
+    border: 3px solid var(--bx-navy) !important;
+    border-radius: 12px !important;
+    background: linear-gradient(#f2bd7c, #d99a55) !important;
+    color: var(--bx-cream) !important;
+    text-shadow: var(--bx-outline);
+    box-shadow: 0 3px 0 var(--bx-navy) !important;
+}
+:is(.filter-btn, .category-filter-btn).active {
+    background: linear-gradient(#bff0ff, #5cc7f2) !important;
+    color: #fff !important;
+}
+:is(.shop-tab, .skill-tab, .casino-tab, .tab-btn).active {
+    color: #fff !important;
+    text-shadow: 0 1px 0 #0b5b8a, 1px 0 0 #0b5b8a, -1px 0 0 #0b5b8a, 0 -1px 0 #0b5b8a, 0 2px 0 #0b5b8a;
+}
+
+/* 入力欄 */
+:is(#shop-screen, #synthesis-screen, #encyclopedia-screen) :is(input, select) {
+    font-family: var(--bx-font);
+    background: #fffdf5 !important;
+    color: var(--bx-ink) !important;
+    border: 2px solid var(--bx-wood-dark) !important;
+    border-radius: 10px !important;
+}
+
+/* 見出し */
+:is(#shop-screen, #port-screen, #synthesis-screen, #encyclopedia-screen, #stats-screen) :is(h3, h4, .section-title, .group-header) {
+    color: #b45309;
+    font-weight: 800;
+}
+
+/* ========================================
+   ガチャ：大きな貝が開いて真珠が光る
+   ======================================== */
+#gacha-screen { background: #0b3a5c url('images/bg/bg_town.webp') center / cover no-repeat; }
+#gacha-screen .gacha-bg { background: radial-gradient(circle at 50% 45%, rgba(255, 240, 200, 0.25) 0%, rgba(8, 40, 70, 0.75) 75%); }
+#gacha-screen .gacha-light-rays { background: conic-gradient(from 0deg, transparent 0deg, rgba(255, 240, 180, 0.16) 12deg, transparent 24deg, transparent 36deg, rgba(255, 240, 180, 0.16) 48deg, transparent 60deg); }
+#gacha-screen .gacha-machine { display: none; }
+
+.gacha-clam {
+    --glow: #fff3b0;
+    position: relative;
+    width: min(78vw, 320px);
+    aspect-ratio: 508 / 485;
+    animation: clam-idle 2.4s ease-in-out infinite;
+}
+.gacha-clam[data-rarity="B"] { --glow: #9fd8ff; }
+.gacha-clam[data-rarity="A"] { --glow: #e4b5ff; }
+.gacha-clam[data-rarity="S"] { --glow: #ffd84a; }
+.gacha-clam .clam-img {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: auto;
+    opacity: 0;
+    transition: opacity 0.12s;
+    filter: drop-shadow(0 10px 12px rgba(10, 30, 60, 0.45));
+    pointer-events: none;
+}
+.gacha-clam .clam-closed { opacity: 1; }
+.gacha-clam .clam-rays {
+    position: absolute;
+    left: -70%;
+    top: calc(55% - 120%);
+    width: 240%;
+    aspect-ratio: 1;
+    transform: scale(0.3);
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, var(--glow) 0 8%, transparent 42%),
+        repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--glow) 55%, transparent) 0 8deg, transparent 8deg 22deg);
+    -webkit-mask: radial-gradient(circle, #000 0 30%, transparent 62%);
+    mask: radial-gradient(circle, #000 0 30%, transparent 62%);
+    opacity: 0;
+    pointer-events: none;
+}
+.gacha-clam .clam-tap {
+    position: absolute;
+    left: 50%;
+    bottom: -44px;
+    transform: translateX(-50%);
+    font-family: var(--bx-font);
+    font-weight: 800;
+    font-size: 20px;
+    color: var(--bx-cream);
+    text-shadow: var(--bx-outline);
+    opacity: 0;
+}
+.gacha-clam.is-shaking { animation: clam-shake 0.9s ease-in both; }
+.gacha-clam.is-open .clam-closed,
+.gacha-clam.is-pearl .clam-closed { opacity: 0; }
+.gacha-clam.is-open .clam-open { opacity: 1; }
+.gacha-clam.is-pearl .clam-pearl { opacity: 1; animation: clam-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both; }
+.gacha-clam:is(.is-open, .is-pearl) .clam-rays { opacity: 1; transform: scale(1); transition: transform 0.6s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.2s; animation: clam-rays 6s linear infinite; }
+.gacha-clam[data-rarity="S"].is-pearl { filter: drop-shadow(0 0 18px #ffd84a); }
+
+@keyframes clam-idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes clam-shake {
+    0% { transform: rotate(0) scale(1); }
+    15% { transform: rotate(-4deg) scale(1.02); }
+    30% { transform: rotate(4deg) scale(1.03); }
+    45% { transform: rotate(-6deg) scale(1.05); }
+    60% { transform: rotate(6deg) scale(1.06); }
+    75% { transform: rotate(-8deg) scale(1.08); }
+    90% { transform: rotate(8deg) scale(1.1); }
+    100% { transform: rotate(0) scale(1.12, 0.92); }
+}
+@keyframes clam-pop { 0% { transform: scale(0.9); } 100% { transform: scale(1); } }
+@keyframes clam-rays { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+    .gacha-clam, .gacha-clam.is-shaking, .gacha-clam .clam-rays { animation: none !important; }
+}
+
+/* 結果：木枠の羊皮紙 */
+#gacha-screen .gacha-result-display {
+    background: rgba(255, 243, 210, 0.97);
+    border: 5px solid var(--bx-wood);
+    border-radius: 20px;
+    box-shadow: 0 0 0 3px var(--bx-navy), 0 0 60px rgba(255, 230, 150, 0.6);
+    color: var(--bx-ink);
+}
+#gacha-screen .result-header {
+    font-family: var(--bx-font);
+    font-weight: 800;
+    color: var(--bx-cream);
+    text-shadow: var(--bx-outline);
+    letter-spacing: 2px;
+}
+#gacha-screen .gacha-result-card {
+    background: linear-gradient(var(--bx-paper), var(--bx-paper-2));
+    border: 3px solid var(--bx-wood-dark);
+    border-radius: 14px;
+    color: var(--bx-ink);
+    box-shadow: 0 3px 0 rgba(90, 52, 18, 0.45);
+}
+#gacha-screen .gacha-result-card .item-name { color: var(--bx-ink); }
+#gacha-screen .gacha-result-card .owned-count { color: var(--bx-ink-soft); }
+#gacha-screen .gacha-result-card .item-icon {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 6px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 35% 30%, #fff 0 15%, #f6e7ff 40%, #d9b8f5 100%);
+    border: 3px solid var(--bx-navy);
+}
+#gacha-screen .gacha-result-card .item-icon .material-icons { color: #fff; font-size: 28px; text-shadow: 0 2px 0 var(--bx-navy), 0 0 3px var(--bx-navy); }
+
+/* ========================================
+   タイトル
+   ======================================== */
+#start-screen { background: #7cc8e8 url('images/bg/bg_title.webp') center / cover no-repeat; }
+#start-screen .ocean-bg { opacity: 0.35; }
+#start-screen .game-title {
+    position: relative;
+    padding: 34px 26px 30px;
+    background: url('images/ui/ui_signboard.webp') center / 100% 100% no-repeat;
+    filter: drop-shadow(0 6px 6px rgba(40, 20, 0, 0.35));
+    min-width: 300px;
+}
+#start-screen .title-icon { display: none; }
+#start-screen .title-text {
+    font-family: var(--bx-font);
+    font-weight: 800;
+    font-size: 40px;
+    color: #ffe066;
+    -webkit-text-fill-color: #ffe066;
+    background: none;
+    text-shadow: 3px 0 0 #5a3412, -3px 0 0 #5a3412, 0 3px 0 #5a3412, 0 -3px 0 #5a3412, 2px 2px 0 #5a3412, -2px 2px 0 #5a3412, 2px -2px 0 #5a3412, -2px -2px 0 #5a3412, 0 5px 0 #5a3412;
+}
+#start-screen .title-sub {
+    font-family: var(--bx-font);
+    font-weight: 800;
+    color: var(--bx-cream);
+    text-shadow: var(--bx-outline);
+    letter-spacing: 6px;
+}
+#start-screen .btn-main {
+    min-width: 220px;
+    min-height: 56px;
+    font-size: 20px;
+    color: var(--bx-ink) !important;
+}
+
+/* ========================================
+   通知・トースト・モーダル
+   ======================================== */
+.notification-banner {
+    background: linear-gradient(var(--bx-paper), var(--bx-paper-2)) !important;
+    border: 3px solid var(--bx-navy) !important;
+    box-shadow: 0 4px 0 var(--bx-navy), 0 6px 14px rgba(0, 0, 0, 0.3) !important;
+    color: var(--bx-ink) !important;
+    font-family: var(--bx-font);
+}
+.notification-banner .notification-title { color: #c2410c !important; font-weight: 800; }
+.notification-banner .notification-message { color: var(--bx-ink) !important; font-weight: 700; }
+.notification-banner .notification-icon { color: #f2a900 !important; }
+
+.toast-message {
+    font-family: var(--bx-font) !important;
+    font-weight: 800 !important;
+    background: linear-gradient(var(--bx-paper), var(--bx-paper-2)) !important;
+    color: var(--bx-ink) !important;
+    border: 3px solid var(--bx-navy) !important;
+    border-radius: 16px !important;
+    box-shadow: 0 4px 0 var(--bx-navy), 0 8px 16px rgba(0, 0, 0, 0.3) !important;
+}
+
+.modal-overlay { background: rgba(10, 30, 50, 0.55) !important; }
+.modal-overlay :is(.modal-content, .skill-detail-modal, .wonder-modal, .world-panel) {
+    background: rgba(255, 243, 210, 0.98) !important;
+    border: 5px solid var(--bx-wood) !important;
+    border-radius: 20px !important;
+    box-shadow: 0 0 0 3px var(--bx-navy), 0 10px 30px rgba(0, 0, 0, 0.4) !important;
+    color: var(--bx-ink) !important;
+    --text-primary: var(--bx-ink);
+    --text-secondary: var(--bx-ink-soft);
+}
+.modal-overlay :is(.modal-content, .skill-detail-modal)::before,
+.modal-overlay :is(.modal-content, .skill-detail-modal)::after { display: none !important; }
+.modal-overlay :is(h2, h3, .modal-header h2) { color: #b45309 !important; font-family: var(--bx-font); font-weight: 800; }
+.modal-overlay :is(p, li, .modal-body) { color: var(--bx-ink); }
+.btn-close, .modal-close {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 50% !important;
+    border: 3px solid var(--bx-navy) !important;
+    background: radial-gradient(circle at 35% 30%, #ffc2c2 0 15%, #f26b6b 55%, #d93d3d 100%) !important;
+    color: #fff !important;
+    box-shadow: 0 3px 0 var(--bx-navy) !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ---------- ダイアログ：花と貝の付いた流木の額縁（ui_dialog_frame） ---------- */
+/* 枠の画像は border-image-width を枠線より太くして内側にはみ出させ、羊皮紙は枠線の内側だけに敷く */
+.wonder-overlay .wonder-card,
+.modal-overlay :is(.modal-content, .skill-detail-modal) {
+    border-style: solid !important;
+    border-color: transparent !important;
+    border-width: 48px 16px 22px 16px !important;
+    border-radius: 0 !important;
+    border-image: url('images/ui/ui_dialog_frame.webp') 200 60 110 160 / 80px 24px 44px 64px / 0 stretch !important;
+    background: linear-gradient(var(--bx-paper), var(--bx-paper-2)) padding-box !important;
+    box-shadow: none !important;
+    filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+    padding: 6px 14px 14px !important;
+    color: var(--bx-ink) !important;
+    --text-primary: var(--bx-ink);
+    --text-secondary: var(--bx-ink-soft);
+}
+.wonder-overlay .wonder-card { color: var(--bx-ink); }
+.wonder-overlay .wonder-title {
+    margin: 0 0 10px;
+    color: #ffe066;
+    font-family: var(--bx-font);
+    font-weight: 800;
+    text-shadow: var(--bx-outline);
+}
+.wonder-overlay :is(.wonder-text, .wonder-from, .wonder-gift, .world-sec-body, .world-sec-weights) { color: var(--bx-ink); }
+.wonder-overlay .wonder-gifts, .wonder-overlay .world-sec {
+    background: rgba(138, 84, 38, 0.1) !important;
+    border: 2px solid rgba(138, 84, 38, 0.3);
+    border-radius: 12px;
+}
+.wonder-overlay .wonder-gifts-title, .wonder-overlay .world-sec-head { color: #b45309 !important; font-weight: 800; }
+.wonder-overlay :is(.wonder-choice-btn, .wonder-close-btn) {
+    font-family: var(--bx-font);
+    font-weight: 800;
+    border: 3px solid var(--bx-navy) !important;
+    border-radius: 999px !important;
+    background: linear-gradient(#ffe36e, #ffc21a) !important;
+    color: var(--bx-ink) !important;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.55), 0 3px 0 var(--bx-navy) !important;
+}
+.wonder-overlay .wonder-close-btn { background: linear-gradient(#f2bd7c, #d08a45) !important; color: var(--bx-cream) !important; text-shadow: var(--bx-outline); }
+
+/* 羊皮紙の上の半透明の黒い下地をやめる */
+:is(#shop-screen, #synthesis-screen, #port-screen) :is(.inventory-controls, .search-box, .skill-set-area, .upgrade-info) {
+    background: rgba(138, 84, 38, 0.1) !important;
+    border: 2px solid rgba(138, 84, 38, 0.28) !important;
+    border-radius: 12px !important;
+}
+
+/* ---------- 合成工房 ---------- */
+#synthesis-screen :is(.synthesis-container, .synthesis-help-box) {
+    background: rgba(138, 84, 38, 0.1) !important;
+    border: 2px solid rgba(138, 84, 38, 0.3) !important;
+    border-radius: 14px !important;
+    color: var(--bx-ink) !important;
+}
+#synthesis-screen .synthesis-result-slot {
+    background: linear-gradient(#e8f8ff, #bfe8fb) !important;
+    border: 3px solid var(--bx-navy) !important;
+    border-radius: 14px !important;
+    color: #0b5b8a !important;
+}
+#synthesis-screen :is(.synthesis-slot, .synth-slot) {
+    background: linear-gradient(#e8f8ff, #bfe8fb) !important;
+    border: 3px dashed #3a9fd0 !important;
+    color: #0b5b8a !important;
+}
+#synthesis-screen .synthesis-help-box :is(li, p, span) { color: var(--bx-ink) !important; }
+.skill-selector-overlay { background: rgba(10, 30, 50, 0.55) !important; }
+.skill-selector-overlay .selector-content {
+    background: linear-gradient(var(--bx-paper), var(--bx-paper-2)) !important;
+    border: 5px solid var(--bx-wood) !important;
+    box-shadow: 0 0 0 3px var(--bx-navy) !important;
+    border-radius: 20px !important;
+    color: var(--bx-ink) !important;
+    --text-primary: var(--bx-ink);
+    --text-secondary: var(--bx-ink-soft);
+}
+
+/* ---------- 図鑑 ---------- */
+#encyclopedia-screen .enc-filter-chip {
+    font-family: var(--bx-font);
+    font-weight: 800;
+    background: linear-gradient(#f2bd7c, #d99a55) !important;
+    color: var(--bx-cream) !important;
+    text-shadow: var(--bx-outline);
+    border: 3px solid var(--bx-navy) !important;
+    box-shadow: 0 2px 0 var(--bx-navy);
+}
+#encyclopedia-screen .enc-filter-chip.active {
+    background: linear-gradient(#ffe36e, #ffc21a) !important;
+    color: var(--bx-ink) !important;
+    text-shadow: none;
+}
+/* 見出しの下に進み具合を回り込ませる */
+#encyclopedia-screen .shop-header { flex-wrap: wrap; justify-content: center; }
+#encyclopedia-screen .shop-header .shop-title { flex: 1 1 100%; }
+#encyclopedia-screen #encyclopedia-progress {
+    height: auto;
+    padding: 4px 12px;
+    font-size: 12px;
+}
+#encyclopedia-screen #encyclopedia-progress::before { display: none; }
+
+/* ---------- カジノ：見出しとお金だけそろえ、台は今の雰囲気のまま ---------- */
+#casino-screen { background: #2a1340 url('images/bg/bg_menu.webp') center / cover no-repeat; }
+#casino-screen .casino-theme { background: rgba(30, 14, 50, 0.82); border-radius: 18px; margin: 0 10px 10px; border: 4px solid var(--bx-wood); box-shadow: 0 0 0 3px var(--bx-navy); }
+
+/* ========================================
+   宝箱：ふるえてからパカッと開き、光があふれる
+   ======================================== */
+.chest-art {
+    --glow: #ffb703;          /* 羊皮紙の上でも見えるよう濃いめの色 */
+    position: relative;
+    width: 150px;
+    height: 128px;
+    margin: 4px auto 6px;
+}
+.chest-art.chest-silver { --glow: #4fb3f2; }
+.chest-art.chest-gold { --glow: #ffa600; width: 168px; }
+.chest-art.chest-mystery { --glow: #b45cff; }
+.chest-art .chest-img {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: 100%;
+    transform: translateX(-50%);
+    filter: drop-shadow(0 6px 6px rgba(40, 20, 0, 0.35));
+    pointer-events: none;
+}
+.chest-art .chest-closed { animation: chest-shake 0.75s ease-in both; }
+.chest-art .chest-open { opacity: 0; animation: chest-open 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) 0.75s both; }
+.chest-art .chest-rays {
+    position: absolute;
+    left: calc(50% - 150px);   /* rotate と translate を混ぜると中心がずれるので位置は left/top で決める */
+    top: calc(46% - 150px);
+    width: 300px;
+    height: 300px;
+    transform: scale(0.2);
+    border-radius: 50%;
+    background:
+        radial-gradient(circle, var(--glow) 0 10%, transparent 45%),
+        repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--glow) 70%, transparent) 0 9deg, transparent 9deg 24deg);
+    -webkit-mask: radial-gradient(circle, #000 0 30%, transparent 66%);
+    mask: radial-gradient(circle, #000 0 30%, transparent 66%);
+    opacity: 0;
+    animation: chest-rays-in 0.6s ease-out 0.78s forwards, chest-rays-spin 8s linear 0.78s infinite;
+    pointer-events: none;
+}
+@keyframes chest-shake {
+    0% { transform: translateX(-50%) rotate(0) scale(0.6); }
+    18% { transform: translateX(-50%) rotate(0) scale(1.05); }
+    30% { transform: translateX(-50%) rotate(-6deg); }
+    45% { transform: translateX(-50%) rotate(6deg); }
+    60% { transform: translateX(-50%) rotate(-8deg); }
+    75% { transform: translateX(-50%) rotate(8deg); }
+    92% { transform: translateX(-50%) rotate(0) scale(1.08, 0.9); opacity: 1; }
+    100% { transform: translateX(-50%) scale(1); opacity: 0; }
+}
+@keyframes chest-open {
+    0% { opacity: 0; transform: translateX(-50%) scale(0.85, 1.15); }
+    100% { opacity: 1; transform: translateX(-50%) scale(1); }
+}
+@keyframes chest-rays-in { to { opacity: 1; transform: scale(1); } }
+@keyframes chest-rays-spin { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+    .chest-art .chest-closed { display: none; }
+    .chest-art .chest-open, .chest-art .chest-rays { animation: none; opacity: 1; transform: translateX(-50%); }
+    .chest-art .chest-rays { transform: none; }
+}
+
+/* ========================================
+   ボタン・タブ・戻る/閉じるを生成した部品画像（images/ui/w_*）に差し替え
+   ぷっくりボタンは両端の丸みを残して真ん中だけ伸ばす（224×72、端は36px）
+   ======================================== */
+.btn, .btn-main, .btn-nav, .btn-action, .btn-buy, .btn-equip, .btn-upgrade, .btn-secondary, .btn-cancel, .btn-unequip,
+.wonder-overlay :is(.wonder-choice-btn, .wonder-close-btn) {
+    --pill: url('images/ui/w_btn_yellow.webp');
+    --pill-end: 20px;
+    border-style: solid !important;
+    border-color: transparent !important;
+    border-width: 0 var(--pill-end) !important;
+    border-radius: 0 !important;
+    border-image: var(--pill) 0 36 fill / 0 var(--pill-end) / 0 stretch !important;
+    background: none !important;
+    box-shadow: none !important;
+    padding-top: 6px !important;
+    padding-bottom: 9px !important;   /* 下側の厚み分 */
+    filter: drop-shadow(0 2px 2px rgba(20, 30, 60, 0.25));
+}
+.btn-main { --pill-end: 28px; min-height: 52px; }
+:is(.btn, .btn-main, .btn-nav, .btn-action, .btn-buy, .btn-equip, .btn-upgrade, .btn-secondary, .btn-cancel, .btn-unequip):active:not(:disabled):not(.disabled) {
+    transform: translateY(2px) scale(0.98);
+    box-shadow: none !important;
+    filter: none;
+}
+.btn-buy { --pill: url('images/ui/w_btn_blue.webp'); }
+.btn-equip { --pill: url('images/ui/w_btn_green.webp'); }
+.btn-unequip, .btn-cancel, .btn-secondary { --pill: url('images/ui/w_btn_pink.webp'); }
+.btn-nav, .wonder-overlay .wonder-close-btn { --pill: url('images/ui/w_btn_wood.webp'); --pill-end: 24px; }
+.btn.disabled, .btn:disabled, .btn-buy.disabled, .btn-buy:disabled, button:disabled:is(.btn-main, .btn-action, .btn-upgrade) {
+    --pill: url('images/ui/w_btn_gray.webp');
+    background: none !important;
+    color: #f3f3f3 !important;
+    text-shadow: 0 1px 0 #6b6b6b, 1px 0 0 #6b6b6b, -1px 0 0 #6b6b6b, 0 -1px 0 #6b6b6b !important;
+}
+/* 黄色ボタンの文字は濃い茶色、色つきボタンは白文字＋フチ */
+.btn-main, .btn-upgrade, .btn-action, .wonder-overlay .wonder-choice-btn { color: var(--bx-ink) !important; }
+
+/* 戻る・閉じる */
+.btn-header-back {
+    border: none !important;
+    background: url('images/ui/w_btn_back.webp') center / contain no-repeat !important;
+    box-shadow: none !important;
+    filter: drop-shadow(0 2px 2px rgba(20, 30, 60, 0.3));
+}
+.btn-header-back .material-icons { visibility: hidden; }
+.btn-close, .modal-close {
+    border: none !important;
+    background: url('images/ui/w_btn_close.webp') center / contain no-repeat !important;
+    box-shadow: none !important;
+    color: transparent !important;
+}
+.btn-close .material-icons, .modal-close .material-icons { visibility: hidden; }
+
+/* お金：コインつきミントのカプセル（275×80、左端のコインまで固定、右端20px） */
+:is(.shop-header, .casino-header) .shop-money {
+    height: 38px;
+    border-style: solid !important;
+    border-color: transparent !important;
+    border-width: 0 12px 0 38px !important;
+    border-radius: 0;
+    border-image: url('images/ui/w_pill_coin.webp') 0 24 0 80 fill / 0 12px 0 38px / 0 stretch;
+    background: none;
+    box-shadow: none;
+    padding: 0 4px 2px 2px;
+}
+:is(.shop-header, .casino-header) .shop-money .status-icon { display: none; }
+
+/* タブ：木のボタン、選択中は水色のボタン */
+.shop-tab, .skill-tab, .casino-tab, .tab-btn {
+    --pill: url('images/ui/w_btn_wood.webp');
+    --pill-end: 20px;
+    border-style: solid !important;
+    border-color: transparent !important;
+    border-width: 0 var(--pill-end) !important;
+    border-radius: 0 !important;
+    border-image: var(--pill) 0 36 fill / 0 var(--pill-end) / 0 stretch !important;
+    background: none !important;
+    box-shadow: none !important;
+    padding: 8px 2px 10px !important;
+    white-space: nowrap;
+}
+:is(.shop-tab, .skill-tab, .casino-tab, .tab-btn).active { --pill: url('images/ui/w_btn_blue.webp'); }
+
+/* 町の下のボタン：横に並べて折り返さない */
+.shop-footer :is(.btn-action, .btn-nav) {
+    flex: 1 1 0 !important;
+    min-width: 0;
+    flex-direction: row !important;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    white-space: nowrap;
+    font-size: 14px !important;
+    min-height: 52px;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+.shop-footer :is(.btn-action, .btn-nav) .material-icons { font-size: 18px; }

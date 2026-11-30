@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="world.css">
     <link rel="stylesheet" href="fonts/mplus-rounded.css">
     <link rel="stylesheet" href="beach.css">
+    <link rel="stylesheet" href="theme.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -406,7 +407,15 @@
 
         <div class="gacha-stage">
             <div id="gacha-machine-container" class="gacha-machine-container">
-                <!-- ガチャマシンのビジュアル -->
+                <!-- 大きな貝が開いて真珠（スキル）が出てくる演出（theme.css） -->
+                <div id="gacha-clam" class="gacha-clam">
+                    <div class="clam-rays"></div>
+                    <img class="clam-img clam-closed" src="images/gacha/clam_closed.webp" alt="">
+                    <img class="clam-img clam-open" src="images/gacha/clam_open.webp" alt="">
+                    <img class="clam-img clam-pearl" src="images/gacha/clam_pearl.webp" alt="">
+                    <div class="clam-tap">タップ！</div>
+                </div>
+                <!-- 旧ガチャマシンのビジュアル -->
                 <div class="gacha-machine">
                     <div class="machine-glass">
                         <div class="capsule-container" id="capsule-container"></div>
