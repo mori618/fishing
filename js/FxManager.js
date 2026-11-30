@@ -428,6 +428,7 @@ const FxManager = {
         const render = () => {
             btn.innerHTML = `<span class="material-icons">${SoundManager.muted ? 'volume_off' : 'volume_up'}</span>`;
             btn.setAttribute('aria-label', SoundManager.muted ? '効果音をオンにする' : '効果音をオフにする');
+            btn.classList.toggle('is-muted', !!SoundManager.muted);
         };
         render();
         btn.addEventListener('click', (e) => {

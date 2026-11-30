@@ -1,0 +1,335 @@
+/* ========================================
+   beach.css - 釣り画面「ビーチ雑貨」スキン
+   流木・貝殻・浮き輪の部品画像（images/ui/）を枠として使い、
+   文字や数字はこれまでどおりHTMLで上に重ねる。
+   最後に読み込んで既存の見た目を上書きする。
+   ======================================== */
+
+#fishing-screen {
+    --beach-ink: #4a2a12;          /* 板の上の文字色（こげ茶） */
+    --beach-ink-soft: #7a4a22;
+    --beach-cream: #fff8e7;
+}
+
+/* ---------- 遠景（島・町・浮島の城・滝の崖）と海底 ---------- */
+.beach-horizon,
+.beach-seabed {
+    position: absolute;
+    pointer-events: none;
+    background-repeat: no-repeat;
+    z-index: 1;
+    /* 時間帯（--bh-*）× 天気（--bw-*）で色味を変える */
+    --bh-b: 1; --bh-s: 1; --bh-sep: 0; --bh-hue: 0deg;
+    --bw-b: 1; --bw-s: 1; --bw-op: 1;
+    filter: brightness(calc(var(--bh-b) * var(--bw-b)))
+            saturate(calc(var(--bh-s) * var(--bw-s)))
+            sepia(var(--bh-sep))
+            hue-rotate(var(--bh-hue));
+    opacity: var(--bw-op);
+    transition: filter 1.6s ease, opacity 1.6s ease;
+}
+/* 水平線は画面の高さ30%。島ごとに置き、地面のラインを水平線にそろえる。
+   左上ステータスと右上の看板のすき間から、町・浮島の城・滝の崖がのぞく配置 */
+.beach-horizon { inset: 0; }
+.beach-horizon > i {
+    position: absolute;
+    display: block;
+    background: center / 100% 100% no-repeat;
+}
+.beach-horizon .hz-islet  { left: 0;     width: 15.8vw; top: calc(30% - 5.1vw);  aspect-ratio: 326 / 109; background-image: url('images/ui/hz_islet.webp'); }
+.beach-horizon .hz-tiny   { left: 17vw;  width: 7.8vw;  top: calc(30% - 2.4vw);  aspect-ratio: 160 / 51;  background-image: url('images/ui/hz_tiny.webp'); }
+.beach-horizon .hz-town   { left: 33vw;  width: 36vw;   top: calc(30% - 19.2vw); aspect-ratio: 740 / 442; background-image: url('images/ui/hz_town.webp'); }
+.beach-horizon .hz-cliff  { right: -1vw; width: 35.9vw; top: calc(30% - 19.9vw); aspect-ratio: 739 / 414; background-image: url('images/ui/hz_cliff.webp'); }
+.beach-horizon .hz-castle { left: 45vw;  width: 18vw;   top: calc(30% - 38vw);   aspect-ratio: 371 / 264; background-image: url('images/ui/hz_castle.webp');
+    animation: beach-float 6s ease-in-out infinite; }
+@keyframes beach-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+}
+@media (prefers-reduced-motion: reduce) { .beach-horizon .hz-castle { animation: none; } }
+.beach-seabed {
+    bottom: 64px;
+    width: 34vw;
+    max-width: 170px;
+    aspect-ratio: 320 / 304;
+    background-size: contain;
+    background-position: bottom center;
+    opacity: calc(var(--bw-op) * 0.9);
+}
+.beach-seabed.left { left: -2vw; background-image: url('images/ui/seabed_left.webp'); }
+.beach-seabed.right { right: -2vw; background-image: url('images/ui/seabed_right.webp'); aspect-ratio: 320 / 228; }
+
+#fishing-screen[data-band="evening"] :is(.beach-horizon, .beach-seabed) { --bh-b: 0.92; --bh-s: 1.15; --bh-sep: 0.28; --bh-hue: -8deg; }
+#fishing-screen[data-band="night"] :is(.beach-horizon, .beach-seabed) { --bh-b: 0.5; --bh-s: 0.7; --bh-hue: 15deg; }
+#fishing-screen[data-band="morning"] :is(.beach-horizon, .beach-seabed) { --bh-b: 1.02; --bh-sep: 0.08; }
+#fishing-screen:is([data-weather="rain"], [data-weather="cloudy"]) :is(.beach-horizon, .beach-seabed) { --bw-b: 0.82; --bw-s: 0.7; }
+#fishing-screen[data-weather="storm"] :is(.beach-horizon, .beach-seabed) { --bw-b: 0.62; --bw-s: 0.55; }
+#fishing-screen[data-weather="fog"] .beach-horizon { --bw-op: 0.4; --bw-s: 0.5; }
+#fishing-screen[data-weather="snow"] :is(.beach-horizon, .beach-seabed) { --bw-b: 1.05; --bw-s: 0.75; }
+#fishing-screen[data-weather="sakura"] :is(.beach-horizon, .beach-seabed) { --bw-s: 1.1; }
+/* 浮き輪の看板が出ている間（結果カード）は海底を目立たせない */
+#fishing-screen:has(#result-overlay) .beach-seabed { opacity: 0.25; }
+
+/* ---------- 左上：ステータス（流木の細板） ---------- */
+#fishing-screen .status-pill {
+    min-height: 42px;   /* 左上の列は0.75倍に縮むので大きめに */
+    min-width: 150px;
+    padding: 4px 26px 4px 40px;
+    background: none;
+    border: 0 solid transparent;
+    border-radius: 0;
+    box-shadow: none;
+    /* 両端（ハイビスカス・貝殻）は形を保ち、真ん中だけ伸ばす */
+    border-image: url('images/ui/ui_plank.webp') 0 110 0 120 fill / 0 30px 0 34px / 0 stretch;
+    color: var(--beach-ink);
+    filter: drop-shadow(0 3px 3px rgba(40, 20, 0, 0.28));
+}
+#fishing-screen .status-pill:hover { transform: none; filter: drop-shadow(0 3px 3px rgba(40, 20, 0, 0.28)) brightness(1.06); }
+#fishing-screen .status-pill .status-value,
+#fishing-screen .status-pill .status-item {
+    color: var(--beach-ink) !important;
+    text-shadow: 0 1px 0 rgba(255, 248, 231, 0.7);
+    font-size: 15px;
+}
+#fishing-screen .status-pill #rank-display { color: #b45309 !important; }
+#fishing-screen .status-pill .status-icon {
+    position: absolute;
+    left: 12px;
+    width: 24px;
+    height: 24px;
+    filter: none;
+    background: center / contain no-repeat;
+}
+#fishing-screen .status-pill { position: relative; }
+#fishing-screen .status-pill .status-icon .material-icons { visibility: hidden; }
+#fishing-screen .status-pill:nth-child(1) .status-icon { background-image: url('images/ui/icon_coin.webp'); }
+#fishing-screen .status-pill:nth-child(2) .status-icon { background-image: url('images/ui/icon_hook.webp'); }
+#fishing-screen .status-pill:nth-child(3) .status-icon { background-image: url('images/ui/icon_fish.webp'); }
+#fishing-screen .status-pill:nth-child(4) .status-icon { background-image: url('images/ui/icon_ticket.webp'); }
+
+/* ---------- ミッション（羊皮紙のボードと小瓶） ---------- */
+#fishing-screen .mission-display {
+    background: none;
+    border: 0 solid transparent;
+    border-radius: 0;
+    box-shadow: none;
+    border-image: url('images/ui/ui_board_mission.webp') 66 40 44 100 fill / 33px 20px 22px 50px / 0 stretch;
+    padding: 26px 18px 18px 20px;
+    filter: drop-shadow(0 3px 4px rgba(40, 20, 0, 0.3));
+}
+#fishing-screen .mission-display .mission-label {
+    color: #b45309;
+    margin-left: 58px;   /* 左上の小瓶をよける */
+}
+#fishing-screen .mission-display,
+#fishing-screen .mission-display .mission-text,
+#fishing-screen .mission-display .mission-desc,
+#fishing-screen .mission-display .mission-item-row,
+#fishing-screen .mission-display .dynamic-mission-item {
+    color: var(--beach-ink) !important;
+    text-shadow: none;
+}
+#fishing-screen .mission-display .dynamic-mission-item { border-bottom-color: rgba(122, 74, 34, 0.2); }
+#fishing-screen .mission-display .material-icons { color: #2f9e57 !important; }
+#fishing-screen .mission-display .slot-label { background: rgba(122, 74, 34, 0.15); }
+
+/* ---------- 右上：？（浮き輪）・音（貝殻） ---------- */
+/* ？と音は横に並べ、看板を上に寄せて滝の崖を見せる */
+#fishing-screen .floating-status-right {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: flex-start;
+    width: 134px;
+    gap: 8px 10px;
+}
+#fishing-screen .floating-status-right .world-pill { flex: 0 0 100%; }
+#fishing-screen .floating-status-right .btn-help {
+    width: 52px;
+    height: 52px;
+    min-width: 52px;
+    padding: 0;
+    border: none !important;
+    border-radius: 50% !important;
+    background: url('images/ui/ui_btn_ring.webp') center / contain no-repeat !important;
+    backdrop-filter: none;
+    box-shadow: none;
+    filter: drop-shadow(0 3px 3px rgba(20, 40, 60, 0.3));
+}
+#fishing-screen .floating-status-right .fx-sound-btn {
+    background-image: url('images/ui/ui_btn_shell.webp') !important;
+}
+#fishing-screen .floating-status-right .btn-help:hover { transform: scale(1.06); }
+#fishing-screen .floating-status-right .btn-help .material-icons {
+    font-size: 0;
+    width: 26px;
+    height: 26px;
+    background: url('images/ui/icon_help.webp') center / contain no-repeat;
+}
+#fishing-screen .floating-status-right .fx-sound-btn .material-icons {
+    background-image: url('images/ui/icon_sound.webp');
+    margin-top: 3px;
+}
+/* 消音中は貝殻ごと少しくすませて、斜線を入れる */
+#fishing-screen .floating-status-right .fx-sound-btn.is-muted { filter: grayscale(0.7) brightness(0.9); }
+#fishing-screen .floating-status-right .fx-sound-btn.is-muted::after {
+    content: "";
+    position: absolute;
+    width: 30px;
+    height: 4px;
+    border-radius: 2px;
+    background: #c2410c;
+    transform: rotate(-40deg);
+}
+
+/* ---------- 天気・時間（ロープの看板） ---------- */
+#fishing-screen .world-pill {
+    position: relative;
+    min-width: 112px;
+    padding: 32px 22px 26px 42px;
+    border: 0 solid transparent;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    border-image: url('images/ui/ui_signboard.webp') 100 70 70 110 fill / 38px 26px 26px 40px / 0 stretch;
+    color: var(--beach-ink);
+    filter: drop-shadow(0 3px 3px rgba(40, 20, 0, 0.3));
+}
+#fishing-screen .world-pill[data-band="night"] { background: none; filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.4)) brightness(0.85); }
+#fishing-screen .world-pill .wp-row { color: var(--beach-ink); text-shadow: 0 1px 0 rgba(255, 248, 231, 0.6); }
+#fishing-screen .world-pill .wp-dots { color: #b45309; }
+
+/* ---------- 画面中央の案内（ロープでつるした流木） ---------- */
+#fishing-screen .instruction,
+#fishing-screen .missed-text,
+#fishing-screen .gauge-instruction {
+    font-size: 15px;
+    background: none;
+    border: 0 solid transparent;
+    border-radius: 0;
+    box-shadow: none;
+    border-image: url('images/ui/ui_sign_hang.webp') 0 70 0 70 fill / 0 34px 0 34px / 0 stretch;
+    padding: 18px 40px 16px;
+    min-height: 58px;
+    white-space: nowrap;
+    box-sizing: border-box;
+    color: var(--beach-ink);
+    text-shadow: 0 1px 0 rgba(255, 248, 231, 0.7);
+    filter: drop-shadow(0 4px 4px rgba(40, 20, 0, 0.3));
+}
+
+/* ---------- 下のHUD（ハイビスカス・網・錨つきの長い流木） ---------- */
+#fishing-screen .bottom-hud-center {
+    background: none;
+    border: 0 solid transparent;
+    border-radius: 0;
+    box-shadow: none;
+    border-image: url('images/ui/ui_hud_bar.webp') 0 150 0 150 fill / 0 66px 0 66px / 0 stretch;
+    padding: 10px 22px;
+    gap: 10px;
+    filter: drop-shadow(0 4px 5px rgba(40, 20, 0, 0.35));
+}
+#fishing-screen .bottom-hud-center::before,
+#fishing-screen .bottom-hud-center::after { display: none; }
+
+/* 町へ：サンゴ色の布を張った木枠 */
+#fishing-screen .btn-town {
+    width: 66px;
+    height: 62px;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: url('images/ui/ui_btn_town.webp') center / 100% 100% no-repeat;
+    filter: drop-shadow(0 3px 2px rgba(40, 20, 0, 0.35));
+}
+#fishing-screen .btn-town:active { transform: translateY(2px); filter: none; }
+#fishing-screen .btn-town .material-icons {
+    font-size: 0;
+    width: 30px;
+    height: 26px;
+    background: url('images/ui/icon_town.webp') center / contain no-repeat;
+}
+#fishing-screen .btn-town .btn-label {
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(110, 30, 20, 0.9);
+    margin-top: 0;
+}
+
+/* 餌の切り替え：区切り線をやめ、矢印をピンクのボタンに */
+#fishing-screen .bait-status-large {
+    border-left: none;
+    border-right: none;
+    padding: 0 2px;
+}
+#fishing-screen .bait-status-large .selector-btn {
+    width: 34px;
+    height: 44px;
+    border: none;
+    box-shadow: none;
+    background: url('images/ui/icon_left.webp') center / 26px auto no-repeat;
+}
+#fishing-screen .bait-status-large .selector-btn.next { background-image: url('images/ui/icon_right.webp'); }
+#fishing-screen .bait-status-large .selector-btn .material-icons { visibility: hidden; }
+#fishing-screen .bait-status-large .selector-btn:active { transform: scale(0.9); }
+#fishing-screen .bait-status-large .bait-name-text {
+    color: var(--beach-ink);
+    text-shadow: 0 1px 0 rgba(255, 248, 231, 0.75);
+}
+#fishing-screen .bait-status-large .bait-count-text {
+    color: var(--beach-cream);
+    background: rgba(122, 74, 34, 0.75);
+    border-color: rgba(74, 42, 18, 0.6);
+}
+
+/* 竿：板の上の焼き印風 */
+#fishing-screen .rod-badge {
+    background: rgba(122, 74, 34, 0.16);
+    border-radius: 10px;
+    min-width: 0;
+    padding: 4px 8px;
+}
+#fishing-screen .rod-badge .rod-name {
+    color: var(--beach-ink);
+    text-shadow: 0 1px 0 rgba(255, 248, 231, 0.6);
+}
+#fishing-screen .rod-badge .material-icons.star-filled,
+#fishing-screen .rod-badge .material-icons.star-empty {
+    font-size: 0;
+    width: 13px;
+    height: 13px;
+    background: url('images/ui/icon_star.webp') center / contain no-repeat;
+}
+#fishing-screen .rod-badge .material-icons.star-empty { background-image: url('images/ui/icon_star_empty.webp'); opacity: 0.85; }
+
+@media (max-width: 380px) {
+    #fishing-screen .status-pill { min-width: 132px; }
+    #fishing-screen .bottom-hud-center { padding: 8px 16px; gap: 6px; }
+}
+
+/* ---------- 釣果カード（羊皮紙のボード） ---------- */
+#fishing-screen .result-card {
+    background: none !important;
+    border-width: 0 !important;   /* border 一括指定は border-image を消すので使わない */
+    border-style: solid !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    border-image: url('images/ui/ui_board_mission.webp') 66 40 44 100 fill / 46px 28px 31px 70px / 0 stretch;
+    padding-top: 40px;
+    filter: drop-shadow(0 8px 14px rgba(40, 20, 0, 0.45));
+}
+#fishing-screen .result-card::before,
+#fishing-screen .result-card::after { display: none; }
+#fishing-screen .result-card .fish-name { color: var(--beach-ink); text-shadow: 0 1px 0 rgba(255, 248, 231, 0.8); }
+#fishing-screen .result-card .card-header { color: #c2410c; text-shadow: 0 1px 0 rgba(255, 248, 231, 0.8); }
+#fishing-screen .result-card .rank-label,
+#fishing-screen .result-card .tap-hint { color: var(--beach-ink-soft); }
+#fishing-screen .result-card .catch-category-badge {
+    color: var(--beach-ink);
+    background: rgba(122, 74, 34, 0.12);
+    border-color: rgba(122, 74, 34, 0.35);
+}
+#fishing-screen .result-card .stats-grid {
+    background: rgba(122, 74, 34, 0.82);
+    border: 2px solid rgba(74, 42, 18, 0.7);
+}
+#fishing-screen .result-card .stats-grid .label { color: rgba(255, 248, 231, 0.8); }
