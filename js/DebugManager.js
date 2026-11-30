@@ -59,6 +59,20 @@ const DebugManager = {
                     </div>
                 </section>
 
+                <!-- 天気・時間帯・ボス（js/WorldManager.js / js/BossManager.js） -->
+                <section class="debug-section" style="margin-bottom: 30px; border: 1px solid #444; padding: 15px; border-radius: 8px;">
+                    <h3 style="margin-bottom: 15px; color: #7dd3fc; border-bottom: 1px solid #444; padding-bottom: 5px;">🌦️ 天気・時間帯・ボス</h3>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+                        ${(typeof GAME_DATA !== 'undefined' && GAME_DATA.TIME_BANDS || []).map(b => `<button class="btn-nav" onclick="WorldManager.callBand('${b.id}')">${b.emoji}${b.name}</button>`).join('')}
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+                        ${(typeof GAME_DATA !== 'undefined' && GAME_DATA.WEATHERS || []).map(w => `<button class="btn-nav" onclick="WorldManager.callWeather('${w.id}', 10)">${w.emoji}${w.name}</button>`).join('')}
+                    </div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        ${(typeof GAME_DATA !== 'undefined' && GAME_DATA.BOSSES || []).map(b => `<button class="btn-nav" onclick="BossManager.summon('${b.id}'); UIManager.showMessage('次の一投で${b.name}', 1500)">${b.emoji}${b.name}</button>`).join('')}
+                    </div>
+                </section>
+
                 <!-- その他 -->
                 <section class="debug-section" style="margin-bottom: 30px; border: 1px solid #444; padding: 15px; border-radius: 8px;">
                     <h3 style="margin-bottom: 15px; color: #94a3b8; border-bottom: 1px solid #444; padding-bottom: 5px;">⚙️ その他</h3>

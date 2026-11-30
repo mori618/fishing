@@ -1189,9 +1189,16 @@ const GameState = {
     },
 
     // 時間帯: 'morning'(5-10) / 'day'(10-17) / 'evening'(17-20) / 'night'(20-5)
+    // 引数なしで呼ぶと、ゲーム内の時間帯（js/WorldManager.js）を返す
     getTimeBand(hour) {
         if (hour === undefined || hour === null) {
-            hour = (this._debugHour !== null && this._debugHour !== undefined) ? this._debugHour : new Date().getHours();
+            if (this._debugHour !== null && this._debugHour !== undefined) {
+                hour = this._debugHour;
+            } else if (typeof WorldManager !== 'undefined' && WorldManager._wrapped) {
+                return WorldManager.getBand().id;
+            } else {
+                hour = new Date().getHours();
+            }
         }
         if (hour >= 5 && hour < 10) return 'morning';
         if (hour >= 10 && hour < 17) return 'day';

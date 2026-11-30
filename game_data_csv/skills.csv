@@ -267,3 +267,86 @@ revenge_1,リベンジ・フィッシング I,1,3000,revenge,,"失敗するた�
 revenge_2,リベンジ・フィッシング II,2,10000,revenge,,"失敗するたびゲージ捕獲率+4%を蓄積（最大5回=+20%）。成功でリセット",捕獲グループ,replay
 revenge_3,リベンジ・フィッシング III,3,30000,revenge,,"失敗するたびゲージ捕獲率+5%を蓄積（最大6回=+30%）。成功でリセット",捕獲グループ,replay
 revenge_4,リベンジ・フィッシング 極,4,90000,revenge,,"失敗するたびゲージ捕獲率+6%を蓄積（最大8回=+48%）。成功でリセット",捕獲グループ,replay
+category_combo_1,系統コンボ I,1,3000,category_combo,perStack=0.07 maxStacks=10,"直近10回の釣果（今回を含む）で、今回と同じ系統の数×7%、売値アップ（最大+70%）",系統グループ,repeat
+category_combo_2,系統コンボ II,2,10000,category_combo,perStack=0.11 maxStacks=10,"直近10回の釣果（今回を含む）で、今回と同じ系統の数×11%、売値アップ（最大+110%）",系統グループ,repeat
+category_combo_3,系統コンボ III,3,30000,category_combo,perStack=0.17 maxStacks=10,"直近10回の釣果（今回を含む）で、今回と同じ系統の数×17%、売値アップ（最大+170%）",系統グループ,repeat
+category_combo_4,系統コンボ 極,4,90000,category_combo,perStack=0.28 maxStacks=10,"直近10回の釣果（今回を含む）で、今回と同じ系統の数×28%、売値アップ（最大+280%）",系統グループ,repeat
+rainbow_net_1,七色の網 I,1,3000,rainbow_net,0.02,"直近10回の釣果に入っている系統の数×2%、売値アップ（10系統で+20%）",系統グループ,looks
+rainbow_net_2,七色の網 II,2,10000,rainbow_net,0.03,"直近10回の釣果に入っている系統の数×3%、売値アップ（10系統で+30%）",系統グループ,looks
+rainbow_net_3,七色の網 III,3,30000,rainbow_net,0.045,"直近10回の釣果に入っている系統の数×4.5%、売値アップ（10系統で+45%）",系統グループ,looks
+rainbow_net_4,七色の網 極,4,90000,rainbow_net,0.07,"直近10回の釣果に入っている系統の数×7%、売値アップ（10系統で+70%）",系統グループ,looks
+category_link_1,つながり釣り I,1,3000,category_link,mult=2 weight=2.2,"「植物→虫」「虫→鳥」「部品→乗り物」のように、直前の釣果とつながる系統が2.2倍寄ってきて、釣ると売値×2",系統グループ,link
+category_link_2,つながり釣り II,2,10000,category_link,mult=2.6 weight=2.8,"「植物→虫」「虫→鳥」「部品→乗り物」のように、直前の釣果とつながる系統が2.8倍寄ってきて、釣ると売値×2.6",系統グループ,link
+category_link_3,つながり釣り III,3,30000,category_link,mult=3.4 weight=3.5,"「植物→虫」「虫→鳥」「部品→乗り物」のように、直前の釣果とつながる系統が3.5倍寄ってきて、釣ると売値×3.4",系統グループ,link
+category_link_4,つながり釣り 極,4,90000,category_link,mult=5 weight=5,"「植物→虫」「虫→鳥」「部品→乗り物」のように、直前の釣果とつながる系統が5倍寄ってきて、釣ると売値×5",系統グループ,link
+encyclopedia_wisdom_1,図鑑の知恵 I,1,2000,encyclopedia_wisdom,0.01,"図鑑の登録数10種ごとに、売値と経験値+1%",系統グループ,auto_stories
+encyclopedia_wisdom_2,図鑑の知恵 II,2,8000,encyclopedia_wisdom,0.015,"図鑑の登録数10種ごとに、売値と経験値+1.5%",系統グループ,auto_stories
+encyclopedia_wisdom_3,図鑑の知恵 III,3,25000,encyclopedia_wisdom,0.025,"図鑑の登録数10種ごとに、売値と経験値+2.5%",系統グループ,auto_stories
+encyclopedia_wisdom_4,図鑑の知恵 極,4,80000,encyclopedia_wisdom,0.04,"図鑑の登録数10種ごとに、売値と経験値+4%",系統グループ,auto_stories
+focus_category_1,いまの狙い目 I,1,3000,focus_category,weightMult=2 price=0.2,"時間帯ごとに変わる「狙い目の系統」が2倍出やすく、売値+20%",系統グループ,gps_fixed
+focus_category_2,いまの狙い目 II,2,10000,focus_category,weightMult=3 price=0.35,"時間帯ごとに変わる「狙い目の系統」が3倍出やすく、売値+35%",系統グループ,gps_fixed
+focus_category_3,いまの狙い目 III,3,30000,focus_category,weightMult=4 price=0.55,"時間帯ごとに変わる「狙い目の系統」が4倍出やすく、売値+55%",系統グループ,gps_fixed
+focus_category_4,いまの狙い目 極,4,90000,focus_category,weightMult=6 price=0.9,"時間帯ごとに変わる「狙い目の系統」が6倍出やすく、売値+90%",系統グループ,gps_fixed
+weather_lock_sunny,てるてる坊主,2,6000,weather_lock,sunny,"天気がずっと晴れになる（珍しい天気も来なくなる）",天候グループ,wb_sunny
+weather_lock_rain,雨乞いの舞,2,6000,weather_lock,rain,"天気がずっと雨になる（珍しい天気も来なくなる）",天候グループ,umbrella
+weather_lock_storm,雷神の太鼓,3,20000,weather_lock,storm,"天気がずっと雷雨になる（珍しい天気も来なくなる）",天候グループ,thunderstorm
+weather_lock_fog,霧の衣,3,20000,weather_lock,fog,"天気がずっと霧になる（珍しい天気も来なくなる）",天候グループ,cloud
+weather_lock_snow,雪だるま,3,20000,weather_lock,snow,"天気がずっと雪になる（珍しい天気も来なくなる）",天候グループ,ac_unit
+time_lock_morning,早起き,2,6000,time_lock,morning,"時間帯がずっと朝になる",天候グループ,wb_twilight
+time_lock_night,夜更かし,3,20000,time_lock,night,"時間帯がずっと夜になる",天候グループ,nights_stay
+time_lock_freeze,時よ止まれ,3,25000,time_lock,freeze,"時間が進まなくなり、今の時間帯のまま止まる",天候グループ,hourglass_top
+weather_forecaster_1,気象予報士 I,1,3000,rare_weather_boost,1,"桜吹雪・オーロラ・流星群などの珍しい天気が2倍起きやすくなる",天候グループ,travel_explore
+weather_forecaster_2,気象予報士 II,2,10000,rare_weather_boost,2,"桜吹雪・オーロラ・流星群などの珍しい天気が3倍起きやすくなる",天候グループ,travel_explore
+weather_forecaster_3,気象予報士 III,3,30000,rare_weather_boost,4,"桜吹雪・オーロラ・流星群などの珍しい天気が5倍起きやすくなる",天候グループ,travel_explore
+weather_forecaster_4,気象予報士 極,4,90000,rare_weather_boost,8,"桜吹雪・オーロラ・流星群などの珍しい天気が9倍起きやすくなる",天候グループ,travel_explore
+fickle_sky_1,移り気な空 I,1,2000,weather_change,-0.25,"天気が変わりやすくなる（天気が続く投数-25%）",天候グループ,air
+fickle_sky_2,移り気な空 II,2,6000,weather_change,-0.4,"天気が変わりやすくなる（天気が続く投数-40%）",天候グループ,air
+fickle_sky_3,移り気な空 III,3,20000,weather_change,-0.55,"天気が変わりやすくなる（天気が続く投数-55%）",天候グループ,air
+fickle_sky_4,移り気な空 極,4,60000,weather_change,-0.7,"天気が変わりやすくなる（天気が続く投数-70%）",天候グループ,air
+stable_sky_1,天候安定 I,1,2000,weather_change,0.5,"天気が変わりにくくなる（天気が続く投数+50%）",天候グループ,anchor
+stable_sky_2,天候安定 II,2,6000,weather_change,1,"天気が変わりにくくなる（天気が続く投数+100%）",天候グループ,anchor
+stable_sky_3,天候安定 III,3,20000,weather_change,2,"天気が変わりにくくなる（天気が続く投数+200%）",天候グループ,anchor
+stable_sky_4,天候安定 極,4,60000,weather_change,4,"天気が変わりにくくなる（天気が続く投数+400%）",天候グループ,anchor
+time_fast_1,時の早回し I,1,2000,time_speed,-0.2,"時間帯の進みが速くなる（1つの時間帯の長さ-20%）",天候グループ,fast_forward
+time_fast_2,時の早回し II,2,6000,time_speed,-0.35,"時間帯の進みが速くなる（1つの時間帯の長さ-35%）",天候グループ,fast_forward
+time_fast_3,時の早回し III,3,20000,time_speed,-0.5,"時間帯の進みが速くなる（1つの時間帯の長さ-50%）",天候グループ,fast_forward
+time_fast_4,時の早回し 極,4,60000,time_speed,-0.65,"時間帯の進みが速くなる（1つの時間帯の長さ-65%）",天候グループ,fast_forward
+time_slow_1,のんびり釣り I,1,2000,time_speed,0.5,"時間帯の進みがゆっくりになる（1つの時間帯の長さ+50%）",天候グループ,snooze
+time_slow_2,のんびり釣り II,2,6000,time_speed,1,"時間帯の進みがゆっくりになる（1つの時間帯の長さ+100%）",天候グループ,snooze
+time_slow_3,のんびり釣り III,3,20000,time_speed,2,"時間帯の進みがゆっくりになる（1つの時間帯の長さ+200%）",天候グループ,snooze
+time_slow_4,のんびり釣り 極,4,60000,time_speed,3,"時間帯の進みがゆっくりになる（1つの時間帯の長さ+300%）",天候グループ,snooze
+bad_weather_price_1,雨天決行 I,1,3000,bad_weather_price,0.15,"雨・雷雨・霧・雪のとき、釣果の売値+15%",天候グループ,beach_access
+bad_weather_price_2,雨天決行 II,2,10000,bad_weather_price,0.3,"雨・雷雨・霧・雪のとき、釣果の売値+30%",天候グループ,beach_access
+bad_weather_price_3,雨天決行 III,3,30000,bad_weather_price,0.5,"雨・雷雨・霧・雪のとき、釣果の売値+50%",天候グループ,beach_access
+bad_weather_price_4,雨天決行 極,4,90000,bad_weather_price,0.9,"雨・雷雨・霧・雪のとき、釣果の売値+90%",天候グループ,beach_access
+after_rain_1,雨上がり I,1,3000,after_rain,0.3,"天気が変わった直後の3投、レア出現率+30%",天候グループ,filter_drama
+after_rain_2,雨上がり II,2,10000,after_rain,0.6,"天気が変わった直後の3投、レア出現率+60%",天候グループ,filter_drama
+after_rain_3,雨上がり III,3,30000,after_rain,1,"天気が変わった直後の3投、レア出現率+100%",天候グループ,filter_drama
+after_rain_4,雨上がり 極,4,90000,after_rain,2,"天気が変わった直後の3投、レア出現率+200%",天候グループ,filter_drama
+boss_lure_1,ボス寄せ I,1,3000,boss_lure,0.5,"ボスの出現率+50%（ボスは天気と時間帯がそろうと現れる）",天候グループ,warning
+boss_lure_2,ボス寄せ II,2,10000,boss_lure,1,"ボスの出現率+100%（ボスは天気と時間帯がそろうと現れる）",天候グループ,warning
+boss_lure_3,ボス寄せ III,3,30000,boss_lure,2,"ボスの出現率+200%（ボスは天気と時間帯がそろうと現れる）",天候グループ,warning
+boss_lure_4,ボス寄せ 極,4,90000,boss_lure,4,"ボスの出現率+400%（ボスは天気と時間帯がそろうと現れる）",天候グループ,warning
+wonder_seeker_1,ふしぎ探知 I,1,3000,wonder_chance,0.02,"ふしぎな釣果の出現率+2%（もとは7%）",ふしぎグループ,auto_awesome
+wonder_seeker_2,ふしぎ探知 II,2,10000,wonder_chance,0.04,"ふしぎな釣果の出現率+4%（もとは7%）",ふしぎグループ,auto_awesome
+wonder_seeker_3,ふしぎ探知 III,3,30000,wonder_chance,0.07,"ふしぎな釣果の出現率+7%（もとは7%）",ふしぎグループ,auto_awesome
+wonder_seeker_4,ふしぎ探知 極,4,90000,wonder_chance,0.12,"ふしぎな釣果の出現率+12%（もとは7%）",ふしぎグループ,auto_awesome
+hatch_boost_1,孵化促進 I,1,2000,hatch_speed,0.15,"卵・来訪者のカウントダウンが15%短くなる",ふしぎグループ,egg
+hatch_boost_2,孵化促進 II,2,8000,hatch_speed,0.25,"卵・来訪者のカウントダウンが25%短くなる",ふしぎグループ,egg
+hatch_boost_3,孵化促進 III,3,25000,hatch_speed,0.35,"卵・来訪者のカウントダウンが35%短くなる",ふしぎグループ,egg
+hatch_boost_4,孵化促進 極,4,80000,hatch_speed,0.5,"卵・来訪者のカウントダウンが50%短くなる",ふしぎグループ,egg
+big_family_1,大家族 I,1,3000,big_family,slots=1 giftMult=0.2,"同時に育てられる卵・来訪者+1、ふしぎな釣果のお金のプレゼント+20%",ふしぎグループ,family_restroom
+big_family_2,大家族 II,2,10000,big_family,slots=1 giftMult=0.4,"同時に育てられる卵・来訪者+1、ふしぎな釣果のお金のプレゼント+40%",ふしぎグループ,family_restroom
+big_family_3,大家族 III,3,30000,big_family,slots=2 giftMult=0.7,"同時に育てられる卵・来訪者+2、ふしぎな釣果のお金のプレゼント+70%",ふしぎグループ,family_restroom
+big_family_4,大家族 極,4,90000,big_family,slots=3 giftMult=1,"同時に育てられる卵・来訪者+3、ふしぎな釣果のお金のプレゼント+100%",ふしぎグループ,family_restroom
+curse_eater_1,呪い返し I,1,2000,curse_eater,0.2,"呪いを受けている間、売値が下がらず逆に+20%",ふしぎグループ,healing
+curse_eater_2,呪い返し II,2,8000,curse_eater,0.4,"呪いを受けている間、売値が下がらず逆に+40%",ふしぎグループ,healing
+curse_eater_3,呪い返し III,3,25000,curse_eater,0.7,"呪いを受けている間、売値が下がらず逆に+70%",ふしぎグループ,healing
+curse_eater_4,呪い返し 極,4,80000,curse_eater,1.2,"呪いを受けている間、売値が下がらず逆に+120%",ふしぎグループ,healing
+piece_finder_1,欠片集め I,1,2000,piece_finder,value=1 weight=0,"宝の地図などの欠片が1枚少なくてそろう",ふしぎグループ,extension
+piece_finder_2,欠片集め II,2,8000,piece_finder,value=1 weight=1,"宝の地図などの欠片が1枚少なくてそろう。欠片が2倍釣れやすい",ふしぎグループ,extension
+piece_finder_3,欠片集め III,3,25000,piece_finder,value=2 weight=1,"宝の地図などの欠片が2枚少なくてそろう。欠片が2倍釣れやすい",ふしぎグループ,extension
+piece_finder_4,欠片集め 極,4,80000,piece_finder,value=2 weight=2,"宝の地図などの欠片が2枚少なくてそろう。欠片が3倍釣れやすい",ふしぎグループ,extension
+summoner,召喚士,0,200000,summoner,3,"卵が孵ったり来訪者が去ったりするたび、フィーバーゲージ+3",特殊スキル,workspace_premium
+weather_shrine,天気の巫女,0,250000,weather_shrine,,"珍しい天気（桜吹雪・オーロラ・流星群）しか来なくなる",特殊スキル,workspace_premium
+category_master,万物の釣り人,0,250000,category_master,,"系統コンボで、ちがう系統の釣果も半分として数える",特殊スキル,workspace_premium

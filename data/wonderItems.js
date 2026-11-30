@@ -23,6 +23,11 @@
 //   buff  { buff }        … 効果を付与
 //   wonder{ id }          … 別のふしぎな釣果をその場で発動（例: 子ガメ→玉手箱）
 //   piece { id }          … collect 型の欠片を1つ追加
+//   weather { id, casts } … 天気を呼ぶ（js/WorldManager.js。sunny/rain/storm/fog/snow/sakura/aurora/meteor）
+//   band  { id }          … 時間帯を変える（morning/day/evening/night）
+//   boss  { id? }         … 次の一投でボスが来る（id 省略でランダム / js/BossManager.js）
+//
+// onCatch: [gifts]        … 釣った瞬間に起きること（どの kind にも付けられる）
 //
 // buff: { name, emoji, casts, effects:[{type, value}|{type:'power_boost', rate}], priceMult, highTier }
 //   effects は既存スキルの効果タイプ（power_boost, catch_boost, wait_time_reduction,
@@ -167,7 +172,8 @@ const WONDER_ITEMS = [
     {
         id: 'wonder_tengu_fan', name: '天狗の羽団扇', emoji: '🪶', rarity: 'B',
         kind: 'buff', catchText: 'ひとあおぎすると、大物が寄ってくる風が吹く。',
-        buff: { name: '天狗風', emoji: '🪶', casts: 1, highTier: true }
+        buff: { name: '天狗風', emoji: '🪶', casts: 1, highTier: true },
+        onCatch: [{ type: 'weather', id: 'sunny', casts: 6 }]
     },
     {
         id: 'wonder_santa_sock', name: 'サンタの靴下', emoji: '🧦', rarity: 'B',
@@ -227,7 +233,8 @@ const WONDER_ITEMS = [
     {
         id: 'wonder_thunder_drum', name: '雷様の太鼓', emoji: '🥁', rarity: 'A',
         kind: 'buff', catchText: 'ドンドコ叩くと、腕に雷の力が宿る！',
-        buff: { name: '雷神の力', emoji: '⚡', casts: 8, effects: [{ type: 'power_boost', rate: 0.6 }] }
+        buff: { name: '雷神の力', emoji: '⚡', casts: 8, effects: [{ type: 'power_boost', rate: 0.6 }] },
+        onCatch: [{ type: 'weather', id: 'storm', casts: 6 }]
     },
 
     // ---------------- S ----------------
@@ -274,6 +281,97 @@ const WONDER_ITEMS = [
         id: 'wonder_mallet', name: '打ち出の小槌', emoji: '🔨', rarity: 'S',
         kind: 'buff', catchText: '振れば何でも増える、ふしぎな小槌。',
         buff: { name: '打ち出の小槌', emoji: '🔨', casts: 8, effects: [{ type: 'multi_catch_2', value: 1.0 }] }
+    },
+    // ---------------- 天気・時間・ボスにかかわるもの ----------------
+    {
+        id: 'wonder_rain_frog', name: '雨ガエル', emoji: '🐸', rarity: 'D',
+        kind: 'instant', catchText: 'ケロケロ…と鳴きはじめると、空に雨雲が集まってきた。',
+        result: { emoji: '🌧️', title: '雨が降ってきた！', text: '雨ガエルはうれしそうに跳ねていった。雨の日は魚がよく釣れる。', gifts: [{ type: 'weather', id: 'rain', casts: 6 }, { type: 'bait', casts: 1, min: 5 }] }
+    },
+    {
+        id: 'wonder_teru', name: '迷子のてるてる坊主', emoji: '🌞', rarity: 'C',
+        kind: 'instant', catchText: '水にぬれたてるてる坊主。乾かして軒先に吊るしてみよう。',
+        result: { emoji: '☀️', title: '晴れた！', text: 'てるてる坊主がにっこり笑うと、雲がさーっと晴れていった。', gifts: [{ type: 'weather', id: 'sunny', casts: 8 }, { type: 'exp', levels: 0.05 }] }
+    },
+    {
+        id: 'wonder_weather_vane', name: '風見鶏', emoji: '🐓', rarity: 'C',
+        kind: 'buff', catchText: 'くるくる回る風見鶏。持っていると天気が変わりやすくなる。',
+        buff: { name: '風見鶏の気まぐれ', emoji: '🐓', casts: 12, effects: [{ type: 'weather_change', value: -0.6 }, { type: 'after_rain', value: 0.4 }] }
+    },
+    {
+        id: 'wonder_sundial', name: '日時計', emoji: '🕰️', rarity: 'C',
+        kind: 'instant', catchText: '古びた日時計。針を好きな時間に動かせるらしい。',
+        result: {
+            choice: {
+                prompt: '日時計の針をどこに合わせる？',
+                options: [
+                    { label: '🌅 朝にする', emoji: '🌅', title: '朝になった！', text: '東の空が明るくなってきた。', gifts: [{ type: 'band', id: 'morning' }] },
+                    { label: '☀️ 昼にする', emoji: '☀️', title: '昼になった！', text: 'お日さまが真上に来た。', gifts: [{ type: 'band', id: 'day' }] },
+                    { label: '🌇 夕方にする', emoji: '🌇', title: '夕方になった！', text: '空があかね色に染まった。', gifts: [{ type: 'band', id: 'evening' }] },
+                    { label: '🌙 夜にする', emoji: '🌙', title: '夜になった！', text: '星がまたたきはじめた。', gifts: [{ type: 'band', id: 'night' }] }
+                ]
+            }
+        }
+    },
+    {
+        id: 'wonder_snow_globe', name: 'スノードーム', emoji: '🏔️', rarity: 'B',
+        kind: 'instant', catchText: 'ふってみると、本物の雪が降りはじめた！',
+        result: {
+            emoji: '❄️', title: '雪が降ってきた！', text: 'しんしんと雪が積もる。なんだかヌシに会えそうな気がする。',
+            gifts: [{ type: 'weather', id: 'snow', casts: 8 }, { type: 'buff', buff: { name: '雪の静けさ', emoji: '❄️', casts: 8, effects: [{ type: 'title_boost', value: 2 }] } }]
+        }
+    },
+    {
+        id: 'wonder_compass', name: '系統羅針盤', emoji: '🧲', rarity: 'B',
+        kind: 'buff', catchText: '針が「いまの狙い目」の系統を指している。',
+        buff: { name: '羅針盤の導き', emoji: '🧲', casts: 10, effects: [{ type: 'focus_category', weightMult: 4, price: 0.3 }] }
+    },
+    {
+        id: 'wonder_boss_bait', name: 'ボスの好物', emoji: '🍖', rarity: 'B',
+        kind: 'buff', catchText: 'とてつもなく大きな骨付き肉。においにつられて何か来そう…',
+        buff: { name: 'ボスの好物', emoji: '🍖', casts: 10, effects: [{ type: 'boss_lure', value: 5 }] }
+    },
+    {
+        id: 'wonder_rainbow', name: '虹のかけら', emoji: '🌈', rarity: 'A',
+        kind: 'instant', catchText: '七色に光るかけら。手にすると空に虹がかかった。',
+        result: {
+            emoji: '🌈', title: '虹がかかった！', text: 'いろんなものが釣れそうな、ふしぎな予感がする。',
+            gifts: [{ type: 'money', casts: 4 }, { type: 'buff', buff: { name: '虹の加護', emoji: '🌈', casts: 10, effects: [{ type: 'rainbow_net', perKind: 0.05 }, { type: 'category_link', mult: 1.5, weight: 2 }] } }]
+        }
+    },
+    {
+        id: 'wonder_aurora_shard', name: 'オーロラのかけら', emoji: '💠', rarity: 'A',
+        kind: 'instant', catchText: 'ゆらめく光のかけら。空にかざすと…',
+        result: { emoji: '🌌', title: 'オーロラが出た！', text: '空いっぱいに光のカーテンが広がった。魔法や宇宙のものが釣れそうだ。', gifts: [{ type: 'weather', id: 'aurora', casts: 6 }] }
+    },
+    {
+        id: 'wonder_conch', name: 'よびだしのほら貝', emoji: '🐚', rarity: 'A',
+        kind: 'instant', catchText: 'ブオーと吹くと、水の底から返事が聞こえた…！',
+        result: { emoji: '👹', title: '何かが来る…！', text: 'ほら貝の音に応えて、大きな影が近づいてくる。', gifts: [{ type: 'boss' }, { type: 'buff', buff: { name: 'ほら貝の勇気', emoji: '🐚', casts: 1, effects: [{ type: 'catch_boost', value: 0.15 }] } }] }
+    },
+    {
+        id: 'wonder_star_chart', name: '星図のかけら', emoji: '🌌', rarity: 'A',
+        kind: 'collect', need: 3,
+        catchText: '星座が描かれた古い地図のかけら。3枚そろうと何かが起きそう。',
+        result: {
+            emoji: '🌠', title: '星図が完成した！', text: '夜空に星図と同じ星座が浮かび、流れ星がいっせいに降りはじめた！ 遠くで巨大な何かが鳴いている…',
+            gifts: [{ type: 'band', id: 'night' }, { type: 'weather', id: 'meteor', casts: 8 }, { type: 'boss', id: 'boss_star_whale' }]
+        }
+    },
+    {
+        id: 'wonder_weather_god', name: '天気の神様', emoji: '⛅', rarity: 'S',
+        kind: 'instant', catchText: '雲に乗った小さな神様が釣れた！「釣ってくれたお礼に、好きな天気にしてやろう」',
+        result: {
+            choice: {
+                prompt: '「どんな天気がよいかな？」',
+                options: [
+                    { label: '🌸 桜吹雪（ヌシが出やすい）', emoji: '🌸', title: '桜吹雪が舞った！', text: '花びらが水面をうめつくした。', gifts: [{ type: 'weather', id: 'sakura', casts: 12 }] },
+                    { label: '🌌 オーロラ（レアが出やすい）', emoji: '🌌', title: 'オーロラが出た！', text: '光のカーテンが空にかかった。', gifts: [{ type: 'weather', id: 'aurora', casts: 12 }] },
+                    { label: '🌠 流星群（宇宙・宝箱）', emoji: '🌠', title: '流星群だ！', text: '夜になり、星がつぎつぎに流れはじめた。', gifts: [{ type: 'band', id: 'night' }, { type: 'weather', id: 'meteor', casts: 12 }] },
+                    { label: '⛈️ 雷雨（売値アップ）', emoji: '⛈️', title: '雷雨になった！', text: 'ゴロゴロ…空が荒れてきた。', gifts: [{ type: 'weather', id: 'storm', casts: 12 }] }
+                ]
+            }
+        }
     }
 ];
 

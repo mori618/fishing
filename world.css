@@ -1,0 +1,399 @@
+/* ========================================
+   天気・ゲーム内時間・ボス（js/WorldManager.js / js/BossManager.js）
+   ======================================== */
+
+#fishing-screen {
+    transition: background 1.2s ease;
+}
+
+/* ---------- 右上の「時間帯・天気」表示 ---------- */
+.world-pill {
+    font: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    padding: 6px 10px;
+    min-width: 84px;
+    background: linear-gradient(135deg, #a1887f 0%, #8d6e63 100%);
+    border: 3px solid #4e342e;
+    border-radius: 16px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3), inset 0 2px 4px rgba(255, 255, 255, 0.3);
+    color: #efebe9;
+    text-align: left;
+}
+.world-pill:active { transform: scale(0.96); }
+.world-pill[data-band="night"] {
+    background: linear-gradient(135deg, #4a4f7a 0%, #2e3256 100%);
+    border-color: #1b1d36;
+}
+.wp-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+    line-height: 1.25;
+}
+.wp-emoji { font-size: 1rem; width: 1.2em; text-align: center; }
+.wp-text { flex: 1; }
+.wp-dots {
+    font-size: 0.45rem;
+    letter-spacing: 1px;
+    color: #ffe082;
+    opacity: 0.9;
+}
+.wp-lock { font-size: 0.7rem; }
+.wp-focus {
+    font-size: 0.72rem;
+    color: #ffe082;
+    border-top: 1px dashed rgba(255, 255, 255, 0.3);
+    padding-top: 2px;
+}
+
+/* ---------- 空（太陽・月・星・オーロラ・流れ星） ---------- */
+.world-sky {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 30%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+.ws-body {
+    position: absolute;
+    width: 0;
+    height: 0;
+    transition: left 1.6s ease, top 1.6s ease, opacity 1s ease;
+}
+.ws-sun, .ws-moon {
+    position: absolute;
+    left: -24px;
+    top: -24px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    transition: opacity 1s ease;
+    opacity: 0;
+}
+.ws-sun {
+    background: radial-gradient(circle at 50% 50%, #fffbe6 0%, #ffe066 45%, #ffb703 70%);
+    box-shadow: 0 0 30px 12px rgba(255, 221, 87, 0.55), 0 0 80px 30px rgba(255, 200, 80, 0.25);
+}
+.ws-body[data-band="morning"] .ws-sun {
+    background: radial-gradient(circle, #fff3d6 0%, #ffb067 55%, #ff8c42 75%);
+    box-shadow: 0 0 30px 14px rgba(255, 160, 90, 0.55);
+}
+.ws-body[data-band="evening"] .ws-sun {
+    background: radial-gradient(circle, #ffe0c2 0%, #ff7b4a 55%, #e2483d 78%);
+    box-shadow: 0 0 34px 16px rgba(255, 110, 70, 0.6);
+    transform: scale(1.15);
+}
+.ws-moon {
+    left: -20px;
+    top: -20px;
+    width: 40px;
+    height: 40px;
+    background: radial-gradient(circle at 38% 38%, #fffef2 0%, #f1eecf 55%, #cfcaa6 100%);
+    box-shadow: 0 0 22px 8px rgba(255, 252, 220, 0.35);
+}
+/* 欠けた部分（三日月っぽく） */
+.ws-moon::after {
+    content: '';
+    position: absolute;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    top: -6px;
+    left: 12px;
+    background: #1d2550;
+    opacity: 0.85;
+}
+.ws-body[data-kind="sun"] .ws-sun { opacity: 1; }
+.ws-body[data-kind="moon"] .ws-moon { opacity: 1; }
+/* 悪天候は雲に隠れてぼんやり */
+.world-sky[data-weather="cloudy"] .ws-body,
+.world-sky[data-weather="snow"] .ws-body { opacity: 0.45; }
+.world-sky[data-weather="rain"] .ws-body,
+.world-sky[data-weather="fog"] .ws-body { opacity: 0.25; }
+.world-sky[data-weather="storm"] .ws-body { opacity: 0.08; }
+
+.ws-stars {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 1.5s ease;
+    background-image:
+        radial-gradient(1.5px 1.5px at 8% 20%, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 22% 62%, #fff 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 35% 15%, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 47% 45%, #fff 50%, transparent 51%),
+        radial-gradient(2px 2px at 58% 22%, #fffbe0 50%, transparent 51%),
+        radial-gradient(1px 1px at 66% 70%, #fff 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 74% 35%, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 83% 12%, #fff 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 92% 55%, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 15% 85%, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 52% 80%, #fff 50%, transparent 51%),
+        radial-gradient(1px 1px at 88% 82%, #fff 50%, transparent 51%);
+    animation: wsTwinkle 4s ease-in-out infinite alternate;
+}
+.world-sky[data-band="night"] .ws-stars { opacity: 1; }
+.world-sky[data-band="evening"] .ws-stars { opacity: 0.35; }
+.world-sky[data-band="night"][data-weather="rain"] .ws-stars,
+.world-sky[data-band="night"][data-weather="storm"] .ws-stars,
+.world-sky[data-band="night"][data-weather="fog"] .ws-stars,
+.world-sky[data-band="night"][data-weather="snow"] .ws-stars { opacity: 0.15; }
+@keyframes wsTwinkle { from { filter: brightness(0.8); } to { filter: brightness(1.3); } }
+
+.ws-aurora {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 2s ease;
+}
+.ws-aurora span {
+    position: absolute;
+    left: -20%;
+    width: 140%;
+    height: 45%;
+    top: 8%;
+    background: linear-gradient(90deg, transparent, rgba(90, 255, 170, 0.55), rgba(120, 200, 255, 0.45), rgba(200, 120, 255, 0.4), transparent);
+    filter: blur(14px);
+    border-radius: 50%;
+    animation: wsAurora 9s ease-in-out infinite alternate;
+}
+.ws-aurora span + span {
+    top: 30%;
+    height: 35%;
+    animation-duration: 12s;
+    animation-delay: -4s;
+    opacity: 0.7;
+}
+.world-sky[data-weather="aurora"] .ws-aurora { opacity: 1; }
+@keyframes wsAurora {
+    0% { transform: translateX(-8%) skewX(-12deg) scaleY(0.9); }
+    100% { transform: translateX(8%) skewX(12deg) scaleY(1.2); }
+}
+
+.ws-meteors { position: absolute; inset: 0; opacity: 0; }
+.world-sky[data-weather="meteor"] .ws-meteors { opacity: 1; }
+.ws-meteors i {
+    position: absolute;
+    top: 5%;
+    left: 70%;
+    width: 90px;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.95), transparent);
+    border-radius: 2px;
+    transform: rotate(-30deg);
+    animation: wsMeteor 2.6s linear infinite;
+}
+.ws-meteors i:nth-child(2) { left: 40%; top: 0; animation-delay: -0.9s; animation-duration: 3.1s; }
+.ws-meteors i:nth-child(3) { left: 95%; top: 15%; animation-delay: -1.8s; animation-duration: 2.2s; }
+@keyframes wsMeteor {
+    0% { transform: rotate(-30deg) translateX(0); opacity: 0; }
+    10% { opacity: 1; }
+    60% { opacity: 0; }
+    100% { transform: rotate(-30deg) translateX(-420px); opacity: 0; }
+}
+
+/* 雲の色（天気） */
+.sky-clouds[data-weather] .cloud { transition: background 1s ease; }
+.sky-clouds[data-weather="cloudy"] .cloud { background: rgba(225, 228, 235, 0.7); }
+.sky-clouds[data-weather="rain"] .cloud,
+.sky-clouds[data-weather="snow"] .cloud { background: rgba(160, 168, 180, 0.8); }
+.sky-clouds[data-weather="storm"] .cloud { background: rgba(80, 86, 100, 0.9); }
+.sky-clouds[data-weather="fog"] .cloud { background: rgba(235, 238, 240, 0.6); }
+.sky-clouds[data-weather="aurora"] .cloud,
+.sky-clouds[data-weather="meteor"] .cloud { opacity: 0.15; }
+#fishing-screen[data-band="night"] .cloud { filter: blur(8px) brightness(0.45); }
+
+/* ---------- 雨・雪・桜・霧・稲光（画面全体） ---------- */
+.world-fx {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+}
+.wf-rain {
+    position: absolute;
+    inset: -20% -10%;
+    background-image: repeating-linear-gradient(105deg,
+        transparent 0 18px,
+        rgba(200, 220, 255, 0.35) 18px 19px,
+        transparent 19px 41px);
+    background-size: 100% 90px;
+    animation: wfRain 0.45s linear infinite;
+}
+.wf-rain2 {
+    opacity: 0.6;
+    background-size: 100% 130px;
+    animation-duration: 0.7s;
+    transform: translateX(13px);
+}
+#fishing-screen[data-weather="storm"] .wf-rain { animation-duration: 0.3s; }
+@keyframes wfRain { from { background-position: 0 0; } to { background-position: -24px 90px; } }
+
+.wf-snow {
+    position: absolute;
+    inset: -10%;
+    background-image:
+        radial-gradient(3px 3px at 10% 20%, #fff 50%, transparent 51%),
+        radial-gradient(2px 2px at 30% 60%, #fff 50%, transparent 51%),
+        radial-gradient(3px 3px at 55% 30%, #fff 50%, transparent 51%),
+        radial-gradient(2px 2px at 75% 75%, #fff 50%, transparent 51%),
+        radial-gradient(2.5px 2.5px at 90% 40%, #fff 50%, transparent 51%);
+    background-size: 160px 160px;
+    animation: wfSnow 7s linear infinite;
+    opacity: 0.85;
+}
+.wf-snow2 { background-size: 230px 230px; animation-duration: 11s; opacity: 0.6; }
+@keyframes wfSnow { from { background-position: 0 0; } to { background-position: 40px 160px; } }
+
+.wf-fog {
+    position: absolute;
+    inset: 0 -50%;
+    background: radial-gradient(ellipse at 30% 40%, rgba(240, 244, 248, 0.55), transparent 60%),
+                radial-gradient(ellipse at 75% 60%, rgba(235, 240, 245, 0.45), transparent 55%);
+    animation: wfFog 22s ease-in-out infinite alternate;
+}
+.wf-fog2 { opacity: 0.6; animation-duration: 30s; animation-direction: alternate-reverse; top: 20%; }
+@keyframes wfFog { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+
+.wf-petal {
+    position: absolute;
+    top: -6%;
+    width: 10px;
+    height: 8px;
+    background: radial-gradient(circle at 30% 30%, #ffe4ee, #ffb3cb);
+    border-radius: 80% 0 80% 0;
+    animation: wfPetal 7s linear infinite;
+    opacity: 0.9;
+}
+@keyframes wfPetal {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(-30px, 28vh) rotate(160deg); }
+    50% { transform: translate(18px, 55vh) rotate(320deg); }
+    100% { transform: translate(-40px, 110vh) rotate(640deg); }
+}
+
+.wf-flash {
+    position: absolute;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.85);
+    opacity: 0;
+}
+.wf-flash.on { animation: wfFlash 0.7s ease-out; }
+@keyframes wfFlash {
+    0% { opacity: 0; }
+    8% { opacity: 0.9; }
+    16% { opacity: 0.1; }
+    24% { opacity: 0.7; }
+    100% { opacity: 0; }
+}
+
+/* 動きを減らす設定のときは止める */
+@media (prefers-reduced-motion: reduce) {
+    .wf-rain, .wf-snow, .wf-fog, .wf-petal, .ws-aurora span, .ws-meteors i, .ws-stars { animation: none !important; }
+}
+
+/* ---------- 天気パネル ---------- */
+.world-panel .wonder-card { text-align: left; }
+.world-panel .wonder-title { text-align: center; }
+.world-sec {
+    background: rgba(62, 39, 35, 0.35);
+    border-radius: 12px;
+    padding: 8px 10px;
+    margin: 8px 0;
+}
+.world-sec-head {
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 6px;
+}
+.world-sec-head span {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #ffe082;
+    white-space: nowrap;
+}
+.world-sec-body {
+    font-size: 0.85rem;
+    line-height: 1.5;
+    margin-top: 2px;
+}
+.world-sec-weights {
+    font-size: 0.75rem;
+    color: #ffe0b2;
+    margin-top: 3px;
+    line-height: 1.6;
+}
+.world-boss-btn {
+    display: block;
+    width: 100%;
+    margin: 10px 0 4px;
+    padding: 10px;
+    font: inherit;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(135deg, #8e2c2c, #5c1a1a);
+    border: 3px solid #3e1010;
+    border-radius: 14px;
+    cursor: pointer;
+}
+
+/* ---------- ボス ---------- */
+.gauge-battle.boss-battle {
+    border-color: #b71c1c !important;
+    box-shadow: 0 0 24px rgba(255, 60, 60, 0.55);
+}
+.gauge-battle.boss-battle .gauge-battle-title { color: #ffcdd2; }
+.boss-name { color: #ffeb3b; }
+.boss-hp {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin: 4px 0 6px;
+}
+.boss-hp-pip {
+    width: 22px;
+    height: 10px;
+    border-radius: 5px;
+    background: #e53935;
+    border: 2px solid #4a0d0d;
+    box-shadow: 0 0 6px rgba(255, 80, 80, 0.6);
+}
+.boss-hp-pip.done { background: #555; box-shadow: none; opacity: 0.6; }
+#gauge-indicator.boss-hidden { opacity: 0 !important; }
+.gauge-battle.boss-flash { animation: bossFlash 0.35s ease-out; }
+@keyframes bossFlash {
+    0% { filter: brightness(2.2); }
+    100% { filter: brightness(1); }
+}
+.boss-catch-card .wonder-catch-emoji { font-size: 4rem; }
+.boss-row small {
+    display: block;
+    font-size: 0.7rem;
+    opacity: 0.85;
+    font-weight: 500;
+}
+.boss-row.unknown { opacity: 0.75; }
+.gauge-battle.boss-battle .gauge-battle-title {
+    font-size: clamp(1rem, 5vw, 1.35rem);
+    white-space: nowrap;
+}
+/* ボスのごほうびカードは縦に長いので、左上のステータスを隠す */
+#fishing-screen:has(.boss-catch-card) .floating-status-left { opacity: 0; pointer-events: none; }
+/* 結果カードが出ている間は、右上の天気表示を隠す（カードに重ならないように） */
+#fishing-screen:has(#result-overlay) .world-pill { opacity: 0; pointer-events: none; }
+#fishing-screen:has(.wonder-catch-card) .floating-status-left { opacity: 0; pointer-events: none; }
+/* 夜の霧は暗めに */
+#fishing-screen[data-band="night"] .wf-fog { opacity: 0.4; }
