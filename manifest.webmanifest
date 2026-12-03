@@ -1,0 +1,14 @@
+{
+  "name": "フィッシング・エボリューション",
+  "short_name": "フィッシング",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#3a241a",
+  "theme_color": "#3a241a",
+  "icons": [
+    { "src": "images/app/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "images/app/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

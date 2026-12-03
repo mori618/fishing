@@ -33,7 +33,7 @@ const SkillInventoryManager = {
             </div>
             <div class="filter-sort-row">
                 <select class="skill-filter-tier">
-                    <option value="all">すべてのTier</option>
+                    <option value="all">すべて</option>
                     <option value="1">Tier 1</option>
                     <option value="2">Tier 2</option>
                     <option value="3">Tier 3</option>
@@ -41,15 +41,15 @@ const SkillInventoryManager = {
                 <select class="skill-sort">
                     <option value="tier-desc">Tierが高い順</option>
                     <option value="tier-asc">Tierが低い順</option>
-                    <option value="name-asc">名前 (A-Z)</option>
+                    <option value="name-asc">名前順</option>
                 </select>
             </div>
             <div class="skill-stats-info" style="color: var(--text-secondary); font-size: 12px; margin-top: 4px;">
-                <span class="skill-total-count">Total: 0</span> / 
+                <span class="skill-total-count">所持: 0</span> / 
                 <span class="skill-equipped-count">装備: 0/0</span>
             </div>
         </div>
-        <div class="shop-content" style="flex: 1; overflow-y: auto;">
+        <div class="skill-list-area">
             <div class="skills-grid"></div>
         </div>
     `,
@@ -149,7 +149,7 @@ const SkillInventoryManager = {
         }
 
         // 統計情報の更新
-        totalCountSpan.textContent = `Total: ${instances.length}`;
+        totalCountSpan.textContent = `所持: ${instances.length}`;
         equippedCountSpan.textContent = `装備: ${GameState.equippedSkills.length}/${GameState.getSkillSlots()}`;
 
         // フィルタリング

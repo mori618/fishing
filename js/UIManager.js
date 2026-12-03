@@ -624,7 +624,7 @@ const UIManager = {
 
             extraRewardsHtml = `
                 <div class="extra-rewards-section">
-                    <div class="extra-rewards-title">BONUS REWARDS</div>
+                    <div class="extra-rewards-title">おまけ</div>
                     <div class="extra-rewards-list">
                         ${rewardItemsHtml}
                     </div>
@@ -635,7 +635,7 @@ const UIManager = {
         fishingArea.innerHTML = `
             <div class="result-overlay success" id="result-overlay">
                 <div class="result-card rarity-${fish.rarity}">
-                    <div class="card-header">NEW CATCH!</div>
+                    <div class="card-header">釣れた！</div>
                     
                     <div class="result-animation">
                         <div class="icon-circle rarity-${fish.rarity}">
@@ -649,26 +649,26 @@ const UIManager = {
 
                     <div class="result-content">
                         <div class="rank-display">
-                            <span class="rank-label">RANK</span>
+                            <span class="rank-label">ランク</span>
                             <span class="rank-char rarity-${fish.rarity}">${fish.rarity}</span>
                         </div>
                         <h2 class="fish-name">${fish.name}</h2>
                         
                         <div class="stats-grid">
                             <div class="stat-item">
-                                <span class="label">POWER</span>
+                                <span class="label">パワー</span>
                                 <span class="value">${fish.power}</span>
                             </div>
                             <div class="stat-item">
-                                <span class="label">VALUE</span>
-                                <span class="value">¥${fish.price.toLocaleString()}</span>
+                                <span class="label">売値</span>
+                                <span class="value">${fish.price.toLocaleString()} G</span>
                             </div>
                         </div>
 
                         ${extraRewardsHtml}
                     </div>
                     
-                    <div class="tap-hint">TAP TO CLOSE</div>
+                    <div class="tap-hint">タップで閉じる</div>
                 </div>
             </div>
         `;
@@ -691,7 +691,7 @@ const UIManager = {
         fishingArea.innerHTML = `
             <div class="result-overlay failed" id="result-overlay">
                 <div class="result-card type-failed">
-                    <div class="card-header">ESCAPED...</div>
+                    <div class="card-header">逃げられた…</div>
                     
                     <div class="result-animation">
                         <div class="icon-circle type-failed">
@@ -707,7 +707,7 @@ const UIManager = {
                         </p>
                     </div>
                     
-                    <div class="tap-hint">TAP TO CLOSE</div>
+                    <div class="tap-hint">タップで閉じる</div>
                 </div>
             </div>
         `;
@@ -843,14 +843,14 @@ const UIManager = {
 
         overlay.innerHTML = `
             <div class="result-card gacha-card">
-                <div class="card-header">GACHA RESULT</div>
+                <div class="card-header">ガチャ結果</div>
                 <div class="result-animation">${this.chestArtHtml({ id: 'gacha_chest' })}</div>
                 
                 <div class="gacha-items-grid">
                     ${itemsHtml}
                 </div>
 
-                <div class="tap-hint">TAP TO CLOSE</div>
+                <div class="tap-hint">タップで閉じる</div>
             </div>
         `;
 
@@ -894,10 +894,22 @@ const UIManager = {
                 className = 'curse';
             }
 
+            // 生成した絵があるものは絵で出す（お金・チケット・餌・スキル）
+            let art = '';
+            if (item.type === 'money' || item.type === 'refund') art = '<img class="loot-img" src="images/ui/icon_coin.webp" alt="">';
+            else if (item.type === 'ticket') { art = '<img class="loot-img" src="images/ui/icon_ticket.webp" alt="">'; className = 'item'; }
+            else if (item.type === 'bait') art = '<img class="loot-img" src="images/ui/icon_worm.webp" alt="">';
+            else if (item.type === 'skill' && typeof Art !== 'undefined') {
+                const sk = (GAME_DATA.SKILLS || []).find(x => x.id === item.id || x.name === item.name);
+                if (sk) art = Art.skillIcon(sk);
+            }
+            else if (item.type === 'curse') art = '<img class="loot-img" src="images/icon/ms_boss.webp" alt="">';
+            else if (item.type === 'extra') art = '<img class="loot-img" src="images/icon/ms_chest.webp" alt="">';
+
             return `
                 <div class="loot-item ${className}">
-                    <div class="loot-icon">
-                        <span class="material-icons">${icon}</span>
+                    <div class="loot-icon ${art ? 'has-art' : ''}">
+                        ${art || `<span class="material-icons">${icon}</span>`}
                     </div>
                     <div class="loot-info">
                         <div class="loot-name">${item.name}</div>
@@ -910,7 +922,7 @@ const UIManager = {
         fishingArea.innerHTML = `
             <div class="result-overlay treasure-result" id="result-overlay">
                 <div class="result-card rarity-${chest.treasureType}">
-                    <div class="card-header">TREASURE!${chest.isNewChest ? '<span class="chest-new">NEW!</span>' : ''}</div>
+                    <div class="card-header">お宝ゲット！${chest.isNewChest ? '<span class="chest-new">NEW!</span>' : ''}</div>
                     
                     <div class="result-animation">
                         ${this.chestArtHtml(chest)}
@@ -924,7 +936,7 @@ const UIManager = {
                         </div>
                     </div>
                     
-                    <div class="tap-hint">TAP TO CLOSE</div>
+                    <div class="tap-hint">タップで閉じる</div>
                 </div>
             </div>
         `;
@@ -1022,12 +1034,12 @@ const UIManager = {
         // ショップ画面の所持金も更新
         const shopMoneyDisplay = document.getElementById('shop-money-display');
         if (shopMoneyDisplay) {
-            shopMoneyDisplay.textContent = `¥${GameState.money.toLocaleString()}`;
+            shopMoneyDisplay.textContent = `${GameState.money.toLocaleString()} G`;
         }
         // カジノ画面の所持金も更新
         const casinoMoneyDisplay = document.getElementById('casino-money-display');
         if (casinoMoneyDisplay) {
-            casinoMoneyDisplay.textContent = `¥${GameState.money.toLocaleString()}`;
+            casinoMoneyDisplay.textContent = `${GameState.money.toLocaleString()} G`;
         }
 
         // パワー表示も更新
@@ -1171,7 +1183,7 @@ const UIManager = {
             return `
                     <div class="option ${canBuy ? '' : 'disabled'}" data-amount="${pack.count}">
                         <span class="amount">${pack.count}個</span>
-                        <span class="price">¥${price.toLocaleString()}</span>
+                        <span class="price">${price.toLocaleString()} G</span>
                     </div>`;
         }).join('');
 
@@ -1179,7 +1191,7 @@ const UIManager = {
             <div class="modal-content">
                 <h3>餌を購入</h3>
                 <p>餌を多く使うほど、高ランクの魚が釣れやすくなります。</p>
-                <p>所持: ${GameState.baitStock.toLocaleString()}個 ／ 所持金: ¥${GameState.money.toLocaleString()}</p>
+                <p>所持: ${GameState.baitStock.toLocaleString()}個 ／ 所持金: ${GameState.money.toLocaleString()} G</p>
 
                 <div class="purchase-options">${optionsHtml}
                 </div>
@@ -1226,7 +1238,8 @@ const UIManager = {
         // ボート要素
         const boat = document.createElement('div');
         boat.className = 'event-boat';
-        boat.innerHTML = '<span class="material-icons game-boat">sailing</span>';
+        // 生成した船の絵（images/port/）。専用の絵 images/ui/event_ship.webp があればそちらを使う
+        boat.innerHTML = '<img class="game-boat-img" src="images/ui/event_ship.webp" alt="" draggable="false" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'images/port/ship_2.webp\';}else{this.remove();}">';
         container.appendChild(boat);
 
         // クリーンアップ
@@ -1465,7 +1478,8 @@ const UIManager = {
         handle.classList.add('spinning');
         const clam = document.getElementById('gacha-clam');
         const order = ['C', 'B', 'A', 'S'];
-        const best = (results || []).reduce((m, r) => Math.max(m, order.indexOf(r.rarity || 'C')), 0);
+        const rarityOf = r => r.rarity || ['D', 'C', 'B', 'A', 'S'][r.tier] || 'C';
+        const best = (results || []).reduce((m, r) => Math.max(m, order.indexOf(rarityOf(r))), 0);
         if (clam) {
             clam.className = 'gacha-clam is-shaking';
             clam.dataset.rarity = order[Math.max(0, best)];
@@ -1526,7 +1540,8 @@ const UIManager = {
             const ownedCount = GameState.getSkillCount(item.id);
 
             const card = document.createElement('div');
-            card.className = `gacha-result-card rarity-${item.rarity || 'C'} ${item.isNew ? 'is-new' : ''}`;
+            const rarity = item.rarity || ['D', 'C', 'B', 'A', 'S'][item.tier] || 'C';
+            card.className = `gacha-result-card rarity-${rarity} ${item.isNew ? 'is-new' : ''}`;
 
             card.innerHTML = `
                 <div class="item-icon">

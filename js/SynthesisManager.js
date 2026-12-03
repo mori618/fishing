@@ -13,7 +13,7 @@ const SynthesisManager = {
         const moneyDisplay = document.getElementById('synthesis-money-display');
         if (!container) return;
 
-        moneyDisplay.textContent = `¥${GameState.money.toLocaleString()}`;
+        moneyDisplay.textContent = `${GameState.money.toLocaleString()} G`;
 
         let html = `
             <div class="synthesis-container">

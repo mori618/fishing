@@ -271,20 +271,20 @@ const VfxManager = {
         }, 250);
     },
 
-    // 「¥4,000」のような数字を 0 から数え上げる
+    // 「4,000 G」のような金額を 0 から数え上げる
     countUp(card, ms = 650) {
         if (this.reduced) return;
-        const els = Array.from(card.querySelectorAll('*')).filter(el => el.children.length === 0 && /^[¥￥]\s?[\d,]+$/.test(el.textContent.trim()));
+        const els = Array.from(card.querySelectorAll('*')).filter(el => el.children.length === 0 && /^[\d,]+\s?G$/.test(el.textContent.trim()));
         els.forEach(el => {
             const text = el.textContent.trim();
             const target = parseInt(text.replace(/[^\d]/g, ''), 10);
             if (!(target > 0)) return;
-            const prefix = text.match(/^[¥￥]\s?/)[0];
+            const suffix = text.match(/\s?G$/)[0];
             const start = performance.now();
             const step = now => {
                 const k = Math.min(1, (now - start) / ms);
                 const v = Math.round(target * (1 - Math.pow(1 - k, 3)));
-                el.textContent = prefix + v.toLocaleString();
+                el.textContent = v.toLocaleString() + suffix;
                 if (k < 1) requestAnimationFrame(step);
             };
             requestAnimationFrame(step);

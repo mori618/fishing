@@ -553,7 +553,7 @@ const WonderManager = {
             <h2 class="wonder-title">${res.title || ''}</h2>
             <p class="wonder-text">${res.text || ''}</p>
             ${this.giftsHtml(lines)}
-            <div class="tap-hint">TAP TO CLOSE</div>
+            <div class="tap-hint">タップで閉じる</div>
         `);
         if (typeof SoundManager !== 'undefined' && SoundManager.play) { try { SoundManager.play('success', { rarity: item.rarity }); } catch (e) { /* 無音でOK */ } }
         if (typeof FxManager !== 'undefined' && FxManager.confetti && lines.length) {
@@ -599,14 +599,14 @@ const WonderManager = {
                     </div>
                     <div class="result-content">
                         <div class="rank-display">
-                            <span class="rank-label">RANK</span>
+                            <span class="rank-label">ランク</span>
                             <span class="rank-char rarity-${w.rarity}">${w.rarity}</span>
                         </div>
                         <h2 class="fish-name">${w.name}</h2>
                         <p class="wonder-catch-text">${w.catchText || ''}</p>
                         ${note ? `<div class="wonder-catch-note">${note}</div>` : ''}
                     </div>
-                    <div class="tap-hint">TAP TO CLOSE</div>
+                    <div class="tap-hint">タップで閉じる</div>
                 </div>
             </div>`;
         if (typeof FxManager !== 'undefined') {

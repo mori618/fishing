@@ -31,7 +31,7 @@ const CasinoManager = {
 
         // 所持金の表示更新
         const moneyDisplay = document.getElementById('casino-money-display');
-        if (moneyDisplay) moneyDisplay.textContent = `¥${GameState.money.toLocaleString()}`;
+        if (moneyDisplay) moneyDisplay.textContent = `${GameState.money.toLocaleString()} G`;
 
         // タブナビゲーション
         const tabsContainer = document.createElement('div');
@@ -78,40 +78,24 @@ const CasinoManager = {
             </div>`;
         };
 
+        const row = (cls, title, desc, vals) => `
+            <div class="rule-row ${cls}">
+                <div class="rule-text"><div class="rule-title">${title}</div><div class="rule-desc">${desc}</div></div>
+                ${getDiceHtml(vals)}
+            </div>`;
         container.innerHTML = `
-            <div id="chinchiro-container" style="background: transparent; box-shadow: none; border: none; padding: 0;">
-                <div style="padding: 20px; color: #fff;">
-                    <h3 style="text-align: center; margin-bottom: 20px; color: #ffd700;">チンチロリン ルール</h3>
-                    
-                    <div style="background: rgba(0,0,0,0.5); padding: 15px; border-radius: 10px; margin-bottom: 15px;">
-                        <h4 style="margin-bottom: 10px; border-bottom: 1px solid #555; padding-bottom: 5px;">基本ルール</h4>
-                        <p style="font-size: 0.9em; line-height: 1.6;">
-                            親（胴元）と子（あなた）がサイコロを3つ振って、出た目で勝負します。<br>
-                            3回まで挑戦でき、役が出た時点で確定します。3回とも「目なし」の場合は負け扱いとなります。
-                        </p>
-                    </div>
-
-                    <div style="display: grid; gap: 10px;">
-                        ${this._createRuleRow('ピンゾロ (1-1-1)', '最強の役。配当 <span style="font-weight:bold;color:#fff;">5倍</span>', '#ffd700', getDiceHtml([1, 1, 1]))}
-                        ${this._createRuleRow('アラシ (N-N-N)', 'ゾロ目 (1以外)。配当 <span style="font-weight:bold;color:#fff;">3倍</span>', '#c0c0c0', getDiceHtml([3, 3, 3]))}
-                        ${this._createRuleRow('シゴロ (4-5-6)', '順子。配当 <span style="font-weight:bold;color:#fff;">2倍</span>', '#ff6464', getDiceHtml([4, 5, 6]))}
-                        ${this._createRuleRow('通常の目 (N-N-M)', 'ペア以外の数字が強さ。配当 1倍', '#64c8ff', getDiceHtml([6, 6, 4]))}
-                        ${this._createRuleRow('ヒフミ (1-2-3)', '最弱の役。支払い <span style="font-weight:bold;color:#ff4444;">2倍</span>', '#ff4444', getDiceHtml([1, 2, 3]))}
-                        ${this._createRuleRow('目なし', '役なし。支払い 1倍', '#888', getDiceHtml([1, 4, 5]))}
-                    </div>
+            <div class="casino-rules">
+                <h3 class="rules-h">チンチロのルール</h3>
+                <div class="rules-basic">
+                    胴元とあなたがサイコロを3つ振り、出た目の強さで勝負します。
+                    1回の勝負で3回まで振れて、役が出たらそこで決まり。3回とも「目なし」なら負けです。
                 </div>
-            </div>
-        `;
-    },
-
-    _createRuleRow(title, desc, color, diceHtml) {
-        return `
-            <div style="background: rgba(${this._hexToRgb(color)}, 0.2); padding: 10px; border-radius: 8px; border-left: 4px solid ${color}; display: flex; justify-content: space-between; align-items: center;">
-                <div>
-                    <div style="font-weight: bold; color: ${color};">${title}</div>
-                    <div style="font-size: 0.9em;">${desc}</div>
-                </div>
-                ${diceHtml}
+                ${row('r-pinzoro', 'ピンゾロ（1・1・1）', 'いちばん強い。配当 <b>5倍</b>', [1, 1, 1])}
+                ${row('r-arashi', 'アラシ（ゾロ目）', '1以外のゾロ目。配当 <b>3倍</b>', [3, 3, 3])}
+                ${row('r-shigoro', 'シゴロ（4・5・6）', '配当 <b>2倍</b>', [4, 5, 6])}
+                ${row('r-normal', 'ふつうの目', '2つそろうと、残り1つの数が強さ。配当 1倍', [6, 6, 4])}
+                ${row('r-hifumi', 'ヒフミ（1・2・3）', 'いちばん弱い。支払い <b>2倍</b>', [1, 2, 3])}
+                ${row('r-menashi', '目なし', '役がない。支払い 1倍', [1, 4, 5])}
             </div>
         `;
     },
@@ -204,9 +188,9 @@ const CasinoManager = {
 
         // Prev Button
         if (this.currentBetPage > 0) {
-            html += `<button class="bet-btn nav-btn" onclick="CasinoManager.switchBetPage(-1)">◀</button>`;
+            html += `<button class="bet-btn nav-btn" onclick="CasinoManager.switchBetPage(-1)" aria-label="前"><span class="material-icons">chevron_left</span></button>`;
         } else {
-            html += `<button class="bet-btn nav-btn disabled" disabled>◀</button>`;
+            html += `<button class="bet-btn nav-btn disabled" disabled aria-label="前"><span class="material-icons">chevron_left</span></button>`;
         }
 
         // Amount Buttons
@@ -217,9 +201,9 @@ const CasinoManager = {
 
         // Next Button
         if (this.currentBetPage < maxPage) {
-            html += `<button class="bet-btn nav-btn" onclick="CasinoManager.switchBetPage(1)">▶</button>`;
+            html += `<button class="bet-btn nav-btn" onclick="CasinoManager.switchBetPage(1)" aria-label="次"><span class="material-icons">chevron_right</span></button>`;
         } else {
-            html += `<button class="bet-btn nav-btn disabled" disabled>▶</button>`;
+            html += `<button class="bet-btn nav-btn disabled" disabled aria-label="次"><span class="material-icons">chevron_right</span></button>`;
         }
 
         container.innerHTML = html;
@@ -454,7 +438,7 @@ const CasinoManager = {
             moneyChange = this.currentBet * multiplier;
             const profitStr = moneyChange.toLocaleString();
             if (resultText) {
-                resultText.innerHTML = `勝利！ <span class="mult-display">(x${multiplier})</span><br><span style="font-size: 0.5em; color: #4ade80;">+${profitStr} G</span>`;
+                resultText.innerHTML = `<span class="res-main">勝利！</span><span class="mult-display">配当 ×${multiplier}</span><span class="res-money plus">+${profitStr} G</span>`;
                 resultText.className = "result-text win";
             }
             this.setMessage("ちっ...運がいい野郎だ。");
@@ -462,13 +446,13 @@ const CasinoManager = {
             moneyChange = -this.currentBet * multiplier;
             const lossStr = Math.abs(moneyChange).toLocaleString();
             if (resultText) {
-                resultText.innerHTML = `敗北... <span class="mult-display">(x${multiplier})</span><br><span style="font-size: 0.5em; color: #f87171;">-${lossStr} G</span>`;
+                resultText.innerHTML = `<span class="res-main">敗北…</span><span class="mult-display">支払い ×${multiplier}</span><span class="res-money minus">-${lossStr} G</span>`;
                 resultText.className = "result-text lose";
             }
             this.setMessage("へへっ、これが実力の差ってやつよ。");
         } else {
             if (resultText) {
-                resultText.textContent = "引き分け";
+                resultText.innerHTML = '<span class="res-main">引き分け</span>';
                 resultText.className = "result-text draw";
             }
             this.setMessage("痛み分けか。次で決めるぜ。");

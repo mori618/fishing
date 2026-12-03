@@ -350,7 +350,7 @@ const BossManager = {
                         <p class="wonder-catch-text">${b.defeat}</p>
                         <div class="wonder-gifts"><div class="wonder-gifts-title">${first ? 'はじめてのごほうび（2倍）' : 'ごほうび'}</div>${lines.map(l => `<div class="wonder-gift">${l}</div>`).join('')}</div>
                     </div>
-                    <div class="tap-hint">TAP TO CLOSE</div>
+                    <div class="tap-hint">タップで閉じる</div>
                 </div>
             </div>`;
         if (typeof FxManager !== 'undefined') {
