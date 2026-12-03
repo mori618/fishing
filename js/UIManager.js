@@ -1394,7 +1394,7 @@ const UIManager = {
             '最大釣り上げサイズ': GameState.biggestFish ? `${GameState.biggestFish.name} (${GameState.biggestFish.power})` : 'なし',
             'カジノ累計勝利額': `${GameState.casinoTotalWin.toLocaleString()} G`,
             'カジノ累計敗北額': `${GameState.casinoTotalLoss.toLocaleString()} G`,
-            'ガシャチケット所持数': `${GameState.gachaTickets} 枚`
+            'ガシャチケット': `${GameState.gachaTickets} 枚`
         };
 
         const rankStats = GameState.caughtByRank;

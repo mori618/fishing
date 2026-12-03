@@ -256,3 +256,91 @@ body[data-band="night"] #shop-screen { background-image: url('images/bg/bg_town_
     vertical-align: -4px;
     background: url('images/icon/ms_catch.webp') center / contain no-repeat;
 }
+
+/* ========================================
+   文字の収まり（枠からはみ出さない・変な所で折らない）
+   ======================================== */
+/* 日本語は文節の切れ目で折る（未対応の端末は通常どおり） */
+.shop-content, .modal-content, .shop-item, .building-info, .help-step-card, .mission-display, .stats-group, .synthesis-container {
+    word-break: auto-phrase;
+    line-break: strict;
+}
+
+/* 見出しの板：文字を少し詰め、アイコンは外す */
+:is(.shop-header, .casino-header) :is(.shop-title, .casino-title) {
+    padding-left: 22px;
+    padding-right: 22px;
+    letter-spacing: 0;
+    font-size: 16px;
+}
+:is(.shop-header, .casino-header) :is(.shop-title, .casino-title) .material-icons { display: none; }
+
+/* 表・ラベル・単位は折り返さない */
+.bait-rate-table th, .bait-rate-table td { white-space: nowrap; padding: 4px 3px; }
+.bait-rate-table { font-size: 11px; table-layout: auto; }
+.shop-item .status, .item-stats, .stat-value, .btn-action, .slot-label { white-space: nowrap; }
+.shop-item .item-action { flex-shrink: 0; }
+.shop-item .status.locked-reason { white-space: normal; max-width: 8em; text-align: center; line-height: 1.25; }
+.item-name { white-space: nowrap; }
+.item-stats .star-icon { vertical-align: -3px; }
+
+/* 戦績：ラベルと値を左右に並べ、余白を詰める */
+#stats-screen .shop-content { padding-left: 2px; padding-right: 2px; }
+.stats-group .stat-row { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.stats-group .stat-label { flex: 1 1 auto; min-width: 0; font-size: 13px; }
+.stats-group .stat-value { flex: 0 0 auto; font-size: 13px; }
+.stats-group h3 { white-space: nowrap; }
+
+/* 道場：スキルスロット欄の幅配分 */
+.skill-info-grid { grid-template-columns: 7.5em 1fr !important; gap: 6px !important; }
+.skill-info-grid h3 { white-space: nowrap; }
+.slot-info { white-space: nowrap; }
+.skill-sets-section .btn-action { white-space: nowrap; font-size: 11px !important; padding: 4px 8px !important; }
+
+/* ヘルプのタブ */
+.help-tabs { padding: 0 4px; }
+.help-tab { min-width: 0; padding: 10px 2px; font-size: 12px; letter-spacing: 0; }
+.help-step-card { gap: 10px; padding: 10px; }
+.help-step-card .step-text { min-width: 0; font-size: 13px; }
+
+/* 合成 */
+.slot-placeholder { font-size: 11px; white-space: nowrap; text-align: center; }
+.result-placeholder { font-size: 12px; white-space: nowrap; text-align: center; }
+.synthesis-actions { gap: 6px; }
+.synthesis-actions .btn { white-space: nowrap; font-size: 13px !important; padding-left: 6px !important; padding-right: 6px !important; }
+
+/* カジノ：賭け金ボタン */
+#chinchiro-container .bet-btn { padding: 8px 2px; font-size: 12px; min-width: 0; }
+
+/* ミッション */
+#mission-display .mission-item-row { font-size: 0.85rem; }
+.shop-item .item-info { min-width: 0; flex: 1 1 0; }
+.shop-item .item-action { flex: 0 0 auto; }
+.shop-item .status.equipped { white-space: nowrap; }
+.btn-synth-execute { flex: 1 1 auto; }
+.btn-synth-reset { flex: 0 0 auto; min-width: 84px; }
+.synthesis-actions .btn-synth-execute { font-size: 12px !important; }
+#mission-display .mission-item-row { font-size: 0.8rem; }
+.help-step-card .step-text { font-size: 12px; }
+.stats-group .stat-label { font-size: 12.5px; }
+.bait-rate-table { font-size: 10px; }
+.bait-rate-table th, .bait-rate-table td { padding: 3px 1px; }
+.bait-rate-table thead th:first-child, .bait-rate-table tbody th { padding-right: 4px; text-align: left; }
+.synthesis-actions { flex-wrap: nowrap; }
+.synthesis-actions .btn-synth-execute { flex: 1 1 0; min-width: 0; }
+.synthesis-actions .btn-synth-reset { flex: 0 0 72px; min-width: 0; padding-left: 4px !important; padding-right: 4px !important; }
+.synthesis-actions .btn { --pill-end: 14px; }
+.synthesis-actions .btn-synth-execute { font-size: 12.5px !important; }
+.synthesis-actions .btn-synth-reset { flex: 0 0 84px; }
+.skill-sets-section .btn-action { --pill-end: 14px; }
+#synthesis-screen :is(.slot-placeholder, .result-placeholder) { color: #3a7fa8 !important; font-weight: 700; }
+/* スキン：サムネ＋説明の下にボタンを置いて、説明の幅を確保 */
+.shop-item:has(> .skin-thumb) {
+    display: grid !important;
+    grid-template-columns: 40px 1fr;
+    column-gap: 10px;
+    row-gap: 4px;
+    align-items: center;
+}
+.shop-item:has(> .skin-thumb) .skin-thumb { grid-row: 1 / span 2; }
+.shop-item:has(> .skin-thumb) .item-action { grid-column: 2; justify-self: end; margin-left: 0; }

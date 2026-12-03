@@ -118,35 +118,35 @@ const ShopManager = {
                 <div class="building-icon"><span class="material-icons">phishing</span></div>
                 <div class="building-info">
                     <div class="building-name">ロッド工房 匠</div>
-                    <div class="building-desc">竿の購入・星強化を行えます</div>
+                    <div class="building-desc">竿の購入と星強化</div>
                 </div>
             </div>
             <div class="shop-building skills" onclick="ShopManager.setCategory('skills')">
                 <div class="building-icon"><span class="material-icons">bolt</span></div>
                 <div class="building-info">
                     <div class="building-name">冒険者の道場</div>
-                    <div class="building-desc">スキルの習得・装備</div>
+                    <div class="building-desc">スキルの習得と装備</div>
                 </div>
             </div>
             <div class="shop-building baits" onclick="ShopManager.setCategory('baits')">
                 <div class="building-icon"><span class="material-icons">grass</span></div>
                 <div class="building-info">
                     <div class="building-name">万屋 タックル</div>
-                    <div class="building-desc">餌を多く使うほど高ランクの魚が釣れやすくなります</div>
+                    <div class="building-desc">餌を多く使うほど大物が狙える</div>
                 </div>
             </div>
              <div class="shop-building styles" onclick="ShopManager.setCategory('skins')" style="border-color: var(--accent-color);">
                 <div class="building-icon" style="color: var(--accent-color);"><span class="material-icons">palette</span></div>
                 <div class="building-info">
                     <div class="building-name">スタイリスト</div>
-                    <div class="building-desc">竿・ウキの見た目の変更</div>
+                    <div class="building-desc">竿とウキの着せ替え</div>
                 </div>
             </div>
             <div class="shop-building casino" onclick="ShopManager.setCategory('casino')">
                 <div class="building-icon"><span class="material-icons">stars</span></div>
                 <div class="building-info">
                     <div class="building-name">グランド・カジノ</div>
-                    <div class="building-desc">運試しとスキルリサイクル</div>
+                    <div class="building-desc">運試しとリサイクル</div>
                 </div>
             </div>
              <div class="shop-building port" onclick="ShopManager.setCategory('port')" style="border-color: #3b82f6;">
@@ -167,7 +167,7 @@ const ShopManager = {
                 <div class="building-icon" style="color: #f43f5e;"><span class="material-icons">admin_panel_settings</span></div>
                 <div class="building-info">
                     <div class="building-name">デバッグルーム</div>
-                    <div class="building-desc">管理者向けのテスト操作画面</div>
+                    <div class="building-desc">テスト用の操作画面</div>
                 </div>
             </div>
         `;
@@ -1257,7 +1257,7 @@ const ShopManager = {
         }
 
         container.innerHTML = `
-            <div style="display: grid; grid-template-columns: 1fr 3fr; gap: 10px; align-items: start;">
+            <div class="skill-info-grid" style="display: grid; grid-template-columns: 1fr 3fr; gap: 10px; align-items: start;">
                 <div style="text-align: left;">
                     <h3 style="margin: 0 0 5px 0; font-size: 13px; color: #aaa;">スキルスロット</h3>
                     <div class="slot-info">

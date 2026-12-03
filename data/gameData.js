@@ -731,7 +731,7 @@ const SKINS = [
         rodColor: '#8B4513',
         bobberColor: '#ff0000',
         rodId: 'wooden_rod',
-        description: '標準的な釣竿とウキのセット',
+        description: '標準セット',
         tier: 1
     },
     {
@@ -740,7 +740,7 @@ const SKINS = [
         rodColor: '#6B8E23',
         bobberColor: '#ADFF2F',
         rodId: 'bamboo_rod',
-        description: '自然を感じる竹の色合い',
+        description: '竹の色合い',
         tier: 1
     },
     {
@@ -749,7 +749,7 @@ const SKINS = [
         rodColor: '#2F4F4F',
         bobberColor: '#00CED1',
         rodId: 'carbon_rod',
-        description: 'クールな黒と未来的な青',
+        description: '黒と青の近未来風',
         tier: 2
     },
     {
