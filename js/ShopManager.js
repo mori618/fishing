@@ -98,12 +98,8 @@ const ShopManager = {
                     break;
                 case 'skins':
                     title.innerHTML = '<span class="material-icons">palette</span> スタイリスト';
-                    if (this.currentStyleTab === 'sky') {
-                        this.renderSkyShop(container);
-                    } else {
-                        this.renderSkinShop(container);
-                    }
-                    this.renderStyleTabs(tabContainer); // Use tabContainer
+                    // 空の着せ替えは廃止（空は天気・時間帯で変わる / js/WorldManager.js）
+                    this.renderSkinShop(container);
                     break;
                 // 'casino' case is removed as it's handled in setCategory now
             }
@@ -143,7 +139,7 @@ const ShopManager = {
                 <div class="building-icon" style="color: var(--accent-color);"><span class="material-icons">palette</span></div>
                 <div class="building-info">
                     <div class="building-name">スタイリスト</div>
-                    <div class="building-desc">見た目の変更・空の変更</div>
+                    <div class="building-desc">竿・ウキの見た目の変更</div>
                 </div>
             </div>
             <div class="shop-building casino" onclick="ShopManager.setCategory('casino')">

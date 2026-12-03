@@ -118,7 +118,21 @@ const WonderManager = {
         return this.active.map(a => a.buff).filter(Boolean);
     },
     getPriceMult() {
-        return this.getActiveBuffs().reduce((m, b) => m * (b.priceMult || 1), 1);
+        // 呪い返し: 呪いの売値ダウンを、売値アップに変える
+        const eater = this.sumEffect('curse_eater');
+        return this.getActiveBuffs().reduce((m, b) => {
+            if (b.curse && eater > 0 && (b.priceMult || 1) < 1) return m * (1 + eater);
+            return m * (b.priceMult || 1);
+        }, 1);
+    },
+
+    // スキル・天気の効果の合計（ふしぎ探知・孵化促進・大家族など）
+    sumEffect(type, key = 'value') {
+        if (typeof GameState === 'undefined' || !GameState.getEffectsByType) return 0;
+        return GameState.getEffectsByType(type).reduce((s, e) => s + (e[key] || 0), 0);
+    },
+    maxCountdowns() {
+        return this.config.maxCountdowns + this.sumEffect('big_family', 'slots');
     },
 
     // buff定義 → 実際に効く形（power_boost の rate を現在パワーから固定値へ）
@@ -164,12 +178,15 @@ const WonderManager = {
             if (forced) return this.makeCatch(forced);
         }
 
-        if (Math.random() >= this.config.baseChance) return null;
+        // ふしぎ探知・霧・流星群で出やすくなる
+        if (Math.random() >= this.config.baseChance + this.sumEffect('wonder_chance')) return null;
 
         const countdowns = this.active.filter(a => a.kind === 'countdown').length;
+        const maxCd = this.maxCountdowns();
+        const pieceWeight = 1 + this.sumEffect('piece_finder', 'weight');
         const pool = this.items.filter(w => {
             if (w.kind === 'countdown') {
-                if (countdowns >= this.config.maxCountdowns) return false;
+                if (countdowns >= maxCd) return false;
                 if (this.active.some(a => a.id === w.id)) return false; // 同じ来訪者・卵は同時に1つまで
             }
             return true;
@@ -181,7 +198,7 @@ const WonderManager = {
         const rankIdx = tier ? (tier.effectiveRank || 0) : 0;
         const growth = this.config.rarityGrowthPerBaitRank || {};
         const weightOf = w => {
-            const base = w.weight || this.config.rarityWeight[w.rarity] || 10;
+            const base = (w.weight || this.config.rarityWeight[w.rarity] || 10) * (w.kind === 'collect' ? pieceWeight : 1);
             return Math.max(base * 0.2, base * (1 + (growth[w.rarity] || 0) * rankIdx));
         };
         let r = Math.random() * pool.reduce((s, w) => s + weightOf(w), 0);
@@ -226,12 +243,14 @@ const WonderManager = {
 
         let note = '';
         if (w.kind === 'countdown') {
+            // 孵化促進: カウントダウンが短くなる（呪いも早く解ける）
+            const need = Math.max(1, Math.round(w.need * (1 - Math.min(0.8, this.sumEffect('hatch_speed')))));
             this.active.push({
                 uid: ++this._uid, id: w.id, kind: 'countdown', unit: w.unit,
-                remaining: w.need, need: w.need,
+                remaining: need, need: need,
                 buff: w.while ? this.materializeBuff(w.while) : null
             });
-            note = w.unit === 'fish' ? `🥚 あと 魚${w.need}匹` : `⏱ あと ${w.need}回`;
+            note = w.unit === 'fish' ? `🥚 あと 魚${need}匹` : `⏱ あと ${need}回`;
         } else if (w.kind === 'buff') {
             this.addBuff(w.buff);
             note = `${w.buff.emoji} ${w.buff.name}（${w.buff.casts}回）`;
@@ -241,6 +260,11 @@ const WonderManager = {
             this.queue.push({ item: w, result: w.result });
             note = '何かが起きそう…！';
         }
+        // 釣った瞬間に起きること（雷様の太鼓で雷雨になる など）
+        if (w.onCatch) {
+            const extra = this.applyGifts(w.onCatch);
+            if (extra.length) note = note ? `${note}<br>${extra.join('<br>')}` : extra.join('<br>');
+        }
         this.save();
 
         this.showCatchCard(w, fish, note, isNew, onClose);
@@ -248,16 +272,21 @@ const WonderManager = {
         console.log(`✨ ふしぎな釣果: ${w.name} (${w.kind})`);
     },
 
+    // 欠片集め: そろうのに必要な数が減る（最低2枚）
+    pieceNeed(w) {
+        return Math.max(2, w.need - this.sumEffect('piece_finder'));
+    },
     addPiece(id) {
         const w = this.getItem(id);
         if (!w) return '';
+        const need = this.pieceNeed(w);
         this.pieces[id] = (this.pieces[id] || 0) + 1;
-        if (this.pieces[id] >= w.need) {
-            this.pieces[id] -= w.need;
+        if (this.pieces[id] >= need) {
+            this.pieces[id] -= need;
             this.queue.push({ item: w, result: w.result });
-            return `${w.emoji} ${w.need}/${w.need} そろった！`;
+            return `${w.emoji} ${need}/${need} そろった！`;
         }
-        return `${w.emoji} ${this.pieces[id]}/${w.need}`;
+        return `${w.emoji} ${this.pieces[id]}/${need}`;
     },
 
     // ========================================
@@ -307,6 +336,12 @@ const WonderManager = {
             if (a.kind === 'countdown') {
                 const w = this.getItem(a.id);
                 if (w) this.queue.push({ item: w, result: w.result });
+                // 召喚士: 孵る・去るたびにフィーバーゲージ
+                const fever = this.sumEffect('summoner');
+                if (fever > 0 && typeof GameState.progressFever === 'function') {
+                    for (let i = 0; i < fever; i++) GameState.progressFever(true);
+                    if (typeof UIManager !== 'undefined' && UIManager.updateFeverVisuals) UIManager.updateFeverVisuals();
+                }
             } else if (a.kind === 'buff' && a.buff && a.need > 1) {
                 if (typeof UIManager !== 'undefined') UIManager.showMessage(`${a.buff.emoji} ${a.buff.name}の効果が切れた`, 1800);
             }
@@ -343,7 +378,8 @@ const WonderManager = {
     },
     // お金: casts 投ぶんの稼ぎ（最低 min）
     giftMoney(g) {
-        return Math.floor(Math.max(g.min || 0, (g.casts || 0) * this.incomePerCast()));
+        const mult = 1 + this.sumEffect('big_family', 'giftMult');   // 大家族
+        return Math.floor(Math.max(g.min || 0, (g.casts || 0) * this.incomePerCast()) * mult);
     },
     // 餌: casts 投ぶん（いまの使用数×投数。最低 min）
     giftBait(g) {
@@ -412,6 +448,29 @@ const WonderManager = {
                 case 'piece':
                     lines.push(`🗺️ ${this.getItem(g.id) ? this.getItem(g.id).name : '欠片'} ${this.addPiece(g.id)}`);
                     break;
+                case 'weather': {
+                    // 天気を呼ぶ（js/WorldManager.js）
+                    if (typeof WorldManager !== 'undefined' && WorldManager.callWeather(g.id, g.casts || 6)) {
+                        const wd = WorldManager.getWeatherById(g.id);
+                        lines.push(`${wd.emoji} ${wd.name}を呼んだ（${g.casts || 6}投）`);
+                    }
+                    break;
+                }
+                case 'band': {
+                    if (typeof WorldManager !== 'undefined' && WorldManager.callBand(g.id)) {
+                        const b = WorldManager.getBand();
+                        lines.push(`${b.emoji} ${b.name}になった`);
+                    }
+                    break;
+                }
+                case 'boss': {
+                    // 次の一投でボスが来る（js/BossManager.js）
+                    if (typeof BossManager !== 'undefined') {
+                        const b = BossManager.summon(g.id);
+                        if (b) lines.push(`👹 次の一投で${b.name}が来る…！`);
+                    }
+                    break;
+                }
                 case 'wonder': {
                     const w = this.getItem(g.id);
                     if (w) {
@@ -602,7 +661,7 @@ const WonderManager = {
 
         const pieceHtml = Object.entries(this.pieces).filter(([, n]) => n > 0).map(([id, n]) => {
             const w = this.getItem(id);
-            return w ? `<div class="wonder-row"><span class="wonder-row-emoji">${w.emoji}</span><span class="wonder-row-name">${w.name}</span><span class="wonder-row-count">${n}/${w.need}</span></div>` : '';
+            return w ? `<div class="wonder-row"><span class="wonder-row-emoji">${w.emoji}</span><span class="wonder-row-name">${w.name}</span><span class="wonder-row-count">${n}/${this.pieceNeed(w)}</span></div>` : '';
         }).join('');
 
         const book = this.items.map(w => {

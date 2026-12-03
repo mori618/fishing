@@ -113,6 +113,7 @@ const UIManager = {
     // ゲージバトル設定
     // ========================================
     redZoneWidth: 10,
+    zoneCenter: 50,   // 赤ゾーンの中心（%）。ボス戦で動く
     greenZoneWidth: 15,
 
     // ========================================
@@ -503,10 +504,8 @@ const UIManager = {
         // 竿をバトル状態（奮闘中）にする
         this.updateRodView('battle');
 
-        // ゾーンの位置を計算（中央に赤ゾーン）
-        const centerStart = (100 - redZoneWidth) / 2;
-        const greenStart1 = centerStart - this.greenZoneWidth;
-        const greenStart2 = centerStart + redZoneWidth;
+        // ゾーンの位置を計算（赤ゾーンの中心は zoneCenter。ふだんは中央の50。ボス戦で動く）
+        const { centerStart, greenStart1, greenStart2 } = this.getZoneLayout();
 
         fishingArea.innerHTML = `
             <div class="gauge-battle">
@@ -518,9 +517,9 @@ const UIManager = {
                 <div class="gauge-container">
                     <div class="gauge-bar">
                         <div class="zone white-zone"></div>
-                        <div class="zone green-zone" style="left: ${greenStart1}%; width: ${this.greenZoneWidth}%;"></div>
+                        <div class="zone green-zone green-zone-1" style="left: ${greenStart1}%; width: ${this.greenZoneWidth}%;"></div>
                         <div class="zone red-zone" style="left: ${centerStart}%; width: ${redZoneWidth}%;"></div>
-                        <div class="zone green-zone" style="left: ${greenStart2}%; width: ${this.greenZoneWidth}%;"></div>
+                        <div class="zone green-zone green-zone-2" style="left: ${greenStart2}%; width: ${this.greenZoneWidth}%;"></div>
                         <div class="gauge-indicator" id="gauge-indicator"></div>
                     </div>
                 </div>
@@ -543,11 +542,34 @@ const UIManager = {
     // ========================================
     // ゲージのゾーン判定
     // ========================================
-    getGaugeZone(position) {
-        const centerStart = (100 - this.redZoneWidth) / 2;
+    getZoneLayout() {
+        const center = (typeof this.zoneCenter === 'number') ? this.zoneCenter : 50;
+        const centerStart = center - this.redZoneWidth / 2;
         const centerEnd = centerStart + this.redZoneWidth;
-        const greenStart1 = centerStart - this.greenZoneWidth;
-        const greenEnd2 = centerEnd + this.greenZoneWidth;
+        return {
+            centerStart, centerEnd,
+            greenStart1: centerStart - this.greenZoneWidth,
+            greenStart2: centerEnd,
+            greenEnd2: centerEnd + this.greenZoneWidth
+        };
+    },
+
+    // 赤ゾーンが動いたときに、ゾーンの表示だけ置き直す（ボス戦）
+    layoutGaugeZones() {
+        if (typeof document === 'undefined') return;
+        const bar = document.querySelector('#fishing-area .gauge-bar');
+        if (!bar) return;
+        const { centerStart, greenStart1, greenStart2 } = this.getZoneLayout();
+        const red = bar.querySelector('.red-zone');
+        const g1 = bar.querySelector('.green-zone-1');
+        const g2 = bar.querySelector('.green-zone-2');
+        if (red) red.style.left = `${centerStart}%`;
+        if (g1) g1.style.left = `${greenStart1}%`;
+        if (g2) g2.style.left = `${greenStart2}%`;
+    },
+
+    getGaugeZone(position) {
+        const { centerStart, centerEnd, greenStart1, greenEnd2 } = this.getZoneLayout();
 
         if (position >= centerStart && position <= centerEnd) {
             return 'red';

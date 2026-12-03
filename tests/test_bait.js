@@ -64,7 +64,7 @@ describe('# Bait (single type, use-count tiers)', () => {
             withRandom(() => {
                 for (let i = 0; i < 4000; i++) {
                     const f = FishingGame.selectFish();
-                    if (f.isTreasure) continue;
+                    if (f.isTreasure || f.isWonder || f.isBoss) continue; // 宝箱・ふしぎな釣果・ボスは別枠
                     counts[f.rarity] = (counts[f.rarity] || 0) + 1;
                     n++;
                 }

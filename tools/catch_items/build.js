@@ -45,6 +45,30 @@ const CATEGORIES = {
     '天気・自然':    { key: 'nature',  emoji: '🌈', hue: 170, titles: ['雨上がりの', '季節はずれの', '大自然の', '世界の果ての'], desc: ['空の気まぐれで釣れた{n}。手に取ると不思議な感じだ。', '自然のかけら、{n}。めったにお目にかかれない。'] }
 };
 
+// ---- 系統のまとめ（ゲーム内の系統） ----
+// list.csv の系統（上の CATEGORIES。称号・説明文の雰囲気に使う）を、数がそろうようにまとめる。
+// ゲーム内の系統・系統アイコン・図鑑のタブ・天気の出やすさ（data/worldData.js）はこちらを使う
+const GROUPS = {
+    '植物':           { key: 'plant',    emoji: '🌿', hue: 120, from: ['植物'] },
+    '食べ物':         { key: 'food',     emoji: '🍙', hue: 40,  from: ['食べ物', 'スイーツ', '野菜・果物'] },
+    '機械':           { key: 'machine',  emoji: '⚙️', hue: 210, from: ['機械'] },
+    '道具・おもちゃ': { key: 'tool',     emoji: '🧰', hue: 35,  from: ['道具・日用品', '楽器・おもちゃ'] },
+    'ガラクタ':       { key: 'junk',     emoji: '🗑️', hue: 25,  from: ['ガラクタ'] },
+    'お宝':           { key: 'treasure', emoji: '💎', hue: 48,  from: ['お宝'] },
+    '魔法・妖怪':     { key: 'magic',    emoji: '🔮', hue: 280, from: ['魔法', 'お化け・妖怪'] },
+    '武器・防具':     { key: 'weapon',   emoji: '⚔️', hue: 0,   from: ['武器・防具'] },
+    '人':             { key: 'people',   emoji: '🧑', hue: 15,  from: ['人'] },
+    'いきもの':       { key: 'animal',   emoji: '🐾', hue: 90,  from: ['動物', '虫', '恐竜・古代'] },
+    '鳥':             { key: 'bird',     emoji: '🐦', hue: 190, from: ['鳥'] },
+    '海の生き物':     { key: 'sea',      emoji: '🐙', hue: 200, from: ['海の生き物', '合体魚'] },
+    '乗り物':         { key: 'vehicle',  emoji: '🚗', hue: 220, from: ['乗り物'] },
+    '自然・宇宙':     { key: 'nature',   emoji: '🌈', hue: 170, from: ['天気・自然', '宇宙'] }
+};
+const GROUP_OF = {};
+Object.entries(GROUPS).forEach(([name, g]) => g.from.forEach(c => { GROUP_OF[c] = name; }));
+Object.keys(CATEGORIES).forEach(c => { if (!GROUP_OF[c]) throw new Error('まとめ先のない系統: ' + c); });
+
+
 // ランク分け: 番号の下2桁（00〜19。若いほどよく釣れる）で決める
 function rarityOf(idx) {
     if (idx <= 5) return 'D';
@@ -98,6 +122,8 @@ const merged = [];
 rows.forEach(r => {
     const cat = CATEGORIES[r.category];
     if (!cat) throw new Error('未知の系統: ' + r.category);
+    const groupName = GROUP_OF[r.category];
+    const group = GROUPS[groupName];
     if (r.status === '不採用') return;
     numCount[r.num] = (numCount[r.num] || 0) + 1;
     const suffix = numCount[r.num] === 1 ? '' : String.fromCharCode(96 + numCount[r.num]); // 2→b
@@ -124,8 +150,8 @@ rows.forEach(r => {
     items.push({
         id: 'catch_' + imageId,
         name: dispName,
-        category: r.category,
-        categoryKey: cat.key,
+        category: groupName,
+        categoryKey: group.key,
         power: Math.round(lerp(st.power[0], st.power[1], t)),
         price: roundNice(lerp(st.price[0], st.price[1], t)),
         rarity,
@@ -142,11 +168,11 @@ rows.forEach(r => {
 
 // ---- data/catchItems.js ----
 const catMeta = {};
-Object.entries(CATEGORIES).forEach(([name, c]) => { catMeta[name] = { key: c.key, emoji: c.emoji, hue: c.hue }; });
+Object.entries(GROUPS).forEach(([name, g]) => { catMeta[name] = { key: g.key, emoji: g.emoji, hue: g.hue }; });
 const js = `// ========================================
 // 釣れるもの（魚以外）データ  ※自動生成ファイル。手で編集しない
 // 元データ: tools/catch_items/list.csv  再生成: node tools/catch_items/build.js
-// 全${items.length}種 / ${Object.keys(CATEGORIES).length}系統
+// 全${items.length}種 / ${Object.keys(GROUPS).length}系統
 // ========================================
 const CATCH_CATEGORIES = ${JSON.stringify(catMeta, null, 4)};
 

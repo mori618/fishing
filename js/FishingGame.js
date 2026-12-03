@@ -104,6 +104,14 @@ const FishingGame = {
         }
 
         // ========================================
+        // ボスの抽選 (天気・時間帯がそろうと現れる / js/BossManager.js)
+        // ========================================
+        if (typeof BossManager !== 'undefined') {
+            const boss = BossManager.rollEncounter();
+            if (boss) return boss;
+        }
+
+        // ========================================
         // ふしぎな釣果の抽選 (卵・来訪者・お守りなど / js/WonderManager.js)
         // ========================================
         if (typeof WonderManager !== 'undefined') {
@@ -303,6 +311,11 @@ const FishingGame = {
                 effectiveWeight = f.weight * (1 + rareBonus * 2.0);
             }
 
+            // 時間帯・天気・いまの狙い目による系統の出やすさ (js/WorldManager.js)
+            if (typeof WorldManager !== 'undefined') {
+                effectiveWeight *= WorldManager.weightMult(f);
+            }
+
             // 未登録魚ボーナス (New Fish Finder)
             const newFishBonus = GameState.getNewFishBonus();
             const isUnknown = !GameState.encyclopedia[f.id] || GameState.encyclopedia[f.id].count === 0;
@@ -401,11 +414,18 @@ const FishingGame = {
 
         // 魚を抽選
         this.currentFish = this.selectFish();
+        // 雷雨は引きが強い (js/WorldManager.js)
+        if (!this.isGachaMode && typeof WorldManager !== 'undefined') {
+            this.currentFish = WorldManager.decorateFish(this.currentFish);
+        }
         console.log('🐟 抽選された魚:', this.currentFish.name);
 
         // 予兆の目: レア魚の気配を事前に知らせ、ヒット受付時間を延長
         this.omenHitBonus = 0;
-        if (!this.isGachaMode) {
+        if (!this.isGachaMode && this.currentFish.isBoss && typeof BossManager !== 'undefined') {
+            UIManager.showMessage(BossManager.omen(this.currentFish), 2400);
+            if (UIManager.shakeScreen) UIManager.shakeScreen();
+        } else if (!this.isGachaMode) {
             const omen = GameState.getOmenInfo(this.currentFish);
             if (omen) {
                 this.omenHitBonus = omen.hitWindowBonus;
@@ -578,7 +598,8 @@ const FishingGame = {
         const config = GAME_DATA.FISHING_CONFIG;
         const rarityBase = config.hitWindowByRarity[this.currentFish.rarity] || config.hitWindowTime;
         const multiplier = GameState.getHitWindowMultiplier();
-        const finalHitWindow = rarityBase * multiplier * (1 + (this.omenHitBonus || 0));
+        const bossMult = (this.currentFish.isBoss && typeof BossManager !== 'undefined') ? BossManager.config.hitWindowMult : 1;
+        const finalHitWindow = rarityBase * multiplier * (1 + (this.omenHitBonus || 0)) * bossMult;
 
         console.log(`⏱ ヒット窓口: レア度ベース ${rarityBase}ms × 倍率 ${multiplier} = ${finalHitWindow}ms`);
 
@@ -604,9 +625,9 @@ const FishingGame = {
             }
 
             // ========================================
-            // 失敗ペナルティ (Timeout)
+            // 失敗ペナルティ (Timeout)。ボスを見逃したときはなし
             // ========================================
-            this.applyFailurePenalty();
+            if (!(this.currentFish && this.currentFish.isBoss)) this.applyFailurePenalty();
 
 
             // イベント判定
@@ -654,7 +675,7 @@ const FishingGame = {
                 // バトルが発生するか先に判定
                 const playerPower = GameState.getTotalPower();
                 const fishPower = this.currentFish ? this.currentFish.power : 0;
-                const isForcedBattle = ['A', 'S', 'SS'].includes(this.currentFish.rarity);
+                const isForcedBattle = ['A', 'S', 'SS'].includes(this.currentFish.rarity) || !!this.currentFish.isBoss;
                 const willBattle = !(playerPower >= fishPower && !isForcedBattle);
 
                 if (willBattle) {
@@ -696,7 +717,7 @@ const FishingGame = {
         console.log(`⚡ パワー判定: プレイヤー ${playerPower} vs 魚 ${fishPower} (${this.currentFish.name})`);
 
         // Aランク以上は強制的にバトル発生
-        const isForcedBattle = ['A', 'S', 'SS'].includes(this.currentFish.rarity);
+        const isForcedBattle = ['A', 'S', 'SS'].includes(this.currentFish.rarity) || !!this.currentFish.isBoss;
 
         if (playerPower >= fishPower && !isForcedBattle) {
             // 即座に釣り上げ成功
@@ -741,8 +762,13 @@ const FishingGame = {
         redZoneWidth *= (1 + redZoneBonus + thrill.redUp);
         redZoneWidth = Math.min(redZoneWidth, 40); // 最大幅を制限
 
-        // UIにゲージを表示
-        UIManager.showGaugeBattle(this.currentFish, redZoneWidth);
+        // UIにゲージを表示（ボスはギミック付きのゲージ）
+        if (this.currentFish.isBoss && typeof BossManager !== 'undefined') {
+            BossManager.onBattleStart(this, redZoneWidth);
+        } else {
+            UIManager.zoneCenter = 50;
+            UIManager.showGaugeBattle(this.currentFish, redZoneWidth);
+        }
 
         // ゲージアニメーション開始
         this.gaugePosition = 0;
@@ -770,6 +796,11 @@ const FishingGame = {
         } else if (this.gaugePosition <= 0) {
             this.gaugePosition = 0;
             this.gaugeDirection = 1;
+        }
+
+        // ボスのギミック（急加速・方向転換・赤ゾーン移動など）
+        if (this.currentFish && this.currentFish.isBoss && typeof BossManager !== 'undefined') {
+            BossManager.onFrame(this, dtFrames, now);
         }
 
         // UIを更新
@@ -866,6 +897,11 @@ const FishingGame = {
         catchRate += GameState.getCatchBonus();
         catchRate = Math.min(1, catchRate);  // 100%が上限
 
+        // ボス: ゾーンごとの固定の捕獲率（＋キャッチ率スキル）。何ラウンドも止める必要がある
+        if (this.currentFish.isBoss && typeof BossManager !== 'undefined') {
+            catchRate = BossManager.adjustCatchRate(zone, catchRate, GameState.getCatchBonus());
+        }
+
         // SSランクは赤ゲージ必須（それ以外は0%）
         if (this.currentFish.rarity === 'SS' && zone !== 'red') {
             console.log('⛔ SSランク制約: 赤ゲージ以外は失敗');
@@ -884,11 +920,14 @@ const FishingGame = {
             const isSuccess = Math.random() < catchRate;
 
             if (isSuccess) {
-                // S, SSランクは2連戦
-                if (['S', 'SS'].includes(this.currentFish.rarity) && this.battlePhase === 1) {
-                    console.log('⚔️ 連戦発生！ Round 2 Start');
-                    this.battlePhase = 2;
-                    UIManager.showMessage('まだまだ！', 1000);
+                // S, SSランクは2連戦。ボスは決まったラウンド数
+                const rounds = this.currentFish.rounds || (['S', 'SS'].includes(this.currentFish.rarity) ? 2 : 1);
+                if (this.battlePhase < rounds) {
+                    console.log(`⚔️ 連戦発生！ Round ${this.battlePhase + 1} Start`);
+                    this.battlePhase++;
+                    UIManager.showMessage(this.currentFish.isBoss && typeof BossManager !== 'undefined'
+                        ? BossManager.nextRoundMessage(this.currentFish, this.battlePhase)
+                        : 'まだまだ！', 1000);
 
                     // 少し間を置いて2回戦開始
                     setTimeout(() => {
@@ -900,7 +939,9 @@ const FishingGame = {
             } else {
                 // 赤ゲージで止めた場合はペナルティ免除 (成功率の壁で逃げられただけなので)
                 // それ以外の色で止めて失敗した場合はペナルティ対象
-                const skipPenalty = (zone === 'red');
+                // ボスに逃げられてもペナルティなし
+                const skipPenalty = (zone === 'red') || !!this.currentFish.isBoss;
+                if (this.currentFish.isBoss && typeof BossManager !== 'undefined') BossManager.onEscaped(this.currentFish);
                 this.catchFailed(skipPenalty);
             }
         }, 1000);
@@ -954,6 +995,18 @@ const FishingGame = {
             return;
         }
 
+        // ボス
+        if (this.currentFish.isBoss && typeof BossManager !== 'undefined') {
+            GameState.settleBait(true);
+            UIManager.updateBaitInfo();
+            GameState.registerCatchResult(true, { battle: true, zone: this.lastZone || null });
+            BossManager.onDefeated(this.currentFish, () => {
+                this.state = 'idle';
+                UIManager.showIdle();
+            });
+            return;
+        }
+
         // ふしぎな釣果 (卵・来訪者・お守りなど)
         if (this.currentFish.isWonder && typeof WonderManager !== 'undefined') {
             GameState.settleBait(true);
@@ -970,6 +1023,12 @@ const FishingGame = {
         if (typeof WonderManager !== 'undefined') {
             this.currentFish = { ...this.currentFish };
             WonderManager.beforeNormalCatch(this.currentFish);
+        }
+        // 天気・系統シナジー（系統コンボ・つながり釣りなど）の売値
+        let worldNotes = [];
+        if (typeof WorldManager !== 'undefined') {
+            this.currentFish = { ...this.currentFish };
+            worldNotes = WorldManager.beforeNormalCatch(this.currentFish);
         }
 
         // 経験値を獲得 (魚のパワー分)
@@ -1021,7 +1080,11 @@ const FishingGame = {
         // 連続成功カウンタ更新 (コンボ / ゾーン突入 / リベンジ)
         GameState.registerCatchResult(true, { battle: !!this.lastBattle, zone: this.lastZone || null });
         if (GameState.getComboSellBonus() > 0 && GameState.comboCount >= 3) {
-            UIManager.showMessage(`🔥 ${GameState.comboCount}連続！ 売値+${Math.round(GameState.getComboSellBonus() * 100)}%`, 1200);
+            worldNotes.unshift(`🔥 ${GameState.comboCount}連続！ 売値+${Math.round(GameState.getComboSellBonus() * 100)}%`);
+        }
+
+        if (worldNotes.length) {
+            UIManager.showMessage(worldNotes.join('　'), 2200);
         }
 
         // おまけ釣り: 別種の魚がもう1匹
@@ -1535,6 +1598,7 @@ const FishingGame = {
 
     abort() {
         this.cleanupTimers();
+        if (typeof BossManager !== 'undefined' && BossManager.battle) BossManager.endBattle();
         GameState.cancelBait(); // 結果が出る前に中断したら、確定済みの餌は全額戻す
         this.state = 'idle';
         this.currentFish = null;

@@ -59,6 +59,11 @@ loadScript('js/CasinoManager.js');
 loadScript('js/UIManager.js');
 loadScript('js/ShopManager.js');
 loadScript('js/FishingGame.js');
+loadScript('data/wonderItems.js');
+loadScript('data/worldData.js');
+loadScript('js/WonderManager.js');
+loadScript('js/WorldManager.js');
+loadScript('js/BossManager.js');
 
 console.log('Game Scripts Loaded.\n');
 
@@ -87,7 +92,7 @@ try {
 }
 
 // Load additional test files (新ミッション / 新スキル)
-['test_new_missions.js', 'test_new_skills.js', 'test_bait.js', 'test_catch_items.js'].forEach(name => {
+['test_new_missions.js', 'test_new_skills.js', 'test_bait.js', 'test_catch_items.js', 'test_world.js'].forEach(name => {
     const fp = path.join(__dirname, name);
     if (!fs.existsSync(fp)) return;
     try {
