@@ -184,6 +184,28 @@ const SoundManager = {
         early() {
             this.tone({ type: 'square', freq: 300, freqEnd: 180, dur: 0.18, vol: 0.08 });
         },
+        // ボス出現「ゴゴゴ…」
+        boss() {
+            this.tone({ type: 'sawtooth', freq: 70, freqEnd: 45, dur: 0.9, vol: 0.18, attack: 0.05 });
+            this.tone({ type: 'sine', freq: 140, freqEnd: 90, dur: 0.7, vol: 0.2, attack: 0.03 });
+            this.noise({ dur: 0.8, vol: 0.2, filter: 'lowpass', freq: 500, freqEnd: 120, attack: 0.05 });
+        },
+        // ボスのラウンドをとった「ドンッ」
+        round() {
+            this.tone({ type: 'sine', freq: 160, freqEnd: 50, dur: 0.35, vol: 0.45 });
+            this.noise({ dur: 0.25, vol: 0.25, filter: 'lowpass', freq: 1800, freqEnd: 200 });
+            this.tone({ type: 'triangle', freq: 784, dur: 0.12, vol: 0.15, delay: 0.1 });
+            this.tone({ type: 'triangle', freq: 1046, dur: 0.18, vol: 0.15, delay: 0.18 });
+        },
+        // 雷「バリバリッ」
+        thunder() {
+            this.noise({ dur: 0.18, vol: 0.35, filter: 'highpass', freq: 2500, attack: 0.002 });
+            this.noise({ dur: 1.2, vol: 0.3, filter: 'lowpass', freq: 600, freqEnd: 80, delay: 0.08, attack: 0.02 });
+        },
+        // 珍しい天気「キラリーン」
+        weather() {
+            [1318, 1568, 2093, 2637].forEach((f, i) => this.tone({ type: 'sine', freq: f, dur: 0.5, vol: 0.09, delay: i * 0.09, attack: 0.01 }));
+        },
         // UIタップ
         tap() {
             this.tone({ type: 'sine', freq: 660, freqEnd: 880, dur: 0.06, vol: 0.08 });

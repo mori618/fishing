@@ -156,14 +156,19 @@ const FxManager = {
             }
         }
 
-        // 太陽の照り返し（水平線付近がきらきら）
+        // 太陽・月の照り返しの柱、雨の波紋など（js/VfxManager.js。時間帯・天気で変わる）
+        if (typeof VfxManager !== 'undefined') VfxManager.waterLayer(this, ctx, W, H, t, horizon);
+
+        // 太陽の照り返し（水平線付近がきらきら。色と強さは時間帯・天気で変わる）
+        const glintRGB = this.glintRGB || '255,255,240';
+        const glintMul = this.glintMul == null ? 1 : this.glintMul;
         for (const g of this.glints) {
             const gy = horizon + 4 + Math.pow(g.y, 2) * (H - horizon) * 0.45;
             const gx = W * (0.25 + g.x * 0.5) + Math.sin(t * 0.5 + g.p) * 8;
-            const a = Math.max(0, Math.sin(t * 2.2 * g.s + g.p)) * 0.55 * (1 - g.y);
+            const a = Math.max(0, Math.sin(t * 2.2 * g.s + g.p)) * 0.55 * (1 - g.y) * glintMul;
             if (a < 0.02) continue;
             const len = 4 + (1 - g.y) * 10;
-            ctx.strokeStyle = `rgba(255,255,240,${a})`;
+            ctx.strokeStyle = `rgba(${glintRGB},${a})`;
             ctx.lineWidth = 1.2;
             ctx.beginPath();
             ctx.moveTo(gx - len, gy);
