@@ -10,6 +10,7 @@ const ShopManager = {
     currentStyleTab: 'gear',
     recycleSelectedSkills: [],
     isDrawingGacha: false, // ガチャ連打防止フラグ
+    currentGachaTier: 'BRONZE', // スキルガチャで選んでいる貝
 
     // ========================================
     // カテゴリ切り替え
@@ -89,6 +90,7 @@ const ShopManager = {
                     if (this.currentTab === 'skill') {
                         this.renderSkillShop();
                     } else if (this.currentTab === 'gacha') {
+                        if (upgradeSection) upgradeSection.classList.add('hidden');
                         this.renderGachaShop(container);
                     }
                     break;
@@ -146,7 +148,7 @@ const ShopManager = {
                 <div class="building-icon"><span class="material-icons">stars</span></div>
                 <div class="building-info">
                     <div class="building-name">グランド・カジノ</div>
-                    <div class="building-desc">運試しとリサイクル</div>
+                    <div class="building-desc">チンチロで運試し</div>
                 </div>
             </div>
              <div class="shop-building port" onclick="ShopManager.setCategory('port')" style="border-color: #3b82f6;">
@@ -163,6 +165,7 @@ const ShopManager = {
                     <div class="building-desc">スキルの融合と強化</div>
                 </div>
             </div>
+            ${this.isDebugAllowed() ? `
             <div class="shop-building debug" onclick="ShopManager.setCategory('debug')" style="border-color: #f43f5e; opacity: 0.8;">
                 <div class="building-icon" style="color: #f43f5e;"><span class="material-icons">admin_panel_settings</span></div>
                 <div class="building-info">
@@ -170,7 +173,14 @@ const ShopManager = {
                     <div class="building-desc">テスト用の操作画面</div>
                 </div>
             </div>
+            ` : ''}
         `;
+    },
+
+    // デバッグルームは手元（localhost・ファイル）か URL に ?debug を付けたときだけ出す
+    isDebugAllowed() {
+        if (typeof location === 'undefined') return false;
+        return /[?&]debug\b/.test(location.search) || ['localhost', '127.0.0.1', ''].includes(location.hostname);
     },
 
     // フッターボタンを状況に応じて更新
@@ -181,7 +191,7 @@ const ShopManager = {
         if (this.currentCategory === 'town') {
             footerActions.innerHTML = `
                 <button id="sell-btn" class="btn-action" onclick="ShopManager.sellAllFish()">
-                    <span class="material-icons">sell</span> 魚を全て売却
+                    <span class="material-icons">sell</span> 全部売る
                 </button>
                 <button id="encyclopedia-btn" class="btn-action" onclick="UIManager.showScreen('encyclopedia')">
                     <span class="material-icons">menu_book</span> 図鑑
@@ -230,7 +240,7 @@ const ShopManager = {
                 // ロッド名を取得
                 // rodIdからロッド名を探す
                 const rod = GAME_DATA.RODS.find(r => r.id === skin.rodId);
-                const rodName = rod ? rod.name : 'Unknown Rod';
+                const rodName = rod ? rod.name : '特別な竿';
                 actionHtml = `<span class="status locked-reason"><span class="material-icons" style="font-size:14px;vertical-align:middle;">lock</span> ${rodName}で解放</span>`;
             }
 
@@ -239,15 +249,9 @@ const ShopManager = {
                 <div class="item-info">
                     <div class="item-name">${skin.name}</div>
                     <div class="item-desc">${skin.description}</div>
-                    <div class="item-stats" style="display:flex; gap:10px; align-items:center; margin-top:5px;">
-                        <div style="display:flex; align-items:center; gap:4px;">
-                            <span style="font-size:10px; color:#aaa;">ROD</span>
-                            <span style="display:inline-block; width:16px; height:16px; background-color:${skin.rodColor}; border-radius:4px; border:1px solid #555;"></span>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:4px;">
-                            <span style="font-size:10px; color:#aaa;">BOBBER</span>
-                            <span style="display:inline-block; width:12px; height:12px; background-color:${skin.bobberColor}; border-radius:50%; border:1px solid #555;"></span>
-                        </div>
+                    <div class="skin-swatches">
+                        <span>竿 <i style="background:${skin.rodColor}"></i></span>
+                        <span>ウキ <i class="round" style="background:${skin.bobberColor}"></i></span>
                     </div>
                 </div>
                 <div class="item-action">
@@ -269,20 +273,19 @@ const ShopManager = {
 
         const currentSkin = GameState.getCurrentSkin();
 
+        const skinImg = currentSkin.image ? `<img class="skin-preview-img" src="${currentSkin.image}" alt="">` : '';
         container.innerHTML = `
-            <h3>現在のスタイル</h3>
-            <div class="skin-preview" style="display:flex; gap:20px; align-items:center; justify-content:center; padding:10px;">
-                <div style="text-align:center;">
-                    <div style="width:8px; height:60px; background-color:${currentSkin.rodColor}; margin:0 auto; border:1px solid rgba(255,255,255,0.3);"></div>
-                    <span style="font-size:10px; display:block; margin-top:4px;">ROD</span>
+            <h3>いまの見た目</h3>
+            <div class="skin-preview">
+                ${skinImg}
+                <div class="skin-preview-info">
+                    <div class="item-name">${currentSkin.name}</div>
+                    <div class="item-desc">${currentSkin.description}</div>
+                    <div class="skin-swatches">
+                        <span>竿 <i style="background:${currentSkin.rodColor}"></i></span>
+                        <span>ウキ <i class="round" style="background:${currentSkin.bobberColor}"></i></span>
+                    </div>
                 </div>
-                <div style="text-align:center;">
-                    <div style="width:20px; height:20px; background-color:${currentSkin.bobberColor}; border-radius:50%; margin:0 auto; border:2px solid white;"></div>
-                    <span style="font-size:10px; display:block; margin-top:4px;">BOBBER</span>
-                </div>
-            </div>
-            <div class="item-desc" style="text-align:center; margin-top:10px;">
-                ${currentSkin.name}: ${currentSkin.description}
             </div>
         `;
     },
@@ -335,8 +338,8 @@ const ShopManager = {
                     actionHtml = `
                         <button class="btn btn-buy ${canBuy ? '' : 'disabled'}" 
                             onclick="ShopManager.buySky('${sky.id}')" ${canBuy ? '' : 'disabled'}>
-                            ${isDiscounted ? `<span style="text-decoration:line-through; font-size:0.8em; color:#aaa;">¥${sky.price}</span> ` : ''}
-                            ¥${finalPrice.toLocaleString()}
+                            ${isDiscounted ? `<span style="text-decoration:line-through; font-size:0.8em; color:#aaa;">${sky.price} G</span> ` : ''}
+                            ${finalPrice.toLocaleString()} G
                         </button>
                     `;
                 }
@@ -531,7 +534,7 @@ const ShopManager = {
                             ? '<span class="status equipped">装備中</span>'
                             : `<button class="btn btn-equip" onclick="ShopManager.equipRod(${index})">装備</button>`)
                         : `<button class="btn btn-buy ${canBuy ? '' : 'disabled'}" onclick="ShopManager.buyRod(${index})" ${canBuy ? '' : 'disabled'}>
-                                ${discount > 0 ? `<span style="text-decoration:line-through; font-size:0.8em;">¥${rod.price.toLocaleString()}</span> ` : ''}¥${finalPrice.toLocaleString()}
+                                ${discount > 0 ? `<span style="text-decoration:line-through; font-size:0.8em;">${rod.price.toLocaleString()} G</span> ` : ''}${finalPrice.toLocaleString()} G
                            </button>`}
                     </div>
                 `;
@@ -577,7 +580,7 @@ const ShopManager = {
             ${stars < 5
                 ? `<button class="btn btn-upgrade ${canUpgrade ? '' : 'disabled'}" 
                     onclick="ShopManager.upgradeRod()" ${canUpgrade ? '' : 'disabled'}>
-                    強化 (¥${upgradeCost.toLocaleString()})
+                    強化 (${upgradeCost.toLocaleString()} G)
                   </button>`
                 : '<span class="status max">最大強化済み</span>'
             }
@@ -588,101 +591,97 @@ const ShopManager = {
     // ガチャショップの描画
     // ========================================
     renderGachaShop(container) {
-        let html = '<div class="shop-items gacha-section">';
-
-        // ガチャ設定からボタンを生成
+        // スキルガチャ：貝のガチャを3種類から選び、チケットかお金で引く
         const config = GAME_DATA.GACHA_CONFIG;
         const tickets = GameState.gachaTickets;
         const money = GameState.money;
-        
-        // チケット所持数表示 (New!)
-        html += `
-            <div class="ticket-status-display">
-                <span class="material-icons ticket-icon">confirmation_number</span>
-                <span class="ticket-label">所持チケット:</span>
-                <span class="ticket-count">${tickets} 枚</span>
-            </div>
-        `;
 
         const tiers = [
-            { id: 'BRONZE', name: 'ブロンズガチャ', color: '#cd7f32', desc: 'Tier1 (85%), Tier2 (14%), Tier3 (1%)' },
-            { id: 'SILVER', name: 'シルバーガチャ', color: '#c0c0c0', desc: 'Tier1 (15%), Tier2 (75%), Tier3 (10%)' },
-            { id: 'GOLD', name: 'ゴールドガチャ', color: '#ffd700', desc: 'Tier2 (20%), Tier3 (75%), Special (5%)' }
+            { id: 'BRONZE', name: 'ブロンズ', cls: 'bronze' },
+            { id: 'SILVER', name: 'シルバー', cls: 'silver' },
+            { id: 'GOLD', name: 'ゴールド', cls: 'gold' }
         ];
+        if (!tiers.some(t => t.id === this.currentGachaTier)) this.currentGachaTier = 'BRONZE';
+        const tier = tiers.find(t => t.id === this.currentGachaTier);
+        const data = config[tier.id];
 
-        tiers.forEach(tier => {
-            const data = config[tier.id];
-            const ticketCost = data.ticket;
-            const ticketCost10 = data.ticket * 9;
+        // 出やすさ（★1〜★3。特別枠は★3として出る）
+        const r = data.rates;
+        const fmt = v => (v > 0 && v < 1 ? '1%未満' : `${Math.round(v)}%`);
+        const rates = [
+            { star: 1, v: r.tier1 },
+            { star: 2, v: r.tier2 },
+            { star: 3, v: (r.tier3 || 0) + (r.special || 0) }
+        ].filter(x => x.v > 0);
+        const starImg = n => Array.from({ length: n }, () => '<img src="images/ui/icon_star.webp" alt="">').join('');
 
-            const canTicket1 = tickets >= ticketCost;
-            const canTicket10 = tickets >= ticketCost10;
-            const canMoney1 = money >= data.single;
-            const canMoney10 = money >= data.ten;
+        const t1 = data.ticket, t10 = data.ticket * 9;
+        const btn = (count, method) => {
+            const isTicket = method === 'ticket';
+            const cost = isTicket ? (count === 10 ? t10 : t1) : (count === 10 ? data.ten : data.single);
+            const ok = isTicket ? tickets >= cost : money >= cost;
+            const costHtml = isTicket
+                ? `<img class="gacha2-cost-icon" src="images/ui/icon_ticket.webp" alt="">${cost}枚`
+                : `<img class="gacha2-cost-icon" src="images/ui/icon_coin.webp" alt="">${cost.toLocaleString()} G`;
+            return `<button class="gacha2-btn ${isTicket ? 'is-ticket' : 'is-coin'} ${ok ? '' : 'is-short'}"
+                        onclick="ShopManager.drawGacha('${tier.id}', ${count}, '${method}')" ${ok ? '' : 'disabled'}>
+                        <span class="gacha2-btn-count">${count === 10 ? '10回' : '1回'}</span>
+                        <span class="gacha2-btn-cost">${costHtml}</span>
+                    </button>`;
+        };
 
-            html += `
-                <div class="shop-item gacha-item" style="border-left: 4px solid ${tier.color}; display: flex; flex-direction: column; gap: 15px; padding: 15px; background: rgba(0,0,0,0.4);">
-                    <div class="item-info" style="border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; margin-bottom: 5px;">
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
-                            <div class="item-name" style="color: ${tier.color}; font-size: 1.2em; font-weight: bold;">${tier.name}</div>
-                        </div>
+        container.innerHTML = `
+            <div class="gacha2">
+                <div class="gacha2-wallet">
+                    <span class="gacha2-chip"><img src="images/ui/icon_ticket.webp" alt="">チケット <strong>${tickets.toLocaleString()}</strong>枚</span>
+                    <span class="gacha2-chip"><img src="images/ui/icon_coin.webp" alt=""><strong>${money.toLocaleString()}</strong> G</span>
+                </div>
+
+                <div class="gacha2-tiers" role="tablist">
+                    ${tiers.map(t => `
+                        <button class="gacha2-tier ${t.cls} ${t.id === tier.id ? 'active' : ''}" role="tab"
+                                onclick="ShopManager.selectGachaTier('${t.id}')">${t.name}</button>
+                    `).join('')}
+                </div>
+
+                <div class="gacha2-stage ${tier.cls}">
+                    <div class="gacha2-rays"></div>
+                    <img class="gacha2-clam" src="images/gacha/clam_closed.webp" alt="">
+                    <div class="gacha2-title">${tier.name}の貝</div>
+                </div>
+
+                <div class="gacha2-rates">
+                    ${rates.map(x => `<span class="gacha2-rate"><span class="gacha2-stars">${starImg(x.star)}</span>${fmt(x.v)}</span>`).join('')}
+                </div>
+
+                <div class="gacha2-pay">
+                    <div class="gacha2-pay-col">
+                        <div class="gacha2-pay-head">チケットで引く</div>
+                        ${btn(1, 'ticket')}
+                        ${btn(10, 'ticket')}
                     </div>
-                    
-                    <div class="gacha-actions-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                        <!-- チケット払い -->
-                        <div class="pay-method-group" style="background: rgba(100,200,255,0.05); padding: 10px; border-radius: 8px;">
-                            <div class="group-header" style="text-align: center; color: #8ecae6; font-weight: bold; font-size: 0.85em; margin-bottom: 8px; border-bottom: 1px solid rgba(142,202,230,0.3); padding-bottom: 4px;">
-                                <span class="material-icons" style="font-size: 14px; vertical-align: middle;">confirmation_number</span> チケット
-                            </div>
-                            <div style="display: grid; gap: 8px;">
-                                <button class="btn btn-ticket ${!canTicket1 ? 'disabled' : ''}" 
-                                        style="width: 100%; justify-content: center; font-size: 0.9em;"
-                                        onclick="ShopManager.drawGacha('${tier.id}', 1, 'ticket')" ${!canTicket1 ? 'disabled' : ''}>
-                                    単発 (${ticketCost}枚)
-                                </button>
-                                <button class="btn btn-ticket ${!canTicket10 ? 'disabled' : ''}" 
-                                        style="width: 100%; justify-content: center; font-size: 0.9em;"
-                                        onclick="ShopManager.drawGacha('${tier.id}', 10, 'ticket')" ${!canTicket10 ? 'disabled' : ''}>
-                                    10連 (${ticketCost10}枚)
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- マネー払い -->
-                        <div class="pay-method-group" style="background: rgba(255,215,0,0.05); padding: 10px; border-radius: 8px;">
-                            <div class="group-header" style="text-align: center; color: #ffb703; font-weight: bold; font-size: 0.85em; margin-bottom: 8px; border-bottom: 1px solid rgba(255,183,3,0.3); padding-bottom: 4px;">
-                                <span class="material-icons" style="font-size: 14px; vertical-align: middle;">monetization_on</span> コイン
-                            </div>
-                            <div style="display: grid; gap: 8px;">
-                                <button class="btn btn-buy ${!canMoney1 ? 'disabled' : ''}" 
-                                        style="width: 100%; justify-content: center; font-size: 0.9em;"
-                                        onclick="ShopManager.drawGacha('${tier.id}', 1, 'money')" ${!canMoney1 ? 'disabled' : ''}>
-                                    単発 ¥${data.single.toLocaleString()}
-                                </button>
-                                <button class="btn btn-buy ${!canMoney10 ? 'disabled' : ''}" 
-                                        style="width: 100%; justify-content: center; font-size: 0.9em;"
-                                        onclick="ShopManager.drawGacha('${tier.id}', 10, 'money')" ${!canMoney10 ? 'disabled' : ''}>
-                                    10連 ¥${data.ten.toLocaleString()}
-                                </button>
-                            </div>
-                        </div>
+                    <div class="gacha2-pay-col">
+                        <div class="gacha2-pay-head">お金で引く</div>
+                        ${btn(1, 'money')}
+                        ${btn(10, 'money')}
                     </div>
                 </div>
-            `;
-        });
-
-        html += '</div>';
-
-        // リサイクル（エコ・ボックス）セクション
-        html += '<div id="recycle-section" class="recycle-section"></div>';
-
-        container.innerHTML = html;
+                <p class="gacha2-note">10回まとめて引くと、1回分おトク</p>
+            </div>
+            <div id="recycle-section" class="recycle-section"></div>
+        `;
 
         // リサイクルUIの描画
         this.renderRecycleUI();
 
         // サブタブを描画
         this.renderSubTabs();
+    },
+
+    // ガチャの種類（ブロンズ／シルバー／ゴールド）を切り替える
+    selectGachaTier(tierId) {
+        this.currentGachaTier = tierId;
+        this.renderShop();
     },
 
     // ========================================
@@ -751,7 +750,7 @@ const ShopManager = {
 
         let html = `
             <div class="recycle-header">
-                <h3>♻️ エコ・ボックス (確定的リサイクル)</h3>
+                <h3>エコ・ボックス（いらないスキルを交換）</h3>
                 <p class="recycle-desc">
                     同ランクのスキルを集めて上位スキルと交換！<br>
                     ${req.same}個: 同ランク1個 / ${req.up1}個: 1ランクUP / ${req.up2}個: 2ランクUP${gainBonus > 0 ? ` (獲得+${gainBonus})` : ''}
@@ -811,7 +810,7 @@ const ShopManager = {
                     <div class="recycle-item tier-${skill.tier} ${isSelected ? 'selected' : ''} ${remaining === 0 || disabled ? 'dimmed' : ''}"
                          onclick="${(canSelectMore || isSelected) && !disabled ? `ShopManager.toggleRecycleSelect('${skill.id}')` : ''}">
                         <div class="recycle-item-icon">
-                            <span class="material-icons">auto_awesome</span>
+                            ${typeof Art !== 'undefined' ? Art.skillIcon(skill) : '<span class="material-icons">auto_awesome</span>'}
                         </div>
                         <div class="recycle-item-info">
                             <div class="name">${skill.name}</div>
@@ -830,7 +829,7 @@ const ShopManager = {
             <div class="recycle-execute">
                 <button class="btn btn-recycle ${canExecute ? '' : 'disabled'}" 
                         onclick="ShopManager.executeRecycle()" ${canExecute ? '' : 'disabled'}>
-                    ♻️ 交換する！
+                    交換する！
                 </button>
             </div>
         `;
@@ -1038,7 +1037,8 @@ const ShopManager = {
         const config = GAME_DATA.GACHA_CONFIG[tierKey];
         if (!config) return;
 
-        const ticketCost = config.ticket * count;
+        // 10連はチケット9回分（画面の「10連 (9枚)」と合わせる）
+        const ticketCost = count === 10 ? config.ticket * 9 : config.ticket * count;
         const moneyCost = count === 10 ? config.ten : config.single;
 
         // 支払い方法による検証
@@ -1289,12 +1289,12 @@ const ShopManager = {
             const canBuy = GameState.money >= finalPrice;
             const unit = (finalPrice / pack.count).toFixed(1).replace(/\.0$/, '');
             return `
-                <button class="btn btn-buy ${canBuy ? '' : 'disabled'}"
-                        style="width: 100%; border-radius: 50px; font-weight: bold; box-shadow: 0 4px 0 #e08e0b;"
+                <button class="bait-pack-btn ${canBuy ? '' : 'disabled'}"
                         onclick="ShopManager.buyBait(${pack.count})" ${canBuy ? '' : 'disabled'}>
                     <img class="bait-pack-img" src="images/icon/bait_${Math.min(4, pi + 1)}.webp" alt="">
-                    <div style="font-size: 0.9em;">${pack.count}個 <small>(1個 ¥${unit})</small></div>
-                    <div style="font-size: 1.0em;">¥${finalPrice.toLocaleString()}</div>
+                    <span class="bait-pack-count">${pack.count}個</span>
+                    <span class="bait-pack-price">${finalPrice.toLocaleString()} G</span>
+                    <span class="bait-pack-unit">1個 ${unit} G</span>
                 </button>`;
         }).join('');
 
@@ -1304,9 +1304,9 @@ const ShopManager = {
             <div class="item-info">
                 <div class="item-name">${cfg.name}</div>
                 <div class="item-desc">${cfg.description}<br>釣り画面の下のバーで、1回に使う数（${cfg.tiers.map(t => t.count).join(' / ')}個）を選べます。失敗しても使った餌の半分が戻ります。</div>
-                <div class="item-stats">所持: ${GameState.baitStock.toLocaleString()}個</div>
+                <div class="item-stats bait-stock"><img src="images/ui/icon_worm.webp" alt="">所持 ${GameState.baitStock.toLocaleString()}個</div>
             </div>
-            <div class="item-action bait-purchase-grid" style="display: flex; gap: 8px; flex-direction: column; min-width: 140px;">
+            <div class="item-action bait-purchase-grid">
                 ${buttonsHtml}
             </div>
         `;
@@ -1454,7 +1454,7 @@ const ShopManager = {
         const earned = GameState.sellAllFish();
         const roulette = GameState.lastSellRoulette;
         const rouletteText = roulette ? `\n🎰 売値ルーレット x${roulette.mult}！` : '';
-        UIManager.showMessage(`魚${count}匹を売却して¥${earned.toLocaleString()}を獲得！${rouletteText}`);
+        UIManager.showMessage(`魚${count}匹を売却して${earned.toLocaleString()} Gを獲得！${rouletteText}`);
         UIManager.updateMoney();
         UIManager.updateInventory();
         // ショップを再描画して購入ボタンを更新
@@ -1554,11 +1554,9 @@ const ShopManager = {
         } else {
             // 船未所持
             html += `
-                <div class="port-status-card empty" style="text-align:center; padding:30px; background:rgba(0,0,0,0.3); border-radius:8px;">
-                    <div class="empty-message">
-                        <span class="material-icons" style="font-size: 48px; color: #555;">no_transfer</span>
-                        <p style="color:#aaa;">漁船を所持していません。<br>造船所で船を購入してください。</p>
-                    </div>
+                <div class="port-status-card empty port-empty">
+                    <img class="port-empty-img" src="images/port/ship_1.webp" alt="">
+                    <p>まだ船がありません。<br>下の造船所で船を買うと、待っているだけで魚を獲ってきてくれます。</p>
                 </div>
             `;
         }
@@ -1571,10 +1569,10 @@ const ShopManager = {
             const finalPrice = Math.floor(fuel.price * (1.0 - discount));
             const canBuy = GameState.money >= finalPrice;
 
-            let priceDisplay = `¥${finalPrice.toLocaleString()}`;
+            let priceDisplay = `${finalPrice.toLocaleString()} G`;
             if (discount > 0) {
                 // 割引表示
-                priceDisplay = `<span style="text-decoration:line-through; color:#aaa; font-size:10px;">¥${fuel.price.toLocaleString()}</span> <span style="color:#ffeb3b;">¥${finalPrice.toLocaleString()}</span>`;
+                priceDisplay = `<span style="text-decoration:line-through; color:#aaa; font-size:10px;">${fuel.price.toLocaleString()} G</span> <span style="color:#ffeb3b;">${finalPrice.toLocaleString()} G</span>`;
             }
 
             html += `
@@ -1628,7 +1626,7 @@ const ShopManager = {
                     : `<button class="btn btn-buy ${canBuy ? '' : 'disabled'}" 
                                    onclick="ShopManager.buyShip('${ship.id}')" ${canBuy ? '' : 'disabled'}
                                    style="padding:8px 12px;">
-                                   ¥${ship.price.toLocaleString()}
+                                   ${ship.price.toLocaleString()} G
                                </button>`
                 }
                     </div>

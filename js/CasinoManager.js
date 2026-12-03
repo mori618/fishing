@@ -31,7 +31,7 @@ const CasinoManager = {
 
         // 所持金の表示更新
         const moneyDisplay = document.getElementById('casino-money-display');
-        if (moneyDisplay) moneyDisplay.textContent = `¥${GameState.money.toLocaleString()}`;
+        if (moneyDisplay) moneyDisplay.textContent = `${GameState.money.toLocaleString()} G`;
 
         // タブナビゲーション
         const tabsContainer = document.createElement('div');
@@ -204,9 +204,9 @@ const CasinoManager = {
 
         // Prev Button
         if (this.currentBetPage > 0) {
-            html += `<button class="bet-btn nav-btn" onclick="CasinoManager.switchBetPage(-1)">◀</button>`;
+            html += `<button class="bet-btn nav-btn" onclick="CasinoManager.switchBetPage(-1)" aria-label="前"><span class="material-icons">chevron_left</span></button>`;
         } else {
-            html += `<button class="bet-btn nav-btn disabled" disabled>◀</button>`;
+            html += `<button class="bet-btn nav-btn disabled" disabled aria-label="前"><span class="material-icons">chevron_left</span></button>`;
         }
 
         // Amount Buttons
@@ -217,9 +217,9 @@ const CasinoManager = {
 
         // Next Button
         if (this.currentBetPage < maxPage) {
-            html += `<button class="bet-btn nav-btn" onclick="CasinoManager.switchBetPage(1)">▶</button>`;
+            html += `<button class="bet-btn nav-btn" onclick="CasinoManager.switchBetPage(1)" aria-label="次"><span class="material-icons">chevron_right</span></button>`;
         } else {
-            html += `<button class="bet-btn nav-btn disabled" disabled>▶</button>`;
+            html += `<button class="bet-btn nav-btn disabled" disabled aria-label="次"><span class="material-icons">chevron_right</span></button>`;
         }
 
         container.innerHTML = html;
@@ -454,7 +454,7 @@ const CasinoManager = {
             moneyChange = this.currentBet * multiplier;
             const profitStr = moneyChange.toLocaleString();
             if (resultText) {
-                resultText.innerHTML = `勝利！ <span class="mult-display">(x${multiplier})</span><br><span style="font-size: 0.5em; color: #4ade80;">+${profitStr} G</span>`;
+                resultText.innerHTML = `<span class="res-main">勝利！</span><span class="mult-display">配当 ×${multiplier}</span><span class="res-money plus">+${profitStr} G</span>`;
                 resultText.className = "result-text win";
             }
             this.setMessage("ちっ...運がいい野郎だ。");
@@ -462,13 +462,13 @@ const CasinoManager = {
             moneyChange = -this.currentBet * multiplier;
             const lossStr = Math.abs(moneyChange).toLocaleString();
             if (resultText) {
-                resultText.innerHTML = `敗北... <span class="mult-display">(x${multiplier})</span><br><span style="font-size: 0.5em; color: #f87171;">-${lossStr} G</span>`;
+                resultText.innerHTML = `<span class="res-main">敗北…</span><span class="mult-display">支払い ×${multiplier}</span><span class="res-money minus">-${lossStr} G</span>`;
                 resultText.className = "result-text lose";
             }
             this.setMessage("へへっ、これが実力の差ってやつよ。");
         } else {
             if (resultText) {
-                resultText.textContent = "引き分け";
+                resultText.innerHTML = '<span class="res-main">引き分け</span>';
                 resultText.className = "result-text draw";
             }
             this.setMessage("痛み分けか。次で決めるぜ。");
