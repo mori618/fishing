@@ -556,6 +556,7 @@ const WorldManager = {
         screen.style.background = `linear-gradient(180deg, ${skyTop} 0%, ${skyBottom} 29%, ${waterTop} 31%, ${waterDeep} 100%)`;
         screen.dataset.band = band.id;
         screen.dataset.weather = w.id;
+        if (typeof document !== 'undefined' && document.body) document.body.dataset.band = band.id;
 
         this.renderSky(screen, band, w);
         this.renderFx(screen, w);

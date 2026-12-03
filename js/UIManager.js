@@ -1530,7 +1530,7 @@ const UIManager = {
 
             card.innerHTML = `
                 <div class="item-icon">
-                    <span class="material-icons">${item.icon || 'auto_awesome'}</span>
+                    ${typeof Art !== 'undefined' ? Art.skillIcon(GAME_DATA.SKILLS.find(s => s.id === item.id) || item) : `<span class="material-icons">${item.icon || 'auto_awesome'}</span>`}
                 </div>
                 <div class="item-name">${item.name}</div>
                 <div class="owned-count">所持: ${ownedCount}</div>

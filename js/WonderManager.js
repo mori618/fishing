@@ -549,7 +549,7 @@ const WonderManager = {
         const lines = this.applyGifts(res.gifts);
         const ov = this.openOverlay(`
             <div class="wonder-from">${item.emoji} ${item.name}</div>
-            <div class="wonder-emoji wonder-pop">${res.emoji || item.emoji}</div>
+            <div class="wonder-emoji wonder-pop">${item.resultImage && typeof Art !== 'undefined' ? Art.img(res === item.result ? item.resultImage : item.image, 'wonder-art') : (res.emoji || item.emoji)}</div>
             <h2 class="wonder-title">${res.title || ''}</h2>
             <p class="wonder-text">${res.text || ''}</p>
             ${this.giftsHtml(lines)}
@@ -565,7 +565,7 @@ const WonderManager = {
     showChoice(item, choice) {
         const ov = this.openOverlay(`
             <div class="wonder-from">${item.emoji} ${item.name}</div>
-            <div class="wonder-emoji wonder-pop">${item.emoji}</div>
+            <div class="wonder-emoji wonder-pop">${item.image && typeof Art !== 'undefined' ? Art.img(item.image, 'wonder-art') : item.emoji}</div>
             <p class="wonder-text wonder-prompt">${choice.prompt}</p>
             <div class="wonder-choices">
                 ${choice.options.map((o, i) => `<button class="wonder-choice-btn" data-i="${i}">${o.label}</button>`).join('')}
@@ -593,7 +593,7 @@ const WonderManager = {
                     <div class="card-header">${isNew ? 'NEW! ふしぎな釣果' : 'ふしぎな釣果'}</div>
                     <div class="result-animation">
                         <div class="icon-circle rarity-${w.rarity}">
-                            <span class="wonder-catch-emoji">${w.emoji}</span>
+                            <span class="wonder-catch-emoji">${w.image && typeof Art !== 'undefined' ? Art.img(w.image, 'wonder-catch-art') : w.emoji}</span>
                             <div class="rarity-glow"></div>
                         </div>
                     </div>
@@ -656,18 +656,18 @@ const WonderManager = {
             const name = w ? w.name : a.buff.name;
             const unit = a.unit === 'fish' ? `魚あと${a.remaining}匹` : `あと${a.remaining}回`;
             const sub = a.buff && a.kind === 'countdown' ? `（${a.buff.name}）` : '';
-            return `<div class="wonder-row${a.buff && a.buff.curse ? ' curse' : ''}"><span class="wonder-row-emoji">${emoji}</span><span class="wonder-row-name">${name}${sub}</span><span class="wonder-row-count">${unit}</span></div>`;
+            return `<div class="wonder-row${a.buff && a.buff.curse ? ' curse' : ''}"><span class="wonder-row-emoji">${w && w.image && typeof Art !== 'undefined' ? Art.img(w.image, 'em-img') : emoji}</span><span class="wonder-row-name">${name}${sub}</span><span class="wonder-row-count">${unit}</span></div>`;
         }).join('') : '<div class="wonder-empty">いまは何もない</div>';
 
         const pieceHtml = Object.entries(this.pieces).filter(([, n]) => n > 0).map(([id, n]) => {
             const w = this.getItem(id);
-            return w ? `<div class="wonder-row"><span class="wonder-row-emoji">${w.emoji}</span><span class="wonder-row-name">${w.name}</span><span class="wonder-row-count">${n}/${this.pieceNeed(w)}</span></div>` : '';
+            return w ? `<div class="wonder-row"><span class="wonder-row-emoji">${w.image && typeof Art !== 'undefined' ? Art.img(w.image, 'em-img') : w.emoji}</span><span class="wonder-row-name">${w.name}</span><span class="wonder-row-count">${n}/${this.pieceNeed(w)}</span></div>` : '';
         }).join('');
 
         const book = this.items.map(w => {
             const got = this.discovered[w.id];
             return `<div class="wonder-book-cell${got ? '' : ' unknown'} rarity-${w.rarity}" title="${got ? w.name : '？？？'}">
-                <span class="wonder-book-emoji">${got ? w.emoji : '？'}</span>
+                <span class="wonder-book-emoji">${got ? (w.image && typeof Art !== 'undefined' ? Art.img(w.image, 'wonder-book-art') : w.emoji) : '？'}</span>
                 <span class="wonder-book-name">${got ? w.name : '？？？'}</span></div>`;
         }).join('');
         const found = Object.keys(this.discovered).length;

@@ -180,7 +180,7 @@ const SkillInventoryManager = {
                  onclick="SkillInventoryManager.showSkillDialog('${inst.id}', '${inst.name}', ${inst.tier}, '${inst.description}', ${inst.isEquipped})">
                 ${inst.isEquipped ? '<span class="status-badge equipped">E</span>' : ''}
                 <span class="tier-badge">Tier ${inst.tier}</span>
-                <span class="material-icons" style="color: var(--accent-color);">${inst.icon || 'auto_awesome'}</span>
+                ${typeof Art !== 'undefined' ? Art.skillIcon(GAME_DATA.SKILLS.find(s => s.id === inst.id) || inst) : `<span class="material-icons">${inst.icon || 'auto_awesome'}</span>`}
                 <span class="name">${inst.name}</span>
                 <span class="desc">${inst.description}</span>
             </div>
@@ -239,7 +239,7 @@ const SkillInventoryManager = {
                 </div>
                 <div class="modal-body">
                     <div class="skill-icon-large">
-                        <span class="material-icons">${icon}</span>
+                        ${typeof Art !== 'undefined' && skillData ? Art.skillIcon(skillData, 'skill-badge-large') : `<span class="material-icons">${icon}</span>`}
                     </div>
                     <p class="skill-desc-large">${desc}</p>
                     <div class="skill-effect-detail">

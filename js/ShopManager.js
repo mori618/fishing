@@ -235,6 +235,7 @@ const ShopManager = {
             }
 
             item.innerHTML = `
+                ${skin.image ? `<div class="skin-thumb"><img src="${skin.image}" alt="" loading="lazy"></div>` : ''}
                 <div class="item-info">
                     <div class="item-name">${skin.name}</div>
                     <div class="item-desc">${skin.description}</div>
@@ -1283,7 +1284,7 @@ const ShopManager = {
         container.innerHTML = '';
 
         const cfg = GAME_DATA.BAIT_CONFIG;
-        const buttonsHtml = cfg.packs.map(pack => {
+        const buttonsHtml = cfg.packs.map((pack, pi) => {
             const finalPrice = GameState.getBaitCost(pack.count);
             const canBuy = GameState.money >= finalPrice;
             const unit = (finalPrice / pack.count).toFixed(1).replace(/\.0$/, '');
@@ -1291,6 +1292,7 @@ const ShopManager = {
                 <button class="btn btn-buy ${canBuy ? '' : 'disabled'}"
                         style="width: 100%; border-radius: 50px; font-weight: bold; box-shadow: 0 4px 0 #e08e0b;"
                         onclick="ShopManager.buyBait(${pack.count})" ${canBuy ? '' : 'disabled'}>
+                    <img class="bait-pack-img" src="images/icon/bait_${Math.min(4, pi + 1)}.webp" alt="">
                     <div style="font-size: 0.9em;">${pack.count}個 <small>(1個 ¥${unit})</small></div>
                     <div style="font-size: 1.0em;">¥${finalPrice.toLocaleString()}</div>
                 </button>`;
@@ -1577,7 +1579,7 @@ const ShopManager = {
 
             html += `
                 <div class="fuel-item" style="background:rgba(255,255,255,0.05); padding:10px; border-radius:8px; text-align:center;">
-                    <div class="fuel-icon"><span class="material-icons" style="color:var(--accent-color);">opacity</span></div>
+                    <div class="fuel-icon">${fuel.image ? `<img class="fuel-img" src="${fuel.image}" alt="">` : '<span class="material-icons">opacity</span>'}</div>
                     <div class="fuel-info">
                         <div class="fuel-name" style="font-weight:bold; font-size:14px;">${fuel.name}</div>
                         <div class="fuel-effect" style="font-size:12px; color:#aaa;">+${fuel.recovery}分</div>
@@ -1609,6 +1611,7 @@ const ShopManager = {
 
             html += `
                 <div class="shop-item ship-item ${isOwned ? 'owned' : ''}" style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.5); padding:10px; border-radius:8px; border:1px solid ${isOwned ? 'var(--primary-color)' : '#444'};">
+                    ${ship.image ? `<img class="ship-img" src="${ship.image}" alt="" loading="lazy">` : ''}
                     <div class="item-info">
                         <div class="item-name rarity-${ship.maxRarity}" style="font-weight:bold; font-size:16px;">${ship.name}</div>
                         <div class="item-desc" style="font-size:12px; color:#aaa;">${ship.description}</div>
