@@ -47,7 +47,7 @@ const SynthesisManager = {
                 <div class="synthesis-actions">
                     <button class="btn btn-synth-execute ${this.canSynthesize() ? '' : 'disabled'}" 
                             onclick="SynthesisManager.executeSynthesis()" ${this.canSynthesize() ? '' : 'disabled'}>
-                        <span class="material-icons">auto_fix_high</span> 合成開始 (消費: ${this.getSynthesisCost()})
+                        <span class="material-icons">auto_fix_high</span> 合成 (${this.getSynthesisCost()})
                     </button>
                     <button class="btn btn-synth-reset" onclick="SynthesisManager.resetSlots()">
                         リセット
@@ -94,7 +94,7 @@ const SynthesisManager = {
 
     renderResultPreview() {
         if (!this.selectedSlot1 || !this.selectedSlot2) {
-            return `<div class="result-placeholder">素材を2つ選択してください</div>`;
+            return `<div class="result-placeholder">素材を2つ選んでね</div>`;
         }
 
         const skill1 = GameState.getSkillData(this.selectedSlot1);

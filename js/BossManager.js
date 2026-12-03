@@ -187,7 +187,15 @@ const BossManager = {
         if (!box) return;
         box.classList.add('boss-battle');
         const title = box.querySelector('.gauge-battle-title');
-        if (title) title.innerHTML = `${st.boss.emoji} ボス戦！ <span class="boss-name">${st.boss.name}</span>`;
+        if (title) title.innerHTML = `ボス戦！ <span class="boss-name">${st.boss.name}</span>`;
+        // ボスの姿をゲージの上に大きく出す
+        if (st.boss.image && !box.querySelector('.boss-portrait')) {
+            const pic = document.createElement('img');
+            pic.className = 'boss-portrait';
+            pic.src = st.boss.image;
+            pic.alt = st.boss.name;
+            if (title && title.parentNode === box) box.insertBefore(pic, title); else if (box.appendChild) box.appendChild(pic);
+        }
         const hp = document.createElement('div');
         hp.className = 'boss-hp';
         hp.innerHTML = Array.from({ length: st.rounds }, (_, i) =>
@@ -306,7 +314,7 @@ const BossManager = {
         GameState.gachaTickets = (GameState.gachaTickets || 0) + tickets;
         lines.push(`🎫 ガチャチケ ×${tickets}`);
         const tiers = b.reward.skillTiers;
-        const tier = tiers[Math.min(GameState.rodRankIndex || 0, tiers.length - 1)];
+        const tier = tiers[Math.min((typeof RodManager !== 'undefined' ? RodManager.rank() : (GameState.rodRankIndex || 0)), tiers.length - 1)];
         const pool = (GAME_DATA.SKILLS || []).filter(s => s.tier === tier);
         if (pool.length) {
             const s = pool[Math.floor(Math.random() * pool.length)];
@@ -333,7 +341,7 @@ const BossManager = {
                     <div class="card-header">${first ? 'NEW! ボスを釣り上げた！' : 'ボスを釣り上げた！'}</div>
                     <div class="result-animation">
                         <div class="icon-circle rarity-S">
-                            <span class="wonder-catch-emoji">${b.emoji}</span>
+                            <span class="wonder-catch-emoji">${b.image && typeof Art !== 'undefined' ? Art.img(b.image, 'wonder-catch-art boss-catch-art') : b.emoji}</span>
                             <div class="rarity-glow"></div>
                         </div>
                     </div>
@@ -370,7 +378,7 @@ const BossManager = {
             if (!r.seen) {
                 return `<div class="wonder-row boss-row unknown"><span class="wonder-row-emoji">？</span><span class="wonder-row-name">？？？<small>${b.hint}</small></span><span class="wonder-row-count"></span></div>`;
             }
-            return `<div class="wonder-row boss-row"><span class="wonder-row-emoji">${b.emoji}</span><span class="wonder-row-name">${b.name}<small>${cond}</small></span><span class="wonder-row-count">${r.caught ? `👑${r.caught}` : '逃した'}</span></div>`;
+            return `<div class="wonder-row boss-row"><span class="wonder-row-emoji">${b.image && typeof Art !== 'undefined' ? Art.img(b.image, 'em-img') : b.emoji}</span><span class="wonder-row-name">${b.name}<small>${cond}</small></span><span class="wonder-row-count">${r.caught ? `👑${r.caught}` : '逃した'}</span></div>`;
         }).join('');
         const lock = (GameState.rank || 1) < this.config.minRank ? `<div class="wonder-empty">ランク${this.config.minRank}から現れるようになる</div>` : '';
         const ov = WonderManager.openOverlay(`

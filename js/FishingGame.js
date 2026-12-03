@@ -76,31 +76,8 @@ const FishingGame = {
             // ただし、タイプ抽選は通常通り行う
             // 必要あればフィーバー用ボーナスを加算しても良い
 
-            const weights = { WOOD: 0.6, SILVER: 0.3, GOLD: 0.1 };
-            let random = Math.random();
-            let selectedType = 'WOOD';
-
-            if (random < weights.WOOD) {
-                selectedType = 'WOOD';
-            } else if (random < weights.WOOD + weights.SILVER) {
-                selectedType = 'SILVER';
-            } else {
-                selectedType = 'GOLD';
-            }
-
-            const chestData = GAME_DATA.TREASURE_CONFIG.chestData[selectedType];
-
-            return {
-                id: `treasure_${selectedType.toLowerCase()}`,
-                name: chestData.name,
-                rarity: chestData.rarity,
-                power: chestData.power,
-                price: 0,
-                icon: chestData.icon,
-                description: chestData.description,
-                isTreasure: true,
-                treasureType: selectedType
-            };
+            // 種類は js/TreasureManager.js（いろいろな宝箱）
+            return TreasureManager.rollChest({ WOOD: 0.6, SILVER: 0.3, GOLD: 0.1 });
         }
 
         // ========================================
@@ -127,38 +104,8 @@ const FishingGame = {
 
         if (Math.random() < treasureChance) {
             // ... (既存の宝箱処理と同じ)
-            const weights = { ...GAME_DATA.TREASURE_CONFIG.rarityWeights };
-
-            // マグネットスキル判定 (木の宝箱を除外)
-            if (GameState.getEffectsByType('magnet').length > 0) {
-                weights.WOOD = 0;
-            }
-
-            let totalW = Object.values(weights).reduce((a, b) => a + b, 0);
-            let random = Math.random() * totalW;
-            let selectedType = 'WOOD';
-
-            if (random < weights.WOOD) {
-                selectedType = 'WOOD';
-            } else if (random < weights.WOOD + weights.SILVER) {
-                selectedType = 'SILVER';
-            } else {
-                selectedType = 'GOLD';
-            }
-
-            const chestData = GAME_DATA.TREASURE_CONFIG.chestData[selectedType];
-
-            return {
-                id: `treasure_${selectedType.toLowerCase()}`,
-                name: chestData.name,
-                rarity: chestData.rarity,
-                power: chestData.power,
-                price: 0,
-                icon: chestData.icon,
-                description: chestData.description,
-                isTreasure: true,
-                treasureType: selectedType
-            };
+            // 種類は js/TreasureManager.js（マグネット・時間帯・天気・竿で出やすさが変わる）
+            return TreasureManager.rollChest({ ...GAME_DATA.TREASURE_CONFIG.rarityWeights });
         }
 
         // 使用した餌の数に対応する段階（重みテーブル・相当ランク）
@@ -1392,6 +1339,19 @@ const FishingGame = {
         const lootTable = GAME_DATA.TREASURE_CONFIG.lootTables[type];
         const results = [];
 
+        // 宝箱の種類ごとの傾向（js/TreasureManager.js）。サメ・呪いの外れはここで終わり
+        const opened = (typeof TreasureManager !== 'undefined') ? TreasureManager.beforeOpen(chest) : { def: null };
+        const def = opened.def;
+        const tm = (key) => (typeof TreasureManager !== 'undefined' ? TreasureManager.mult(def, key) : 1);
+        if (opened.failed) {
+            if (typeof SaveManager !== 'undefined') SaveManager.save(GameState);
+            UIManager.showTreasureResult(chest, opened.results, () => {
+                this.state = 'idle';
+                UIManager.showIdle();
+            });
+            return opened.results;
+        }
+
         // スキル効果を取得
         let quantityMult = GameState.getTreasureQuantityMultiplier();
         let qualityMult = GameState.getTreasureQualityMultiplier();
@@ -1410,13 +1370,13 @@ const FishingGame = {
 
         // 竿ランクによる中身の倍率（終盤でも価値があるように）
         const scaleCfg = GAME_DATA.TREASURE_CONFIG.progressScale || {};
-        const rodIdx = GameState.rodRankIndex || 0;
+        const rodIdx = (typeof RodManager !== 'undefined' ? RodManager.rank() : (GameState.rodRankIndex || 0));
         const moneyScale = scaleCfg.money ? scaleCfg.money[Math.min(rodIdx, scaleCfg.money.length - 1)] : 1;
         const baitScale = scaleCfg.baits ? scaleCfg.baits[Math.min(rodIdx, scaleCfg.baits.length - 1)] : 1;
 
         // 1. お金 (量と質の両方が乗る)
         const baseMoney = lootTable.money.min + Math.floor(Math.random() * (lootTable.money.max - lootTable.money.min + 1));
-        const finalMoney = Math.floor(baseMoney * moneyScale * quantityMult * qualityMult * feverMult);
+        const finalMoney = Math.floor(baseMoney * moneyScale * quantityMult * qualityMult * feverMult * tm('money'));
 
         GameState.addMoney(finalMoney);
         results.push({ type: 'money', value: finalMoney, name: `${finalMoney.toLocaleString()} G` });
@@ -1424,9 +1384,9 @@ const FishingGame = {
         // 2. 餌（1種類。個数に量ボーナス・質ボーナスが乗る）
         if (lootTable.baits) {
             const baseCount = lootTable.baits.min + Math.floor(Math.random() * (lootTable.baits.max - lootTable.baits.min + 1));
-            const finalCount = Math.max(1, Math.floor(baseCount * baitScale * quantityMult * (1 + (qualityMult - 1) * 0.5)));
-            GameState.addBait(finalCount);
-            results.push({ type: 'bait', id: 'bait', count: finalCount, name: GAME_DATA.BAIT_CONFIG.name });
+            const finalCount = Math.floor(baseCount * baitScale * quantityMult * (1 + (qualityMult - 1) * 0.5) * tm('bait'));
+            if (finalCount > 0) GameState.addBait(finalCount);
+            if (finalCount > 0) results.push({ type: 'bait', id: 'bait', count: finalCount, name: GAME_DATA.BAIT_CONFIG.name });
         }
 
         // 3. スキル (確率)
@@ -1450,11 +1410,13 @@ const FishingGame = {
                 // 各ロールごとに独立して抽選
                 for (const skillConfig of lootTable.skills) {
                     // 確率 (質ボーナス)
-                    const effectiveChance = skillConfig.chance * qualityMult;
+                    const effectiveChance = skillConfig.chance * qualityMult * tm('skill');
 
                     if (Math.random() < effectiveChance) {
-                        // 指定Tierのスキルからランダムに1つ
-                        const availableSkills = GAME_DATA.SKILLS.filter(s => s.tier === skillConfig.tier);
+                        // 指定Tierのスキルからランダムに1つ（宝箱の種類で系統・段階が変わる）
+                        const availableSkills = (typeof TreasureManager !== 'undefined')
+                            ? TreasureManager.skillPool(def, skillConfig.tier)
+                            : GAME_DATA.SKILLS.filter(s => s.tier === skillConfig.tier);
                         if (availableSkills.length > 0) {
                             const newSkill = availableSkills[Math.floor(Math.random() * availableSkills.length)];
 
@@ -1519,6 +1481,19 @@ const FishingGame = {
                 results.push({ type: 'skill', id: skillData.id, name: `${skillData.name} (限定!)` });
             }
         }
+
+        // 伝説の宝箱などはスキル確定
+        if (def && def.guaranteedSkill && !results.some(r => r.type === 'skill')) {
+            const tiers = (lootTable.skills || []).map(c => c.tier);
+            const pool = TreasureManager.skillPool(def, tiers.length ? Math.max(...tiers) : 2);
+            if (pool.length) {
+                const sk = pool[Math.floor(Math.random() * pool.length)];
+                GameState.addSkill(sk.id);
+                results.push({ type: 'skill', id: sk.id, name: sk.name });
+            }
+        }
+        // 宝箱ごとの追加の中身（バフ・天気・ボス・手紙…）
+        if (typeof TreasureManager !== 'undefined') TreasureManager.extras(def).forEach(r => results.push(r));
 
         console.log('🎁 宝箱の中身:', results);
 

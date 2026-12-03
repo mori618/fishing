@@ -844,6 +844,7 @@ const UIManager = {
         overlay.innerHTML = `
             <div class="result-card gacha-card">
                 <div class="card-header">GACHA RESULT</div>
+                <div class="result-animation">${this.chestArtHtml({ id: 'gacha_chest' })}</div>
                 
                 <div class="gacha-items-grid">
                     ${itemsHtml}
@@ -885,6 +886,12 @@ const UIManager = {
             } else if (item.type === 'refund') {
                 icon = 'currency_exchange';
                 className = 'refund';
+            } else if (item.type === 'extra' || item.type === 'letter') {
+                icon = item.type === 'letter' ? 'mail' : 'auto_awesome';
+                className = 'extra';
+            } else if (item.type === 'curse') {
+                icon = 'sentiment_very_dissatisfied';
+                className = 'curse';
             }
 
             return `
@@ -903,18 +910,15 @@ const UIManager = {
         fishingArea.innerHTML = `
             <div class="result-overlay treasure-result" id="result-overlay">
                 <div class="result-card rarity-${chest.treasureType}">
-                    <div class="card-header">TREASURE!</div>
+                    <div class="card-header">TREASURE!${chest.isNewChest ? '<span class="chest-new">NEW!</span>' : ''}</div>
                     
                     <div class="result-animation">
-                        <div class="icon-circle rarity-${chest.treasureType}">
-                            <span class="material-icons result-icon">${chest.icon}</span>
-                            <span class="material-icons sparkle-icon">auto_awesome</span>
-                            <div class="rarity-glow"></div>
-                        </div>
+                        ${this.chestArtHtml(chest)}
                     </div>
 
                     <div class="result-content">
                         <h2 class="chest-name">${chest.name}</h2>
+                        ${(() => { const d = (typeof TreasureManager !== 'undefined') && TreasureManager.getDef(chest.chestId); return d && d.trend && d.trend !== 'ふつう' ? `<div class="chest-trend">${d.trend}</div>` : ''; })()}
                         <div class="loot-list">
                             ${itemsHtml}
                         </div>
@@ -1390,7 +1394,7 @@ const UIManager = {
             '最大釣り上げサイズ': GameState.biggestFish ? `${GameState.biggestFish.name} (${GameState.biggestFish.power})` : 'なし',
             'カジノ累計勝利額': `${GameState.casinoTotalWin.toLocaleString()} G`,
             'カジノ累計敗北額': `${GameState.casinoTotalLoss.toLocaleString()} G`,
-            'ガシャチケット所持数': `${GameState.gachaTickets} 枚`
+            'ガシャチケット': `${GameState.gachaTickets} 枚`
         };
 
         const rankStats = GameState.caughtByRank;
@@ -1415,6 +1419,13 @@ const UIManager = {
         html += '<div class="stats-group"><h3>ランク別釣り上げ数</h3>';
         html += ranksHtml;
         html += '</div>';
+
+        // 宝箱図鑑（js/TreasureManager.js）
+        if (typeof TreasureManager !== 'undefined') {
+            const total = TreasureManager.defs.length;
+            const found = TreasureManager.defs.filter(d => TreasureManager.found[d.id]).length;
+            html += `<div class="stats-group"><h3>宝箱図鑑 ${found} / ${total}</h3><div class="chest-book">${TreasureManager.listHtml()}</div></div>`;
+        }
 
         container.innerHTML = html;
     },
@@ -1450,12 +1461,25 @@ const UIManager = {
         const machineContainer = document.getElementById('gacha-machine-container');
         const resultDisplay = document.getElementById('gacha-result-display');
 
-        // ハンドルを回す
+        // ハンドルを回す（旧マシン）＋ 貝がふるえて開き、真珠が光る
         handle.classList.add('spinning');
+        const clam = document.getElementById('gacha-clam');
+        const order = ['C', 'B', 'A', 'S'];
+        const best = (results || []).reduce((m, r) => Math.max(m, order.indexOf(r.rarity || 'C')), 0);
+        if (clam) {
+            clam.className = 'gacha-clam is-shaking';
+            clam.dataset.rarity = order[Math.max(0, best)];
+            setTimeout(() => { clam.className = 'gacha-clam is-open'; }, 900);
+            setTimeout(() => { clam.className = 'gacha-clam is-pearl'; }, 1350);
+            if (typeof SoundManager !== 'undefined' && SoundManager.play) {
+                setTimeout(() => { try { SoundManager.play('round'); } catch (e) { /* 音なしでも続ける */ } }, 900);
+            }
+        }
 
         // 演出ウェイト
         setTimeout(() => {
             handle.classList.remove('spinning');
+            if (clam) clam.className = 'gacha-clam';
 
             // マシンを隠して結果を表示
             machineContainer.classList.add('hidden');
@@ -1469,7 +1493,24 @@ const UIManager = {
                 this.showScreen('shop'); // ショップに戻る
                 if (onComplete) onComplete();
             };
-        }, 1500);
+        }, 2300);
+    },
+
+    // 宝箱の絵（images/chest/）。閉じた箱がふるえてからパカッと開く（theme.css）
+    chestArtHtml(chest) {
+        const key = chest.chestId || { WOOD: 'wood', SILVER: 'silver', GOLD: 'gold' }[chest.treasureType] || (chest.id === 'gacha_chest' ? 'mystery' : null);
+        if (!key) {
+            return `<div class="icon-circle rarity-${chest.treasureType}">
+                <span class="material-icons result-icon">${chest.icon}</span>
+                <span class="material-icons sparkle-icon">auto_awesome</span>
+                <div class="rarity-glow"></div>
+            </div>`;
+        }
+        return `<div class="chest-art chest-${key}">
+            <div class="chest-rays"></div>
+            <img class="chest-img chest-closed" src="images/chest/${key}_closed.webp" alt="">
+            <img class="chest-img chest-open" src="images/chest/${key}_open.webp" alt="">
+        </div>`;
     },
 
     renderGachaResults(results) {
@@ -1489,7 +1530,7 @@ const UIManager = {
 
             card.innerHTML = `
                 <div class="item-icon">
-                    <span class="material-icons">${item.icon || 'auto_awesome'}</span>
+                    ${typeof Art !== 'undefined' ? Art.skillIcon(GAME_DATA.SKILLS.find(s => s.id === item.id) || item) : `<span class="material-icons">${item.icon || 'auto_awesome'}</span>`}
                 </div>
                 <div class="item-name">${item.name}</div>
                 <div class="owned-count">所持: ${ownedCount}</div>

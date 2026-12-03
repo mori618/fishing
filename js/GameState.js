@@ -441,7 +441,9 @@ const GameState = {
         let best = 1;
         owned.concat([this.rodRankIndex]).forEach(idx => {
             const stars = (this.rodStarLevels && this.rodStarLevels[idx]) || 0;
-            best = Math.max(best, stars + 1 + Math.floor(idx / 2));
+            const rod = GAME_DATA.RODS[idx];
+            const rank = rod && typeof rod.rank === 'number' ? rod.rank : idx;
+            best = Math.max(best, stars + 1 + Math.floor(rank / 2));
         });
         return best;
     },
@@ -725,6 +727,8 @@ const GameState = {
     // ========================================
     getFeverChargeBonus() {
         let bonus = 0;
+        // スキル「情熱」の効果名は fever_charge（以前は fever_charge_boost だけを見ていて効いていなかった）
+        this.getEffectsByType('fever_charge').forEach(eff => bonus += eff.value);
         this.getEffectsByType('fever_charge_boost').forEach(eff => bonus += eff.value);
         // 永遠の熱狂 (Eternal Fever) - 蓄積
         this.getEffectsByType('eternal_fever').forEach(eff => bonus += eff.charge);
@@ -2449,8 +2453,8 @@ const GameState = {
         // ゲージ蓄積中の処理 (〜Lv6)
         // ========================================
         else {
-            const chargeChance = this.getFeverChargeBaseChance();
-            const chargeBonus = 0; // 必要なら getFeverChargeBonus をここで使う
+            // 情熱スキル・竿の効果で蓄積率が上がる（+30% なら 20% → 26%）
+            const chargeChance = Math.min(1, this.getFeverChargeBaseChance() * (1 + this.getFeverChargeBonus()));
 
             if (isGuaranteed || Math.random() < chargeChance) {
                 this.fever.value++;

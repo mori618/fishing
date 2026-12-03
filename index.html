@@ -11,6 +11,11 @@
     <link rel="stylesheet" href="fx.css">
     <link rel="stylesheet" href="wonder.css">
     <link rel="stylesheet" href="world.css">
+    <link rel="stylesheet" href="fonts/mplus-rounded.css">
+    <link rel="stylesheet" href="beach.css">
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="frames.css">
+    <link rel="stylesheet" href="art.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -60,6 +65,10 @@
             <div class="cloud cloud2"></div>
             <div class="cloud cloud3"></div>
         </div>
+        <!-- ビーチ雑貨スキン：遠景と海底（beach.css） -->
+        <div class="beach-horizon" aria-hidden="true"><i class="hz-islet"></i><i class="hz-tiny"></i><i class="hz-cliff"></i><i class="hz-town"></i><i class="hz-castle"></i></div>
+        <div class="beach-seabed left" aria-hidden="true"></div>
+        <div class="beach-seabed right" aria-hidden="true"></div>
 
         <!-- フローティングステータス（左側） -->
         <div class="floating-status floating-status-left">
@@ -169,15 +178,15 @@
                     <div class="help-step-container">
                         <div class="help-step-card">
                             <div class="step-num">1</div>
-                            <div class="step-text"><strong>キャスト</strong>画面タップでウキを投入！</div>
+                            <div class="step-text"><strong>キャスト</strong>タップでウキを投入！</div>
                         </div>
                         <div class="help-step-card">
                             <div class="step-num">2</div>
-                            <div class="step-text"><strong>ヒット</strong>「！」が出たら即座にタップ！</div>
+                            <div class="step-text"><strong>ヒット</strong>「！」が出たらタップ！</div>
                         </div>
                         <div class="help-step-card">
                             <div class="step-num">3</div>
-                            <div class="step-text"><strong>バトル</strong>赤ゾーンで止めて釣り上げろ！</div>
+                            <div class="step-text"><strong>バトル</strong>赤ゾーンで止めて釣れ！</div>
                         </div>
                     </div>
                     <div class="help-info-box gold">
@@ -400,7 +409,15 @@
 
         <div class="gacha-stage">
             <div id="gacha-machine-container" class="gacha-machine-container">
-                <!-- ガチャマシンのビジュアル -->
+                <!-- 大きな貝が開いて真珠（スキル）が出てくる演出（theme.css） -->
+                <div id="gacha-clam" class="gacha-clam">
+                    <div class="clam-rays"></div>
+                    <img class="clam-img clam-closed" src="images/gacha/clam_closed.webp" alt="">
+                    <img class="clam-img clam-open" src="images/gacha/clam_open.webp" alt="">
+                    <img class="clam-img clam-pearl" src="images/gacha/clam_pearl.webp" alt="">
+                    <div class="clam-tap">タップ！</div>
+                </div>
+                <!-- 旧ガチャマシンのビジュアル -->
                 <div class="gacha-machine">
                     <div class="machine-glass">
                         <div class="capsule-container" id="capsule-container"></div>
@@ -431,6 +448,9 @@
     <script src="data/catchItems.js"></script>
     <script src="data/wonderItems.js"></script>
     <script src="data/worldData.js"></script>
+    <script src="data/rodData.js"></script>
+    <script src="data/chestData.js"></script>
+    <script src="data/artData.js"></script>
     <script src="js/SaveManager.js"></script>
     <script src="js/GameState.js"></script>
     <script src="js/FishingGame.js"></script>
@@ -450,6 +470,9 @@
     <script src="js/WonderManager.js"></script>
     <script src="js/WorldManager.js"></script>
     <script src="js/BossManager.js"></script>
+    <script src="js/RodManager.js"></script>
+    <script src="js/TreasureManager.js"></script>
+    <script src="js/ArtManager.js"></script>
     <script src="js/VfxManager.js"></script>
     <script src="js/main.js"></script>
 </body>

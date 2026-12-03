@@ -322,6 +322,16 @@ const WorldManager = {
         const t = words[w.id] || `${w.name}になった`;
         return `${this.weatherEmoji(w)} ${t.startsWith('が') ? '空' + t : t}`;
     },
+    // 天気・時間帯のイラストアイコン（images/ui/icon_w_*.webp）。無いものは絵文字のまま
+    ICON_IDS: ['morning', 'day', 'evening', 'night', 'sunny', 'cloudy', 'rain', 'storm', 'fog', 'snow', 'sakura', 'aurora', 'meteor'],
+    weatherIconId(w = this.getWeather()) {
+        return (w.id === 'sunny' && this.getBand().id === 'night') ? 'night' : w.id;
+    },
+    iconHtml(id, emoji) {
+        if (!this.ICON_IDS.includes(id)) return `<span class="wp-emoji">${emoji}</span>`;
+        return `<span class="wp-icon" style="background-image:url('images/ui/icon_w_${id}.webp')" aria-hidden="true"></span>`;
+    },
+
     weatherEmoji(w = this.getWeather()) {
         return (this.getBand().id === 'night' && w.nightEmoji) ? w.nightEmoji : w.emoji;
     },
@@ -546,6 +556,7 @@ const WorldManager = {
         screen.style.background = `linear-gradient(180deg, ${skyTop} 0%, ${skyBottom} 29%, ${waterTop} 31%, ${waterDeep} 100%)`;
         screen.dataset.band = band.id;
         screen.dataset.weather = w.id;
+        if (typeof document !== 'undefined' && document.body) document.body.dataset.band = band.id;
 
         this.renderSky(screen, band, w);
         this.renderFx(screen, w);
@@ -634,8 +645,8 @@ const WorldManager = {
         const focusOn = this.effects('focus_category').length > 0;
         btn.dataset.band = band.id;
         btn.innerHTML = `
-            <span class="wp-row"><span class="wp-emoji">${band.emoji}</span><span class="wp-text">${band.name}</span>${timeLock ? '<span class="wp-lock">🔒</span>' : `<span class="wp-dots">${'●'.repeat(Math.min(left, 8))}</span>`}</span>
-            <span class="wp-row"><span class="wp-emoji">${this.weatherEmoji(w)}</span><span class="wp-text">${w.name}</span>${wLock ? '<span class="wp-lock">🔒</span>' : ''}</span>
+            <span class="wp-row">${this.iconHtml(band.id, band.emoji)}<span class="wp-text">${band.name}</span>${timeLock ? '<span class="wp-lock">🔒</span>' : `<span class="wp-dots">${'●'.repeat(Math.min(left, 8))}</span>`}</span>
+            <span class="wp-row">${this.iconHtml(this.weatherIconId(w), this.weatherEmoji(w))}<span class="wp-text">${w.name}</span>${wLock ? '<span class="wp-lock">🔒</span>' : ''}</span>
             ${focusOn ? `<span class="wp-row wp-focus">🎯${this.categoryLabel(this.focusKey)}</span>` : ''}`;
         btn.title = `${band.name}（あと${left}投） / ${w.name}`;
     },

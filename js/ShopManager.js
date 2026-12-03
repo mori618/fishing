@@ -118,35 +118,35 @@ const ShopManager = {
                 <div class="building-icon"><span class="material-icons">phishing</span></div>
                 <div class="building-info">
                     <div class="building-name">ロッド工房 匠</div>
-                    <div class="building-desc">竿の購入・星強化を行えます</div>
+                    <div class="building-desc">竿の購入と星強化</div>
                 </div>
             </div>
             <div class="shop-building skills" onclick="ShopManager.setCategory('skills')">
                 <div class="building-icon"><span class="material-icons">bolt</span></div>
                 <div class="building-info">
                     <div class="building-name">冒険者の道場</div>
-                    <div class="building-desc">スキルの習得・装備</div>
+                    <div class="building-desc">スキルの習得と装備</div>
                 </div>
             </div>
             <div class="shop-building baits" onclick="ShopManager.setCategory('baits')">
                 <div class="building-icon"><span class="material-icons">grass</span></div>
                 <div class="building-info">
                     <div class="building-name">万屋 タックル</div>
-                    <div class="building-desc">餌を多く使うほど高ランクの魚が釣れやすくなります</div>
+                    <div class="building-desc">餌を多く使うほど大物が狙える</div>
                 </div>
             </div>
              <div class="shop-building styles" onclick="ShopManager.setCategory('skins')" style="border-color: var(--accent-color);">
                 <div class="building-icon" style="color: var(--accent-color);"><span class="material-icons">palette</span></div>
                 <div class="building-info">
                     <div class="building-name">スタイリスト</div>
-                    <div class="building-desc">竿・ウキの見た目の変更</div>
+                    <div class="building-desc">竿とウキの着せ替え</div>
                 </div>
             </div>
             <div class="shop-building casino" onclick="ShopManager.setCategory('casino')">
                 <div class="building-icon"><span class="material-icons">stars</span></div>
                 <div class="building-info">
                     <div class="building-name">グランド・カジノ</div>
-                    <div class="building-desc">運試しとスキルリサイクル</div>
+                    <div class="building-desc">運試しとリサイクル</div>
                 </div>
             </div>
              <div class="shop-building port" onclick="ShopManager.setCategory('port')" style="border-color: #3b82f6;">
@@ -167,7 +167,7 @@ const ShopManager = {
                 <div class="building-icon" style="color: #f43f5e;"><span class="material-icons">admin_panel_settings</span></div>
                 <div class="building-info">
                     <div class="building-name">デバッグルーム</div>
-                    <div class="building-desc">管理者向けのテスト操作画面</div>
+                    <div class="building-desc">テスト用の操作画面</div>
                 </div>
             </div>
         `;
@@ -235,6 +235,7 @@ const ShopManager = {
             }
 
             item.innerHTML = `
+                ${skin.image ? `<div class="skin-thumb"><img src="${skin.image}" alt="" loading="lazy"></div>` : ''}
                 <div class="item-info">
                     <div class="item-name">${skin.name}</div>
                     <div class="item-desc">${skin.description}</div>
@@ -493,50 +494,49 @@ const ShopManager = {
     renderRodShop() {
         const container = document.getElementById('shop-items');
         container.innerHTML = '';
+        const rankMap = ['D', 'C', 'B', 'A', 'S'];
+        const series = GAME_DATA.ROD_SERIES || [{ id: 'main', name: '' }];
+        const discount = GameState.getShopDiscount();
 
-        GAME_DATA.RODS.forEach((rod, index) => {
-            const isUnlocked = GameState.unlockedRods.includes(index);
-            const isEquipped = GameState.rodRankIndex === index;
-            const canBuy = !isUnlocked && GameState.money >= rod.price;
+        series.forEach(sr => {
+            const list = GAME_DATA.RODS.map((rod, index) => ({ rod, index })).filter(({ rod }) => (rod.series || 'main') === sr.id);
+            if (!list.length) return;
+            const head = document.createElement('div');
+            head.className = 'rod-series-head';
+            head.textContent = sr.name;
+            container.appendChild(head);
 
-            const item = document.createElement('div');
-            item.className = `shop-item ${isEquipped ? 'equipped' : ''} ${!isUnlocked && !canBuy ? 'locked' : ''}`;
+            list.forEach(({ rod, index }) => {
+                const isUnlocked = GameState.unlockedRods.includes(index);
+                const isEquipped = GameState.rodRankIndex === index;
+                const finalPrice = Math.floor(rod.price * (1.0 - discount));
+                const canBuy = !isUnlocked && GameState.money >= finalPrice;
+                const rank = typeof rod.rank === 'number' ? rod.rank : index;
 
-            // ランクカラーのマッピング (index 0:D, 1:C, 2:B, 3:A, 4:S)
-            const rankMap = ['D', 'C', 'B', 'A', 'S'];
-            const rankClass = `rarity-${rankMap[index] || 'D'}`;
-
-            item.innerHTML = `
-                <div class="item-info">
-                    <div class="item-name ${rankClass}">${rod.name}</div>
-                    <div class="item-desc">${rod.description}</div>
-                    <div class="item-stats">
-                        パワー: ${rod.basePower} (+${rod.starPowerBonus}/<span class="material-icons star-icon">star</span>)
+                const item = document.createElement('div');
+                item.className = `shop-item rod-item ${isEquipped ? 'equipped' : ''} ${!isUnlocked && !canBuy ? 'locked' : ''}`;
+                item.innerHTML = `
+                    <div class="rod-thumb">${rod.art ? `<img src="images/rod/${rod.art}.webp" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ''}</div>
+                    <div class="item-info">
+                        <div class="item-name rarity-${rankMap[rank] || 'D'}">${rod.name}<span class="rod-rank">${rankMap[rank] || 'D'}</span></div>
+                        <div class="item-desc">${rod.description}</div>
+                        <div class="item-stats">
+                            パワー: ${rod.basePower} (+${rod.starPowerBonus}/<span class="material-icons star-icon">star</span>)
+                        </div>
+                        ${rod.effectText ? `<div class="rod-effect">✨ ${rod.effectText}</div>` : ''}
                     </div>
-                </div>
-                <div class="item-action">
-                    ${isUnlocked
-                    ? (isEquipped
-                        ? '<span class="status equipped">装備中</span>'
-                        : `<button class="btn btn-equip" onclick="ShopManager.equipRod(${index})">装備</button>`)
-                    : (() => {
-                        // 割引計算
-                        const discount = GameState.getShopDiscount();
-                        const finalPrice = Math.floor(rod.price * (1.0 - discount));
-                        const isDiscounted = discount > 0;
-                        const canBuy = !isUnlocked && GameState.money >= finalPrice;
-
-                        return `<button class="btn btn-buy ${canBuy ? '' : 'disabled'}" 
-                            onclick="ShopManager.buyRod(${index})" ${canBuy ? '' : 'disabled'}>
-                            ${isDiscounted ? `<span style="text-decoration:line-through; font-size:0.8em; color:#aaa;">¥${rod.price}</span> ` : ''}
-                            ¥${finalPrice.toLocaleString()}
-                          </button>`;
-                    })()
-                }
-                </div>
-            `;
-
-            container.appendChild(item);
+                    <div class="item-action">
+                        ${isUnlocked
+                        ? (isEquipped
+                            ? '<span class="status equipped">装備中</span>'
+                            : `<button class="btn btn-equip" onclick="ShopManager.equipRod(${index})">装備</button>`)
+                        : `<button class="btn btn-buy ${canBuy ? '' : 'disabled'}" onclick="ShopManager.buyRod(${index})" ${canBuy ? '' : 'disabled'}>
+                                ${discount > 0 ? `<span style="text-decoration:line-through; font-size:0.8em;">¥${rod.price.toLocaleString()}</span> ` : ''}¥${finalPrice.toLocaleString()}
+                           </button>`}
+                    </div>
+                `;
+                container.appendChild(item);
+            });
         });
 
         // 現在の竿の強化セクション
@@ -1257,7 +1257,7 @@ const ShopManager = {
         }
 
         container.innerHTML = `
-            <div style="display: grid; grid-template-columns: 1fr 3fr; gap: 10px; align-items: start;">
+            <div class="skill-info-grid" style="display: grid; grid-template-columns: 1fr 3fr; gap: 10px; align-items: start;">
                 <div style="text-align: left;">
                     <h3 style="margin: 0 0 5px 0; font-size: 13px; color: #aaa;">スキルスロット</h3>
                     <div class="slot-info">
@@ -1284,7 +1284,7 @@ const ShopManager = {
         container.innerHTML = '';
 
         const cfg = GAME_DATA.BAIT_CONFIG;
-        const buttonsHtml = cfg.packs.map(pack => {
+        const buttonsHtml = cfg.packs.map((pack, pi) => {
             const finalPrice = GameState.getBaitCost(pack.count);
             const canBuy = GameState.money >= finalPrice;
             const unit = (finalPrice / pack.count).toFixed(1).replace(/\.0$/, '');
@@ -1292,6 +1292,7 @@ const ShopManager = {
                 <button class="btn btn-buy ${canBuy ? '' : 'disabled'}"
                         style="width: 100%; border-radius: 50px; font-weight: bold; box-shadow: 0 4px 0 #e08e0b;"
                         onclick="ShopManager.buyBait(${pack.count})" ${canBuy ? '' : 'disabled'}>
+                    <img class="bait-pack-img" src="images/icon/bait_${Math.min(4, pi + 1)}.webp" alt="">
                     <div style="font-size: 0.9em;">${pack.count}個 <small>(1個 ¥${unit})</small></div>
                     <div style="font-size: 1.0em;">¥${finalPrice.toLocaleString()}</div>
                 </button>`;
@@ -1578,7 +1579,7 @@ const ShopManager = {
 
             html += `
                 <div class="fuel-item" style="background:rgba(255,255,255,0.05); padding:10px; border-radius:8px; text-align:center;">
-                    <div class="fuel-icon"><span class="material-icons" style="color:var(--accent-color);">opacity</span></div>
+                    <div class="fuel-icon">${fuel.image ? `<img class="fuel-img" src="${fuel.image}" alt="">` : '<span class="material-icons">opacity</span>'}</div>
                     <div class="fuel-info">
                         <div class="fuel-name" style="font-weight:bold; font-size:14px;">${fuel.name}</div>
                         <div class="fuel-effect" style="font-size:12px; color:#aaa;">+${fuel.recovery}分</div>
@@ -1610,6 +1611,7 @@ const ShopManager = {
 
             html += `
                 <div class="shop-item ship-item ${isOwned ? 'owned' : ''}" style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.5); padding:10px; border-radius:8px; border:1px solid ${isOwned ? 'var(--primary-color)' : '#444'};">
+                    ${ship.image ? `<img class="ship-img" src="${ship.image}" alt="" loading="lazy">` : ''}
                     <div class="item-info">
                         <div class="item-name rarity-${ship.maxRarity}" style="font-weight:bold; font-size:16px;">${ship.name}</div>
                         <div class="item-desc" style="font-size:12px; color:#aaa;">${ship.description}</div>
