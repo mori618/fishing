@@ -763,10 +763,10 @@ const ShopManager = {
                     ${exchangeResult ? `<br><span class="exchange-result">➡ ${exchangeResult}</span>` : ''}
                     ${warningMsg}
                 </div>
-                <div class="recycle-actions">
-                    <button class="btn btn-mini" onclick="ShopManager.selectBulkRecycle(null, ${req.same})">${req.same}個選択</button>
-                    <button class="btn btn-mini" onclick="ShopManager.selectBulkRecycle(null, ${req.up1})">${req.up1}個選択</button>
-                    <button class="btn btn-mini" onclick="ShopManager.selectBulkRecycle(null, ${req.up2})">${req.up2}個選択</button>
+                <div class="recycle-actions"><span class="recycle-actions-label">まとめて選ぶ</span>
+                    <button class="btn btn-mini" onclick="ShopManager.selectBulkRecycle(null, ${req.same})">${req.same}個</button>
+                    <button class="btn btn-mini" onclick="ShopManager.selectBulkRecycle(null, ${req.up1})">${req.up1}個</button>
+                    <button class="btn btn-mini" onclick="ShopManager.selectBulkRecycle(null, ${req.up2})">${req.up2}個</button>
                     <button class="btn btn-mini" onclick="ShopManager.recycleSelectedSkills = []; ShopManager.renderShop();">クリア</button>
                 </div>
             </div>
