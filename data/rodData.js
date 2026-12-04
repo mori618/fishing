@@ -189,6 +189,21 @@ const EXTRA_RODS = [
         description: 'グリップに小さな宝箱がついた竿。宝箱ばかり釣れる',
         effects: [{ type: 'treasure_boost', value: 0.1 }, { type: 'treasure_quantity', value: 0.5 }, { type: 'chest_lure', chest: 'large', value: 3 }],
         effectText: '宝箱+10%、中身の量+50%、大きな宝箱が出やすい'
+    },
+    // ---------- たい焼き（js/TaiyakiManager.js） ----------
+    {
+        id: 'taiyaki_rod', name: 'たい焼きの竿', rank: 2, art: 'rod_taiyaki', series: 'fun',
+        basePower: 46, starPowerBonus: 8, price: 150000, upgradeCosts: [40000, 60000, 100000, 150000, 200000],
+        description: 'たい焼きがしがみついた竿。たい焼きの匂いがして仲間が寄ってくる',
+        effects: [{ type: 'taiyaki_chance', value: 0.04 }, { type: 'taiyaki_new_lure', value: 2 }, { type: 'category_lure', category: 'food', value: 1.5 }],
+        effectText: 'たい焼き+4%、まだ図鑑にないたい焼きが2倍、食べ物が1.5倍'
+    },
+    {
+        id: 'golden_taiyaki_rod', name: '金のたい焼きの竿', rank: 4, art: 'rod_taiyaki_gold', series: 'fun',
+        basePower: 170, starPowerBonus: 22, price: 7500000, upgradeCosts: [3000000, 4500000, 5500000, 6500000, 7500000],
+        description: '金色のながーいたい焼きが巻きついた竿。たい焼きがどこまでもつながる',
+        effects: [{ type: 'taiyaki_chance', value: 0.06 }, { type: 'taiyaki_link', value: 3 }, { type: 'taiyaki_gift', value: 0.5 }],
+        effectText: 'たい焼き+6%、頭を釣ったあと胴・しっぽが3倍、たい焼きのプレゼント+50%'
     }
 ];
 

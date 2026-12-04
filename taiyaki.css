@@ -1,0 +1,99 @@
+/* ========================================
+   たい焼き（js/TaiyakiManager.js）
+   ======================================== */
+
+/* 釣り画面のたい焼きボタン */
+.taiyaki-pill {
+    font: inherit;
+    cursor: pointer;
+    text-align: left;
+    gap: 6px;
+}
+.taiyaki-pill .taiyaki-pill-icon {
+    width: 26px;
+    height: 26px;
+    object-fit: contain;
+    display: block;
+}
+.taiyaki-chain-chip {
+    background: rgba(62, 39, 35, 0.45);
+    border-radius: 10px;
+    padding: 1px 6px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+
+/* 釣り上げたときのカード */
+.wonder-catch-emoji .taiyaki-catch-art {
+    width: 124px;
+    height: 124px;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 4px rgba(20, 30, 60, 0.35));
+}
+.taiyaki-catch-card .rank-label { letter-spacing: 0.04em; }
+.taiyaki-gifts { margin-top: 6px; }
+.taiyaki-progress {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    opacity: 0.85;
+}
+/* 連結たい焼きが完成したときは横長の枠 */
+.icon-circle.taiyaki-wide {
+    width: min(300px, 80vw);
+    border-radius: 60px;
+}
+
+/* 頭＋胴×n＋しっぽ（絵をすきまなく横に並べる） */
+.taiyaki-link {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    max-width: 100%;
+    margin: 0 auto;
+}
+.taiyaki-link .taiyaki-link-part {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 60px;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    display: block;
+}
+.taiyaki-link-card { width: min(280px, 76vw); }
+.taiyaki-link-card .taiyaki-link-part { max-width: 72px; }
+.taiyaki-link-small .taiyaki-link-part { max-width: 40px; }
+.taiyaki-link-big .taiyaki-link-part { max-width: 84px; }
+.taiyaki-complete-art { margin: 6px 0 4px; }
+
+.taiyaki-chain-now,
+.taiyaki-best {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 4px;
+}
+.taiyaki-chain-label {
+    font-size: 0.85rem;
+    text-align: center;
+}
+
+/* たい焼き図鑑 */
+.taiyaki-book { grid-template-columns: repeat(4, 1fr); }
+.taiyaki-book-cell { position: relative; }
+.taiyaki-book-no {
+    position: absolute;
+    top: 2px;
+    left: 5px;
+    font-size: 0.55rem;
+    opacity: 0.7;
+}
+.wonder-book-emoji .taiyaki-book-art { width: 46px; height: 46px; }
+/* まだ釣っていないものは影だけ見せる */
+.taiyaki-book-cell.unknown { opacity: 1; }
+.taiyaki-book-cell.unknown .taiyaki-book-art {
+    filter: brightness(0);
+    opacity: 0.35;
+}
+.taiyaki-book-cell.unknown .wonder-book-name { opacity: 0.6; }
+.icon-circle.taiyaki-wide { height: 96px; margin-top: 8px; }

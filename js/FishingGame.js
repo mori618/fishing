@@ -97,6 +97,14 @@ const FishingGame = {
         }
 
         // ========================================
+        // たい焼き（特別枠 / js/TaiyakiManager.js）
+        // ========================================
+        if (typeof TaiyakiManager !== 'undefined') {
+            const taiyaki = TaiyakiManager.rollEncounter();
+            if (taiyaki) return taiyaki;
+        }
+
+        // ========================================
         // 宝箱の抽選 (通常)
         // ========================================
         const treasureChance = GAME_DATA.TREASURE_CONFIG.baseChance + GameState.getTreasureChanceBonus();
@@ -948,6 +956,18 @@ const FishingGame = {
             UIManager.updateBaitInfo();
             GameState.registerCatchResult(true, { battle: true, zone: this.lastZone || null });
             BossManager.onDefeated(this.currentFish, () => {
+                this.state = 'idle';
+                UIManager.showIdle();
+            });
+            return;
+        }
+
+        // たい焼き（特別枠）
+        if (this.currentFish.isTaiyaki && typeof TaiyakiManager !== 'undefined') {
+            GameState.settleBait(true);
+            UIManager.updateBaitInfo();
+            GameState.registerCatchResult(true, { battle: !!this.lastBattle, zone: this.lastZone || null });
+            TaiyakiManager.onCaught(this.currentFish, () => {
                 this.state = 'idle';
                 UIManager.showIdle();
             });
