@@ -203,7 +203,7 @@ const EXTRA_RODS = [
         basePower: 170, starPowerBonus: 22, price: 7500000, upgradeCosts: [3000000, 4500000, 5500000, 6500000, 7500000],
         description: '金色のながーいたい焼きが巻きついた竿。たい焼きがどこまでもつながる',
         effects: [{ type: 'taiyaki_chance', value: 0.06 }, { type: 'taiyaki_link', value: 3 }, { type: 'taiyaki_gift', value: 0.5 }],
-        effectText: 'たい焼き+6%、頭を釣ったあと胴・しっぽが3倍、たい焼きのプレゼント+50%'
+        effectText: 'たい焼き+6%、頭を持っている間たい焼きが3倍出る、たい焼きのプレゼント+50%'
     }
 ];
 

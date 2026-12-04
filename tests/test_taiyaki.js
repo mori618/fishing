@@ -57,16 +57,29 @@ describe('Taiyaki (たい焼き)', () => {
         expect(T.foundCount()).toBe(2);
     });
 
-    it('頭を持っていると胴・しっぽが出やすい。つぎ足し名人でさらに出やすい', () => {
+    it('頭を持っている間は胴・しっぽだけ、持っていないと胴・しっぽ以外が釣れる', () => {
         fresh();
-        const body = T.byPart('body');
-        const w0 = T.weightOf(body);
+        const isLink = t => t.part === 'body' || t.part === 'tail';
+        expect(T.pool().some(isLink)).toBe(false);
+        expect(T.pool().length).toBe(40);
         T.chain = { body: 0 };
-        const w1 = T.weightOf(body);
-        expect(w1).toBe(w0 * GAME_DATA.TAIYAKI_CONFIG.linkWeightMult);
+        expect(T.pool().every(isLink)).toBe(true);
+        expect(T.pool().length).toBe(2);
+        // 実際の抽選でも（確率100%にして）
+        T.chain = null;
+        const keep = GAME_DATA.TAIYAKI_CONFIG.baseChance;
+        GAME_DATA.TAIYAKI_CONFIG.baseChance = 1;
+        for (let k = 0; k < 200; k++) expect(isLink(T.getItem(T.rollEncounter().id))).toBe(false);
+        T.chain = { body: 0 };
+        for (let k = 0; k < 200; k++) expect(isLink(T.getItem(T.rollEncounter().id))).toBe(true);
+        GAME_DATA.TAIYAKI_CONFIG.baseChance = keep;
+    });
+
+    it('つぎ足し名人：頭を持っている間だけ出現率が上がる', () => {
         fresh(['taiyaki_link_2']);
+        const base = T.chance();
         T.chain = { body: 0 };
-        expect(T.weightOf(body)).toBe(w1 * 2);
+        expect(Math.abs(T.chance() - base * 2) < 1e-9).toBe(true);
     });
 
     it('たい焼きの鼻で出現率が上がる', () => {
