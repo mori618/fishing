@@ -6,7 +6,7 @@
 // - ふしぎな釣果とは別の「特別枠」。1投ごとに TAIYAKI_CONFIG.baseChance で抽選する
 // - 全42種を図鑑に集めるのが目標のひとつ。そろうと TaiyakiManager.onComplete() が呼ばれる（中身はあとで決める）
 // - 25（頭）・26（胴）・27（しっぽ）はセット。頭を釣ると「つなぎ中」になり、
-//   頭を持っている間は胴かしっぽしか釣れず、頭を持っていないと胴・しっぽは釣れない。
+//   頭を持っている間は何を釣っても必ず胴（30%）かしっぽ（70%）。頭を持っていないと胴・しっぽは釣れない。
 //   胴は何個でもつなげられ、しっぽを釣ると「連結たい焼き」が完成して胴の数に応じたごほうびが出る
 //
 // gifts の書き方は data/wonderItems.js と同じ（WonderManager.applyGifts で処理する）
@@ -16,6 +16,8 @@
 const TAIYAKI_CONFIG = {
     baseChance: 0.04,                                  // 1投あたりたい焼きが釣れる確率
     rarityWeight: { D: 30, C: 20, B: 12, A: 6, S: 2.5 },
+    bodyRate: 0.3,                                     // 頭を持っている間に胴が釣れる確率（残りはしっぽ）
+    bodyRateMax: 0.9,                                  // スキルで上げても、ここまで
     powerRate: { D: 0.3, C: 0.4, B: 0.55, A: 0.7, S: 0.9 }, // 自分のパワーに対する引きの強さ
     // 連結たい焼き（頭＋胴×n＋しっぽ）のごほうび。n は胴の数
     linkReward(n) {
@@ -82,7 +84,7 @@ const TAIYAKI_ITEMS = [
       gifts: [{ type: 'buff', buff: { name: 'はてな', casts: 5, effects: [{ type: 'wonder_chance', value: 0.1 }] } }] },
 
     // ---- セット（頭・胴・しっぽ） ----
-    { no: 25, name: 'たい焼きの頭', rarity: 'C', part: 'head', text: '頭だけのたい焼き。これを持っている間だけ、胴としっぽが釣れる。' },
+    { no: 25, name: 'たい焼きの頭', rarity: 'C', part: 'head', text: '頭だけのたい焼き。これを持っている間は、何を釣っても胴かしっぽになる。' },
     { no: 26, name: 'たい焼きの胴', rarity: 'C', part: 'body', text: 'まんなかだけのたい焼き。何個でもつなげられる。' },
     { no: 27, name: 'たい焼きのしっぽ', rarity: 'B', part: 'tail', text: 'しっぽだけのたい焼き。頭につなげると完成する。' },
 

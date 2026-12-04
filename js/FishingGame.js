@@ -68,6 +68,13 @@ const FishingGame = {
         }
 
         // ========================================
+        // たい焼きのつなぎ中（頭を持っている間）は必ず胴かしっぽ / js/TaiyakiManager.js
+        // ========================================
+        if (typeof TaiyakiManager !== 'undefined' && TaiyakiManager.chain) {
+            return TaiyakiManager.rollLinkPart();
+        }
+
+        // ========================================
         // フィーバーモード (太陽) の場合: 宝箱確定
         // ========================================
         if (GameState.fever.isActive && GameState.fever.type === 'sun') {

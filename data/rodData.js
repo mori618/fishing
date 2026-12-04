@@ -201,9 +201,9 @@ const EXTRA_RODS = [
     {
         id: 'golden_taiyaki_rod', name: '金のたい焼きの竿', rank: 4, art: 'rod_taiyaki_gold', series: 'fun',
         basePower: 170, starPowerBonus: 22, price: 7500000, upgradeCosts: [3000000, 4500000, 5500000, 6500000, 7500000],
-        description: '金色のながーいたい焼きが巻きついた竿。たい焼きがどこまでもつながる',
-        effects: [{ type: 'taiyaki_chance', value: 0.06 }, { type: 'taiyaki_link', value: 3 }, { type: 'taiyaki_gift', value: 0.5 }],
-        effectText: 'たい焼き+6%、頭を持っている間たい焼きが3倍出る、たい焼きのプレゼント+50%'
+        description: '金色のながーいたい焼きが巻きついた竿。つないだたい焼きが金色に輝く',
+        effects: [{ type: 'taiyaki_chance', value: 0.06 }, { type: 'taiyaki_link_bonus', value: 2 }, { type: 'taiyaki_gift', value: 0.5 }],
+        effectText: 'たい焼き+6%、連結たい焼きのごほうびが胴2つぶん多い、たい焼きのプレゼント+50%'
     }
 ];
 

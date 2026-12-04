@@ -75,11 +75,40 @@ describe('Taiyaki (たい焼き)', () => {
         GAME_DATA.TAIYAKI_CONFIG.baseChance = keep;
     });
 
-    it('つぎ足し名人：頭を持っている間だけ出現率が上がる', () => {
-        fresh(['taiyaki_link_2']);
-        const base = T.chance();
+    it('頭を持っている間は、何を釣っても胴かしっぽ（胴30%・しっぽ70%）', () => {
+        fresh();
         T.chain = { body: 0 };
-        expect(Math.abs(T.chance() - base * 2) < 1e-9).toBe(true);
+        let body = 0;
+        const N = 4000;
+        for (let k = 0; k < N; k++) {
+            const f = FishingGame.selectFish();
+            const t = T.getItem(f.id);
+            expect(!!t && (t.part === 'body' || t.part === 'tail')).toBe(true);
+            if (t.part === 'body') body++;
+        }
+        expect(Math.abs(body / N - 0.3) < 0.04).toBe(true);
+        T.chain = null;
+    });
+
+    it('たい焼き名人：頭を持っている間、胴の確率が上がる（上限90%）', () => {
+        fresh(['taiyaki_meijin_4']);
+        expect(Math.abs(T.bodyRate() - 0.6) < 1e-9).toBe(true);
+    });
+
+    it('金のたい焼きの竿：連結のごほうびが胴2つぶん多い', () => {
+        fresh();
+        const idx = GAME_DATA.RODS.findIndex(r => r.id === 'golden_taiyaki_rod');
+        const keep = GameState.rodRankIndex;
+        GameState.rodRankIndex = idx;
+        if (!RodManager._wrapped) RodManager.init();
+        let got = null;
+        const orig = GAME_DATA.TAIYAKI_CONFIG.linkReward;
+        GAME_DATA.TAIYAKI_CONFIG.linkReward = n => { got = n; return orig(n); };
+        catchIt('taiyaki_25'); catchIt('taiyaki_26'); catchIt('taiyaki_27');
+        GAME_DATA.TAIYAKI_CONFIG.linkReward = orig;
+        GameState.rodRankIndex = keep;
+        expect(got).toBe(3);
+        expect(T.bestLink).toBe(1);
     });
 
     it('たい焼きの鼻で出現率が上がる', () => {

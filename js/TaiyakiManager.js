@@ -5,13 +5,15 @@
 // - 1投ごとに「たい焼き枠」を抽選（FishingGame.selectFish から rollEncounter）
 // - 釣ったら効果（gifts）を WonderManager.applyGifts で実行し、図鑑に記録
 // - 頭（25）→ 胴（26, 何個でも）→ しっぽ（27）で「連結たい焼き」が完成
-//   頭を持っている間は胴かしっぽしか釣れず、頭を持っていないと胴・しっぽは釣れない
+//   頭を持っている間は、何を釣っても必ず胴かしっぽ（FishingGame.selectFish → rollLinkPart）。
+//   頭を持っていないと胴・しっぽは釣れない
 // - 全種そろうと onComplete()（何が起きるかはあとで決める）
 //
 // 効果の型（スキル・竿・一時効果から GameState.getEffectsByType で読む）
 //   taiyaki_chance   { value }  … 出現率 +value
 //   taiyaki_gift     { value }  … お金・餌・経験値のプレゼント +value（0.3 = +30%）
-//   taiyaki_link     { value }  … 頭を持っている間、たい焼きの出現率が value 倍
+//   taiyaki_body     { value }  … 頭を持っている間、胴が釣れる確率 +value（もとは bodyRate）
+//   taiyaki_link_bonus { value } … 連結たい焼きのごほうびを胴 value つぶん多く数える
 //   taiyaki_encore   { value }  … value の確率で効果がもう一度
 //   taiyaki_new_lure { value }  … 図鑑にまだないたい焼きが value 倍出やすい
 // ========================================
@@ -99,8 +101,20 @@ const TaiyakiManager = {
     // 出現抽選（FishingGame.selectFish から）
     // ========================================
     chance() {
-        const c = this.config.baseChance + this.sumEffect('taiyaki_chance');
-        return this.chain ? c * this.productEffect('taiyaki_link') : c;
+        return this.config.baseChance + this.sumEffect('taiyaki_chance');
+    },
+    // 頭を持っている間に胴が釣れる確率（残りはしっぽ）
+    bodyRate() {
+        return Math.min(this.config.bodyRateMax, this.config.bodyRate + this.sumEffect('taiyaki_body'));
+    },
+    // つなぎ中の一投：必ず胴かしっぽ
+    rollLinkPart() {
+        if (this._forceNext) {
+            const forced = this.getItem(this._forceNext);
+            this._forceNext = null;
+            if (forced) return this.makeCatch(forced);
+        }
+        return this.makeCatch(this.byPart(Math.random() < this.bodyRate() ? 'body' : 'tail'));
     },
     // 釣れる候補: 頭を持っている間は胴・しっぽだけ。持っていないときは胴・しっぽ以外
     pool() {
@@ -195,7 +209,7 @@ const TaiyakiManager = {
                 return { note: 'もう頭はつないである。この頭はおいしくいただいた。', lines: this.give([{ type: 'money', casts: 1 }]) };
             }
             this.chain = { body: 0 };
-            return { note: 'つなぎはじめた！ しっぽを釣るまで、たい焼きは胴かしっぽしか釣れない（胴は何個でもつながる）', lines: [] };
+            return { note: 'つなぎはじめた！ しっぽを釣るまで、何を釣っても胴かしっぽになる（胴は何個でもつながる）', lines: [] };
         }
         if (t.part === 'body') {
             if (!this.chain) {
@@ -209,13 +223,14 @@ const TaiyakiManager = {
             return { note: '頭がないのでつなげられない。しっぽは魚の餌にした。', lines: this.give([{ type: 'bait', casts: 1, min: 3 }]) };
         }
         const n = this.chain.body;
+        const bonus = Math.max(0, Math.round(this.sumEffect('taiyaki_link_bonus')));
         this.chain = null;
         this.links++;
         const isBest = n > this.bestLink;
         if (isBest) this.bestLink = n;
-        const lines = this.give(this.config.linkReward(n));
+        const lines = this.give(this.config.linkReward(n + bonus));
         return {
-            note: `連結たい焼きが完成！ 胴${n}つ${isBest && this.links > 1 ? '（最長記録）' : ''}`,
+            note: `連結たい焼きが完成！ 胴${n}つ${isBest && this.links > 1 ? '（最長記録）' : ''}${bonus ? `<br>金のたい焼き：胴${n + bonus}つぶんのごほうび` : ''}`,
             lines,
             linkDone: n
         };
@@ -356,7 +371,7 @@ const TaiyakiManager = {
         const found = this.foundCount();
         const chainHtml = this.chain
             ? `<div class="taiyaki-chain-now">${this.linkHtml(this.chain.body, 'taiyaki-link taiyaki-link-small', false)}
-                   <div class="taiyaki-chain-label">つなぎ中：頭＋胴${this.chain.body}つ。しっぽを釣ると完成</div></div>`
+                   <div class="taiyaki-chain-label">つなぎ中：頭＋胴${this.chain.body}つ。しっぽを釣ると完成<br>次に胴が釣れる確率 ${Math.round(this.bodyRate() * 100)}%</div></div>`
             : '<div class="wonder-empty">頭を釣るとつなぎはじめられる（胴・しっぽは頭を持っているときだけ釣れる）</div>';
         const bestHtml = this.links
             ? `<div class="taiyaki-best">${this.linkHtml(Math.min(this.bestLink, 12), 'taiyaki-link taiyaki-link-small')}
