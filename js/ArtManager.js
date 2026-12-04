@@ -63,6 +63,7 @@ const Art = {
         add('🏴‍☠️', icon('ms_boss'));
         add('💀', icon('ms_boss'));
         add('🐚', icon('ms_gacha'));
+        add('🥮', 'images/taiyaki/ty_01.webp'); // たい焼きの一時効果（js/TaiyakiManager.js）
         this.map = m;
     },
 

@@ -40,7 +40,7 @@
         '強化グループ': 'power', '商売グループ': 'trade', '捕獲グループ': 'catch', '探索グループ': 'search',
         '特殊効果グループ': 'effect', '技術グループ': 'tech', '便利グループ': 'util', '宝物グループ': 'treasure',
         '成長グループ': 'growth', '収集ボーナス': 'collect', '特殊スキル': 'special', '系統グループ': 'category',
-        '天候グループ': 'weather', 'ふしぎグループ': 'wonder'
+        '天候グループ': 'weather', 'ふしぎグループ': 'wonder', 'たい焼きグループ': 'taiyaki'
     };
     G.SKILL_TIER_FRAME = ['D', 'C', 'B', 'A', 'S'];   // tier 0〜4 → images/icon/frame_<x>.webp
 

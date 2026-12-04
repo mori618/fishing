@@ -68,6 +68,13 @@ const FishingGame = {
         }
 
         // ========================================
+        // たい焼きのつなぎ中（頭を持っている間）は必ず胴かしっぽ / js/TaiyakiManager.js
+        // ========================================
+        if (typeof TaiyakiManager !== 'undefined' && TaiyakiManager.chain) {
+            return TaiyakiManager.rollLinkPart();
+        }
+
+        // ========================================
         // フィーバーモード (太陽) の場合: 宝箱確定
         // ========================================
         if (GameState.fever.isActive && GameState.fever.type === 'sun') {
@@ -94,6 +101,14 @@ const FishingGame = {
         if (typeof WonderManager !== 'undefined') {
             const wonder = WonderManager.rollEncounter();
             if (wonder) return wonder;
+        }
+
+        // ========================================
+        // たい焼き（特別枠 / js/TaiyakiManager.js）
+        // ========================================
+        if (typeof TaiyakiManager !== 'undefined') {
+            const taiyaki = TaiyakiManager.rollEncounter();
+            if (taiyaki) return taiyaki;
         }
 
         // ========================================
@@ -948,6 +963,18 @@ const FishingGame = {
             UIManager.updateBaitInfo();
             GameState.registerCatchResult(true, { battle: true, zone: this.lastZone || null });
             BossManager.onDefeated(this.currentFish, () => {
+                this.state = 'idle';
+                UIManager.showIdle();
+            });
+            return;
+        }
+
+        // たい焼き（特別枠）
+        if (this.currentFish.isTaiyaki && typeof TaiyakiManager !== 'undefined') {
+            GameState.settleBait(true);
+            UIManager.updateBaitInfo();
+            GameState.registerCatchResult(true, { battle: !!this.lastBattle, zone: this.lastZone || null });
+            TaiyakiManager.onCaught(this.currentFish, () => {
                 this.state = 'idle';
                 UIManager.showIdle();
             });

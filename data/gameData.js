@@ -638,10 +638,28 @@ const SKILLS = [
     { id: 'piece_finder_2', name: '欠片集め II', description: '宝の地図などの欠片が1枚少なくてそろう。欠片が2倍釣れやすい', effect: { type: 'piece_finder', value: 1, weight: 1 }, price: 8000, tier: 2, group: 'ふしぎグループ', icon: 'extension' },
     { id: 'piece_finder_3', name: '欠片集め III', description: '宝の地図などの欠片が2枚少なくてそろう。欠片が2倍釣れやすい', effect: { type: 'piece_finder', value: 2, weight: 1 }, price: 25000, tier: 3, group: 'ふしぎグループ', icon: 'extension' },
     { id: 'piece_finder_4', name: '欠片集め 極', description: '宝の地図などの欠片が2枚少なくてそろう。欠片が3倍釣れやすい', effect: { type: 'piece_finder', value: 2, weight: 2 }, price: 80000, tier: 4, group: 'ふしぎグループ', icon: 'extension' },
+    // ===== たい焼きグループ（js/TaiyakiManager.js） =====
+    { id: 'taiyaki_nose_1', name: 'たい焼きの鼻 I', description: 'たい焼きの出現率+1%（もとは4%）', effect: { type: 'taiyaki_chance', value: 0.01 }, price: 2000, tier: 1, group: 'たい焼きグループ', icon: 'bakery_dining' },
+    { id: 'taiyaki_nose_2', name: 'たい焼きの鼻 II', description: 'たい焼きの出現率+2%（もとは4%）', effect: { type: 'taiyaki_chance', value: 0.02 }, price: 8000, tier: 2, group: 'たい焼きグループ', icon: 'bakery_dining' },
+    { id: 'taiyaki_nose_3', name: 'たい焼きの鼻 III', description: 'たい焼きの出現率+3.5%（もとは4%）', effect: { type: 'taiyaki_chance', value: 0.035 }, price: 25000, tier: 3, group: 'たい焼きグループ', icon: 'bakery_dining' },
+    { id: 'taiyaki_nose_4', name: 'たい焼きの鼻 極', description: 'たい焼きの出現率+6%（もとは4%）', effect: { type: 'taiyaki_chance', value: 0.06 }, price: 80000, tier: 4, group: 'たい焼きグループ', icon: 'bakery_dining' },
+    { id: 'anko_plus_1', name: 'あんこ増量 I', description: 'たい焼きのプレゼント（お金・餌・経験値）+30%', effect: { type: 'taiyaki_gift', value: 0.3 }, price: 2000, tier: 1, group: 'たい焼きグループ', icon: 'bakery_dining' },
+    { id: 'anko_plus_2', name: 'あんこ増量 II', description: 'たい焼きのプレゼント（お金・餌・経験値）+60%', effect: { type: 'taiyaki_gift', value: 0.6 }, price: 8000, tier: 2, group: 'たい焼きグループ', icon: 'bakery_dining' },
+    { id: 'anko_plus_3', name: 'あんこ増量 III', description: 'たい焼きのプレゼント（お金・餌・経験値）+100%', effect: { type: 'taiyaki_gift', value: 1.0 }, price: 25000, tier: 3, group: 'たい焼きグループ', icon: 'bakery_dining' },
+    { id: 'anko_plus_4', name: 'あんこ増量 極', description: 'たい焼きのプレゼント（お金・餌・経験値）+150%', effect: { type: 'taiyaki_gift', value: 1.5 }, price: 80000, tier: 4, group: 'たい焼きグループ', icon: 'bakery_dining' },
+    { id: 'taiyaki_meijin_1', name: 'たい焼き名人 I', description: 'たい焼きの頭を持っている間、胴が釣れる確率+10%（もとは30%）', effect: { type: 'taiyaki_body', value: 0.1 }, price: 3000, tier: 1, group: 'たい焼きグループ', icon: 'bakery_dining' },
+    { id: 'taiyaki_meijin_2', name: 'たい焼き名人 II', description: 'たい焼きの頭を持っている間、胴が釣れる確率+15%（もとは30%）', effect: { type: 'taiyaki_body', value: 0.15 }, price: 10000, tier: 2, group: 'たい焼きグループ', icon: 'bakery_dining' },
+    { id: 'taiyaki_meijin_3', name: 'たい焼き名人 III', description: 'たい焼きの頭を持っている間、胴が釣れる確率+20%（もとは30%）', effect: { type: 'taiyaki_body', value: 0.2 }, price: 30000, tier: 3, group: 'たい焼きグループ', icon: 'bakery_dining' },
+    { id: 'taiyaki_meijin_4', name: 'たい焼き名人 極', description: 'たい焼きの頭を持っている間、胴が釣れる確率+30%（もとは30%）', effect: { type: 'taiyaki_body', value: 0.3 }, price: 90000, tier: 4, group: 'たい焼きグループ', icon: 'bakery_dining' },
+    { id: 'taiyaki_encore_1', name: 'おかわり I', description: 'たい焼きの効果が10%の確率でもう一度起きる', effect: { type: 'taiyaki_encore', value: 0.1 }, price: 3000, tier: 1, group: 'たい焼きグループ', icon: 'bakery_dining' },
+    { id: 'taiyaki_encore_2', name: 'おかわり II', description: 'たい焼きの効果が20%の確率でもう一度起きる', effect: { type: 'taiyaki_encore', value: 0.2 }, price: 10000, tier: 2, group: 'たい焼きグループ', icon: 'bakery_dining' },
+    { id: 'taiyaki_encore_3', name: 'おかわり III', description: 'たい焼きの効果が30%の確率でもう一度起きる', effect: { type: 'taiyaki_encore', value: 0.3 }, price: 30000, tier: 3, group: 'たい焼きグループ', icon: 'bakery_dining' },
+    { id: 'taiyaki_encore_4', name: 'おかわり 極', description: 'たい焼きの効果が50%の確率でもう一度起きる', effect: { type: 'taiyaki_encore', value: 0.5 }, price: 90000, tier: 4, group: 'たい焼きグループ', icon: 'bakery_dining' },
     // ===== 特殊スキル（合成で作る） =====
     { id: 'summoner', name: '召喚士', description: '卵が孵ったり来訪者が去ったりするたび、フィーバーゲージ+3', effect: { type: 'summoner', value: 3 }, price: 200000, tier: 0, group: '特殊スキル', icon: 'workspace_premium' },
     { id: 'weather_shrine', name: '天気の巫女', description: '珍しい天気（桜吹雪・オーロラ・流星群）しか来なくなる', effect: { type: 'weather_shrine' }, price: 250000, tier: 0, group: '特殊スキル', icon: 'workspace_premium' },
     { id: 'category_master', name: '万物の釣り人', description: '系統コンボで、ちがう系統の釣果も半分として数える', effect: { type: 'category_master' }, price: 250000, tier: 0, group: '特殊スキル', icon: 'workspace_premium' },
+    { id: 'taiyaki_master', name: 'たい焼き職人', description: 'まだ図鑑にないたい焼きが3倍釣れやすい', effect: { type: 'taiyaki_new_lure', value: 3 }, price: 250000, tier: 0, group: '特殊スキル', icon: 'workspace_premium' },
 ];
 
 /**
@@ -666,7 +684,8 @@ const SPECIAL_RECIPES = {
     'treasure_hunter+treasure_hunter': 'magnet',
     'wonder_seeker+hatch_boost': 'summoner',
     'weather_forecaster+fickle_sky': 'weather_shrine',
-    'category_combo+rainbow_net': 'category_master'
+    'category_combo+rainbow_net': 'category_master',
+    'taiyaki_meijin+taiyaki_nose': 'taiyaki_master'
 };
 
 // ========================================
