@@ -3,9 +3,18 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <!-- ホーム画面に追加したとき：全画面で開き、ステータスバーの下まで絵を敷く -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="フィッシング">
+    <link rel="apple-touch-icon" href="images/app/icon-180.png">
+    <link rel="icon" href="images/app/icon-180.png">
+    <link rel="manifest" href="manifest.webmanifest">
     <meta name="description" content="フィッシング・エボリューション - 魚を釣り、売り、装備を強化する成長型釣りゲーム">
     <title>フィッシング・エボリューション</title>
+    <link rel="stylesheet" href="fonts/material-icons.css">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="chinchiro.css">
     <link rel="stylesheet" href="fx.css">
@@ -17,12 +26,13 @@
     <link rel="stylesheet" href="theme.css">
     <link rel="stylesheet" href="frames.css">
     <link rel="stylesheet" href="art.css">
+    <!-- iPhone（Safari／ホーム画面）向けの最終調整。必ず最後に読み込む -->
+    <link rel="stylesheet" href="mobile.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Roboto+Mono:wght@400;700&display=swap"
         rel="stylesheet">
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 </head>
 
 <body>
@@ -165,78 +175,94 @@
 
             <div class="help-tabs">
                 <button class="help-tab active" data-target="help-fishing">釣り</button>
-                <button class="help-tab" data-target="help-town">町・施設</button>
-                <button class="help-tab" data-target="help-growth">成長・要素</button>
-                <button class="help-tab" data-target="help-mission">任務</button>
+                <button class="help-tab" data-target="help-town">町</button>
+                <button class="help-tab" data-target="help-growth">強くなる</button>
+                <button class="help-tab" data-target="help-mission">ミッション</button>
             </div>
 
             <div class="help-body">
                 <div id="help-fishing" class="help-section active">
-                    <div class="help-hero-image">
-                        <span class="material-icons">phishing</span>
-                    </div>
-                    <h3>🎣 釣りの流れ</h3>
+                    <h3 class="help-h3">釣りの流れ</h3>
                     <div class="help-step-container">
                         <div class="help-step-card">
-                            <div class="step-num">1</div>
-                            <div class="step-text"><strong>キャスト</strong>タップでウキを投入！</div>
+                            <img class="help-step-img" src="images/rod/bobber.webp" alt="">
+                            <div class="step-text"><strong>1. キャスト</strong>画面をタップしてウキを投げる</div>
                         </div>
                         <div class="help-step-card">
-                            <div class="step-num">2</div>
-                            <div class="step-text"><strong>ヒット</strong>「！」が出たらタップ！</div>
+                            <img class="help-step-img" src="images/icon/hit_mark.webp" alt="">
+                            <div class="step-text"><strong>2. アタリ</strong>「！」が出たらすぐタップ</div>
                         </div>
                         <div class="help-step-card">
-                            <div class="step-num">3</div>
-                            <div class="step-text"><strong>バトル</strong>赤ゾーンで止めて釣れ！</div>
+                            <img class="help-step-img" src="images/icon/gauge_fish.webp" alt="">
+                            <div class="step-text"><strong>3. 勝負</strong>ゲージが赤いところで止めて釣り上げる</div>
                         </div>
                     </div>
                     <div class="help-info-box gold">
-                        <small>💡 <strong>コツ:</strong> 強い魚ほどバトルゲージが速くなります。竿を強化して挑みましょう。</small>
+                        <strong>コツ</strong>強いものほどゲージが速く動きます。竿を強くして挑もう。下のバーで、1回に使う餌の数を選べます（多いほど大物が出やすい）。
                     </div>
                 </div>
 
                 <div id="help-town" class="help-section">
-                    <h3>🏘️ 町の施設案内</h3>
+                    <h3 class="help-h3">町の施設</h3>
                     <div class="help-grid">
                         <div class="grid-item">
-                            <div class="item-icon"><span class="material-icons">storefront</span></div>
-                            <div class="item-info"><strong>釣具店</strong>
-                                <p>強力な竿や効率の良い餌を購入できます。</p>
-                            </div>
+                            <img class="item-img" src="images/icon/bld_rods.webp" alt="">
+                            <div class="item-info"><strong>ロッド工房 匠</strong><p>竿を買う・星を上げて強くする</p></div>
                         </div>
                         <div class="grid-item">
-                            <div class="item-icon"><span class="material-icons">auto_fix_high</span></div>
-                            <div class="item-info"><strong>スキル店</strong>
-                                <p>釣りを有利にするパッシブスキルを習得！</p>
-                            </div>
+                            <img class="item-img" src="images/icon/bld_dojo.webp" alt="">
+                            <div class="item-info"><strong>冒険者の道場</strong><p>スキルガチャを引く・スキルを付ける</p></div>
                         </div>
                         <div class="grid-item">
-                            <div class="item-icon"><span class="material-icons">casino</span></div>
-                            <div class="item-info"><strong>カジノ</strong>
-                                <p>運を味方に。レアな景品やガシャ券を狙おう。</p>
-                            </div>
+                            <img class="item-img" src="images/icon/bld_tackle.webp" alt="">
+                            <div class="item-info"><strong>万屋 タックル</strong><p>餌を買う。使う数が多いほど大物に</p></div>
+                        </div>
+                        <div class="grid-item">
+                            <img class="item-img" src="images/icon/bld_stylist.webp" alt="">
+                            <div class="item-info"><strong>スタイリスト</strong><p>竿とウキの見た目を着せ替える</p></div>
+                        </div>
+                        <div class="grid-item">
+                            <img class="item-img" src="images/icon/bld_casino.webp" alt="">
+                            <div class="item-info"><strong>グランド・カジノ</strong><p>チンチロで所持金を増やそう</p></div>
+                        </div>
+                        <div class="grid-item">
+                            <img class="item-img" src="images/icon/bld_port.webp" alt="">
+                            <div class="item-info"><strong>ポート・ロイヤル</strong><p>船を買うと、待つだけで魚が届く</p></div>
                         </div>
                     </div>
                 </div>
 
                 <div id="help-growth" class="help-section">
-                    <h3>✨ 重要な成長要素</h3>
+                    <h3 class="help-h3">強くなるには</h3>
                     <div class="feature-card">
-                        <h4>🌞 フィーバーシステム</h4>
-                        <p>釣りを続けると太陽や月のレベルが上昇！最大になるとレア魚の出現率が大幅アップする「フィーバー」が発動します。</p>
+                        <img class="feature-img" src="images/icon/fever_sun.webp" alt="">
+                        <div><h4>フィーバー</h4>
+                        <p>釣り続けると太陽（夜は月）のゲージがたまり、満タンでレアが出やすい「フィーバー」になります。</p></div>
                     </div>
                     <div class="feature-card">
-                        <h4>🏆 魚ランク (D〜S)</h4>
-                        <p>魚にはランクがあり、高ランクほど高く売れます。図鑑を埋めてコンプリートを目指しましょう！</p>
+                        <img class="feature-img" src="images/icon/medal_S.webp" alt="">
+                        <div><h4>ランク（D〜S）</h4>
+                        <p>釣れるものにはランクがあり、高いほど高く売れます。図鑑を埋めよう。</p></div>
+                    </div>
+                    <div class="feature-card">
+                        <img class="feature-img" src="images/ui/icon_w_sunny.webp" alt="">
+                        <div><h4>時間と天気</h4>
+                        <p>朝・昼・夕・夜と天気で、釣れやすいものが変わります。右上の看板で確認できます。</p></div>
                     </div>
                 </div>
 
                 <div id="help-mission" class="help-section">
-                    <h3>📜 冒険の証</h3>
-                    <ul class="help-simple-list">
-                        <li><strong>初心者ミッション:</strong> 基本操作を学び、序盤の資金を確保しましょう。</li>
-                        <li><strong>ダイアリー任務:</strong> 毎日更新される目標。ガシャチケットが手に入ります。</li>
-                    </ul>
+                    <h3 class="help-h3">ミッション</h3>
+                    <div class="feature-card">
+                        <img class="feature-img" src="images/icon/ms_catch.webp" alt="">
+                        <div><h4>はじめのミッション</h4>
+                        <p>左上のメモに出ます。基本の遊び方を覚えながら、序盤のお金がもらえます。</p></div>
+                    </div>
+                    <div class="feature-card">
+                        <img class="feature-img" src="images/icon/ms_done.webp" alt="">
+                        <div><h4>つぎつぎ出るミッション</h4>
+                        <p>はじめのミッションが終わると、いろいろな目標が次々に出ます。お金やガチャチケットがもらえます。</p></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -247,7 +273,7 @@
             </h2>
             <div class="shop-money">
                 <span class="status-icon"><span class="material-icons">paid</span></span>
-                <span id="shop-money-display">¥0</span>
+                <span id="shop-money-display">0 G</span>
             </div>
         </header>
 
@@ -284,7 +310,7 @@
             <h2 class="casino-title"><span class="material-icons">stars</span> グランド・カジノ</h2>
             <div class="shop-money">
                 <span class="status-icon"><span class="material-icons">paid</span></span>
-                <span id="casino-money-display">¥0</span>
+                <span id="casino-money-display">0 G</span>
             </div>
         </header>
 
@@ -303,7 +329,7 @@
             <h2 class="shop-title"><span class="material-icons">anchor</span> ポート・ロイヤル</h2>
             <div class="shop-money">
                 <span class="status-icon"><span class="material-icons">paid</span></span>
-                <span id="port-money-display">¥0</span>
+                <span id="port-money-display">0 G</span>
             </div>
         </header>
 
@@ -322,7 +348,7 @@
             <h2 class="shop-title"><span class="material-icons">Science</span> 合成工房</h2>
             <div class="shop-money">
                 <span class="status-icon"><span class="material-icons">paid</span></span>
-                <span id="synthesis-money-display">¥0</span>
+                <span id="synthesis-money-display">0 G</span>
             </div>
         </header>
 
@@ -371,8 +397,8 @@
 
         <footer class="shop-footer">
             <button id="encyclopedia-back-btn" class="btn-nav" style="flex: 1;">
-                <span class="material-icons">store</span>
-                ショップに戻る
+                <span class="material-icons">arrow_back</span>
+                町に戻る
             </button>
         </footer>
     </div>
@@ -432,7 +458,7 @@
             </div>
 
             <div id="gacha-result-display" class="gacha-result-display hidden">
-                <div class="result-header">GACHA RESULT</div>
+                <div class="result-header">ガチャ結果</div>
                 <div id="gacha-items-container" class="gacha-items-container"></div>
                 <div class="result-footer">
                     <button id="gacha-close-btn" class="btn-main">閉じる</button>
