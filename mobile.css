@@ -837,3 +837,10 @@ body {
 #shop-screen .recycle-actions { grid-template-columns: repeat(4, 1fr) !important; }
 .recycle-actions-label { grid-column: 1 / -1; }
 #shop-screen .recycle-actions .btn-mini { --pill-end: 14px; border-width: 0 14px !important; border-image-width: 0 14px !important; padding: 0 !important; }
+
+/* たい焼き：頭＋胴＋しっぽがつながったときは、上の 108px の丸ではなく横長の枠のまま見せる */
+.result-card .icon-circle.taiyaki-wide {
+    width: min(272px, 74vw) !important;
+    height: 96px !important;
+    border-radius: 48px !important;
+}
