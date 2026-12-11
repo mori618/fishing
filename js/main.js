@@ -12,6 +12,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (typeof FxManager !== 'undefined') FxManager.init();
     // ふしぎな釣果（卵の孵化・来訪者・お守りなど / js/WonderManager.js）
     if (typeof WonderManager !== 'undefined') WonderManager.init();
+    // たい焼き（特別枠 / js/TaiyakiManager.js）
+    if (typeof TaiyakiManager !== 'undefined') TaiyakiManager.init();
     // 天気・ゲーム内時間・系統シナジー（js/WorldManager.js）とボス（js/BossManager.js）
     if (typeof WorldManager !== 'undefined') { WorldManager.init(); WorldManager.startLightning(); }
     if (typeof BossManager !== 'undefined') BossManager.init();

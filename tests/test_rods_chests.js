@@ -18,8 +18,8 @@ describe('Rods & Chests (竿の特殊効果・宝箱の種類)', () => {
         try { return fn(); } finally { Math.random = orig; }
     };
 
-    it('竿は全部で25本、セーブ番号が変わらないようメインの5本が先頭', () => {
-        expect(GAME_DATA.RODS.length).toBe(25);
+    it('竿は全部で27本、セーブ番号が変わらないようメインの5本が先頭', () => {
+        expect(GAME_DATA.RODS.length).toBe(27);
         expect(GAME_DATA.RODS.slice(0, 5).map(r => r.id).join(',')).toBe('wooden_rod,bamboo_rod,carbon_rod,titanium_rod,legendary_rod');
         expect(GAME_DATA.RODS.every(r => r.effectText && r.effects && r.effects.length > 0)).toBeTruthy();
         expect(GAME_DATA.RODS.every(r => typeof r.rank === 'number' && r.rank >= 0 && r.rank <= 4)).toBeTruthy();

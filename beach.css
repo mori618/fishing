@@ -371,3 +371,6 @@
     border: 2px solid rgba(74, 42, 18, 0.7);
 }
 #fishing-screen .result-card .stats-grid .label { color: rgba(255, 248, 231, 0.8); }
+
+/* ふしぎな釣果・たい焼きのカードの説明文（明るい紙の上で読めるように） */
+#fishing-screen .result-card .wonder-catch-text { color: var(--beach-ink); opacity: 0.85; }
