@@ -1,0 +1,68 @@
+/*
+ * 生成した絵の差し替え（2026-12-15、確認用）
+ * 番号は image-prompts の番号。絵ごとにブロックを分けてあるので、
+ * 使わない絵はそのブロックを消せば元の見た目（CSS）に戻る。
+ * 1-1 帆船と 1-2〜1-7 釣果の台座は、コードがもともと画像を読みにいっているので、
+ * このファイルには書いていない（画像ファイルを消せば元に戻る）。
+ */
+
+/* 1-8, 1-9 空を飛ぶカモメ（2コマで羽ばたき） */
+.event-bird .game-bird {
+    display: block;
+    width: 60px;
+    height: 40px;
+    font-size: 0 !important;
+    background: url('images/ui/event_bird_1.webp') center / contain no-repeat;
+    animation: art-bird-flap 0.5s steps(1) infinite;
+}
+@keyframes art-bird-flap {
+    0% { background-image: url('images/ui/event_bird_1.webp'); }
+    50% { background-image: url('images/ui/event_bird_2.webp'); }
+}
+@media (prefers-reduced-motion: reduce) { .event-bird .game-bird { animation: none; } }
+
+/* 1-10 「パワー／売値」の板 */
+#fishing-screen .result-card .stats-grid,
+.result-card .stats-grid {
+    background: url('images/ui/stat_plank.webp') center / 100% 100% no-repeat !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 10px 22px !important;
+}
+
+/* 1-11〜1-13 ガチャの舞台 */
+.gacha2-stage.bronze { background: url('images/gacha/stage_bronze.webp') center / cover no-repeat; }
+.gacha2-stage.silver { background: url('images/gacha/stage_silver.webp') center / cover no-repeat; }
+.gacha2-stage.gold { background: url('images/gacha/stage_gold.webp') center / cover no-repeat; }
+.gacha2-stage.bronze .gacha2-rays,
+.gacha2-stage.silver .gacha2-rays,
+.gacha2-stage.gold .gacha2-rays { opacity: 0.35; }
+
+/* 1-14, 1-15 色ちがいの貝 */
+.gacha2-stage.silver .gacha2-clam { content: url('images/gacha/clam_closed_silver.webp'); }
+.gacha2-stage.gold .gacha2-clam { content: url('images/gacha/clam_closed_gold.webp'); }
+
+/* 1-16 スキルカード */
+#shop-screen .skill-inst-card {
+    background: url('images/ui/card_skill.webp') center / 100% 100% no-repeat !important;
+    padding: 12px 10px 12px !important;
+}
+#shop-screen .skill-inst-card:not(.equipped) { border-color: transparent !important; }
+
+/* 1-17 チンチロの勝負台 */
+#chinchiro-container {
+    background: #1d3b2a url('images/casino/table.webp') center / cover no-repeat !important;
+}
+
+/* 1-18 「胴元」「あなた」の札 */
+#chinchiro-container :is(.opponent-area, .player-area) {
+    background: url('images/casino/plate.webp') center / 100% 100% no-repeat !important;
+    border-color: transparent !important;
+    padding: 10px 18px !important;
+}
+
+/* 1-19 図鑑の「まだ見つけていない」枠 */
+#encyclopedia-screen .encyclopedia-item.unknown {
+    background: url('images/book/slot_unknown.webp') center / 100% 100% no-repeat !important;
+    border-color: transparent !important;
+}
