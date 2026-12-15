@@ -58,7 +58,7 @@
 #chinchiro-container :is(.opponent-area, .player-area) {
     background: url('images/casino/plate.webp') center / 100% 100% no-repeat !important;
     border-color: transparent !important;
-    padding: 10px 18px !important;
+    padding: 14px 34px !important;
 }
 
 /* 1-19 図鑑の「まだ見つけていない」枠 */
