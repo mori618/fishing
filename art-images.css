@@ -63,6 +63,6 @@
 
 /* 1-19 図鑑の「まだ見つけていない」枠 */
 #encyclopedia-screen .encyclopedia-item.unknown {
-    background: url('images/book/slot_unknown.webp') center / 100% 100% no-repeat !important;
+    background: url('images/book/slot_unknown.webp') center / contain no-repeat !important;
     border-color: transparent !important;
 }
