@@ -38,7 +38,7 @@
 .gacha2-stage.silver .gacha2-rays,
 .gacha2-stage.gold .gacha2-rays { opacity: 0.35; }
 
-/* 1-14, 1-15 色ちがいの貝 */
+/* 1-14, 1-15 色ちがいの貝（元の貝 clam_closed と同じ形で、色だけ銀・金にしたもの。2026-12-23） */
 .gacha2-stage.silver .gacha2-clam { content: url('images/gacha/clam_closed_silver.webp'); }
 .gacha2-stage.gold .gacha2-clam { content: url('images/gacha/clam_closed_gold.webp'); }
 
